@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>AI Agent 学习笔记（三）：编程 Agent 篇——编辑-测试闭环与 ACI - antgwy</title>
+  <meta name="renderer" content="webkit" />
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+<meta name="theme-color" content="#f8f5ec" />
+<meta name="msapplication-navbutton-color" content="#f8f5ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
+
+
+<meta name="author" content="wtyang" /><meta name="description" content="" /><meta name="keywords" content="Hugo, theme, even" />
+
+
+
+
+
+
+<meta name="generator" content="Hugo 0.120.4 with theme even" />
+
+
+<link rel="canonical" href="https://antgwy.top/note/post/awesome-agents-03-coding/" />
+<link rel="apple-touch-icon" sizes="180x180" href="/note/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/note/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/note/favicon-16x16.png">
+<link rel="manifest" href="/note/manifest.json">
+<link rel="mask-icon" href="/note/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+<link href="/note/sass/main.min.69b2365006e8a111655b72c3677ad9aee165666e4a096638d1503cf094b45726.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.css" integrity="sha256-7TyXnr2YU040zfSP+rEcz29ggW4j56/ujTPwjMzyqFY=" crossorigin="anonymous">
+<link rel="stylesheet" href="/note/lib/fontawesome-free/all.min.css" rel="stylesheet">
+
+
+
+
+<meta property="og:title" content="AI Agent 学习笔记（三）：编程 Agent 篇——编辑-测试闭环与 ACI" />
+<meta property="og:description" content="" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://antgwy.top/note/post/awesome-agents-03-coding/" /><meta property="article:section" content="post" />
+<meta property="article:published_time" content="2026-11-30T03:57:00+08:00" />
+<meta property="article:modified_time" content="2026-11-30T03:57:00+08:00" />
+
+<meta itemprop="name" content="AI Agent 学习笔记（三）：编程 Agent 篇——编辑-测试闭环与 ACI">
+<meta itemprop="description" content=""><meta itemprop="datePublished" content="2026-11-30T03:57:00+08:00" />
+<meta itemprop="dateModified" content="2026-11-30T03:57:00+08:00" />
+<meta itemprop="wordCount" content="1633">
+<meta itemprop="keywords" content="acwing," /><meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="AI Agent 学习笔记（三）：编程 Agent 篇——编辑-测试闭环与 ACI"/>
+<meta name="twitter:description" content=""/>
+
+<!--[if lte IE 9]>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/classlist/1.1.20170427/classList.min.js"></script>
+<![endif]-->
+
+<!--[if lt IE 9]>
+  <script src="https://cdn.jsdelivr.net/npm/html5shiv@3.7.3/dist/html5shiv.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/respond.js@1.4.2/dest/respond.min.js"></script>
+<![endif]-->
+
+</head>
+<body>
+  <div id="mobile-navbar" class="mobile-navbar">
+  <div class="mobile-header-logo">
+    <a href="/" class="logo">wtyang&#39;s note</a>
+  </div>
+  <div class="mobile-navbar-icon" role="button" tabindex="0" aria-label="打开菜单">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+<nav id="mobile-menu" class="mobile-menu slideout-menu">
+  <ul class="mobile-menu-list">
+    <a href="/note/">
+        <li class="mobile-menu-item"> 笔记</li>
+      </a><a href="/note/post/">
+        <li class="mobile-menu-item"> 归档</li>
+      </a><a href="/note/tags/">
+        <li class="mobile-menu-item"> 标签</li>
+      </a><a href="/note/categories/">
+        <li class="mobile-menu-item"> 分类</li>
+      </a><a href="https://antgwy.top/blog">
+        <li class="mobile-menu-item"> 博客</li>
+      </a>
+  </ul>
+</nav>
+  <div class="container" id="mobile-panel">
+    <header id="header" class="header">
+        <div class="logo-wrapper">
+  <a href="/" class="logo">wtyang&#39;s note</a>
+</div>
+
+<nav class="site-navbar">
+  <ul id="menu" class="menu">
+    <li class="menu-item">
+        <a class="menu-item-link" href="/note/"><i class='fa fa-book'></i> 笔记</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/post/"><i class='fa fa-archive'></i> 归档</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/tags/"><i class='fa fa-tags'></i> 标签</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/categories/"><i class='fa fa-folder-open'></i> 分类</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="https://antgwy.top/blog"><i class='fa fa-blog'></i> 博客</a>
+      </li>
+  </ul>
+</nav>
+    </header>
+
+    <main id="main" class="main">
+      <div class="content-wrapper">
+        <div id="content" class="content">
+          <article class="post">
+    
+    <header class="post-header">
+      <h1 class="post-title">AI Agent 学习笔记（三）：编程 Agent 篇——编辑-测试闭环与 ACI</h1>
+
+      <div class="post-meta">
+        <span class="post-time"><i class="fa fa-calendar-alt" aria-hidden="true"></i> 2026-11-30 </span>
+        
+        
+      </div>
+    </header>
+
+    <div class="post-toc" id="post-toc">
+  <h2 class="post-toc-title">Contents</h2>
+  <div class="post-toc-content">
+    <nav id="TableOfContents">
+  <ul>
+    <li><a href="#这是什么">这是什么</a></li><li><a href="#解决什么问题">解决什么问题</a></li><li><a href="#核心架构">核心架构</a></li><li><a href="#怎么选">怎么选 / 上手路径</a></li><li><a href="#坑与局限">坑与局限</a></li><li><a href="#双模型交叉">双模型交叉（GPT Plus × Claude）</a></li>
+  </ul>
+</nav>
+  </div>
+</div>
+    <div class="post-content">
+      <p><em>本系列说明：star 数为 2026-11-30 快照，来源 kyrolabs/awesome-agents 清单与各项目官方资料。本篇覆盖编程组 13 个项目；总览见 <a href="/note/post/awesome-agents-01-overview/">第 1 篇</a>。</em></p>
+
+<h2 id="这是什么">这是什么</h2>
+<p>编程 Agent 是 52 个项目里 star 最密集的一组：前 10 名里占了 3 个（OpenCode 230k、OpenHands 95k、Cline 72k）。它们回答同一个问题：<strong>怎么让模型安全地改你的代码库，并且改对</strong>。形态分三档：嵌在编辑器/终端里跟你结对的、给一个 issue 就自己干完的、以及在上面管着一群编程 Agent 的管理层。</p>
+<table>
+<thead><tr><th>项目</th><th>Star</th><th>形态</th><th>一句话定位</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/anomalyco/opencode">OpenCode</a></td><td>229,976</td><td>终端</td><td>为终端而生的开源编程 Agent，模型无关，TUI 体验是其招牌</td></tr>
+<tr><td><a href="https://github.com/OpenHands/OpenHands">OpenHands</a></td><td>94,557</td><td>平台</td><td>前身 OpenDevin：给任务后在沙箱里自主完成开发的软件开发 Agent 平台</td></tr>
+<tr><td><a href="https://github.com/cline/cline">Cline</a></td><td>71,989</td><td>VS Code 插件</td><td>编辑器内的自主编程助手，每一步操作透明、需人确认，模型自选</td></tr>
+<tr><td><a href="https://github.com/FoundationAgents/MetaGPT">MetaGPT</a></td><td>71,520</td><td>框架/CLI</td><td>模拟一家软件公司：一行需求进，PRD、设计、任务、代码仓库出（SOP 流水线，见下图）</td></tr>
+<tr><td><a href="https://github.com/alibaba/open-code-review">Open Code Review</a></td><td>57,218</td><td>工具</td><td>阿里开源：确定性规则 + LLM Agent 混合代码审查，行级评论，可自托管、自带模型</td></tr>
+<tr><td><a href="https://github.com/Aider-AI/aider">Aider</a></td><td>50,310</td><td>终端</td><td>终端结对编程老将：与 git 深度结合，每次改动自动提交，仓库地图（repo map）是其核心技术</td></tr>
+<tr><td><a href="https://github.com/Pythagora-io/gpt-pilot">GPT-Pilot</a></td><td>33,633</td><td>VS Code 扩展</td><td>Pythagora 的核心技术：目标是陪你把完整应用从需求一路做出来，而非补全片段</td></tr>
+<tr><td><a href="https://github.com/SWE-agent/SWE-agent">SWE-agent</a></td><td>20,890</td><td>研究框架</td><td>普林斯顿出品：输入 GitHub issue、输出补丁；提出 Agent-Computer Interface（ACI）概念，SWE-bench 的标杆实现</td></tr>
+<tr><td><a href="https://github.com/stitionai/devika">Devika</a></td><td>19,547</td><td>应用</td><td>开源版 Devin 式尝试：理解高层指令、拆步骤、查资料、写代码</td></tr>
+<tr><td><a href="https://github.com/plandex-ai/plandex">Plandex</a></td><td>15,935</td><td>终端</td><td>面向复杂大任务的编程引擎：先出计划、在沙箱里攒改动、人审后再落地</td></tr>
+<tr><td><a href="https://github.com/OrchestratorInc/agent-orchestrator">Agent Orchestrator</a></td><td>15,289</td><td>桌面应用</td><td>编排层：一个 orchestrator 把活拆给 38 种编程 Agent 工具（Claude Code、Codex 等）并行干</td></tr>
+<tr><td><a href="https://github.com/paperclipai/paperclip">Paperclip</a></td><td>118,172</td><td>平台</td><td>把编程 Agent 当「受管理的员工」跑：任务、审批、预算、工作区一应俱全——本组的管理层代表（star 计入本篇，总览表中单独标注）</td></tr>
+<tr><td><a href="https://github.com/Doriandarko/claude-engineer">Claude Engineer</a></td><td>11,236</td><td>CLI</td><td>围绕 Claude 的交互式编程 CLI 早期代表作，适合看「最小可用编程 Agent 长什么样」</td></tr>
+</tbody>
+</table>
+
+<h2 id="解决什么问题">解决什么问题</h2>
+<ul>
+<li><strong>上下文问题</strong>：代码库比上下文窗口大得多。Aider 的 repo map（用图排序挑出最相关的文件签名）、Plandex 的大上下文计划，都是在解这道题。</li>
+<li><strong>改错怎么办</strong>：编辑—运行—看报错—再改的闭环是编程 Agent 与「代码生成模型」的根本区别；没有测试反馈的生成只是许愿。</li>
+<li><strong>失控风险</strong>：Cline 的逐步确认、Plandex 的沙箱暂存 + 人审 diff、OpenHands 的容器隔离，是三种不同强度的缰绳。</li>
+<li><strong>审查与规模化</strong>：Open Code Review 管「合并前把关」，Paperclip / Agent Orchestrator 管「很多 Agent 同时干活时谁在干什么、花了多少钱」。</li>
+</ul>
+
+<h2 id="核心架构">核心架构</h2>
+<p>编程 Agent 的通用闭环长这样——注意它和第 2 篇的通用 Agent 循环相比，多了<strong>版本控制与测试</strong>两个锚点：</p>
+<svg width="100%" viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="编程 Agent 闭环" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><circle cx="380.0" cy="165.0" r="118" fill="none" stroke="#b58900" stroke-width="1.4" stroke-dasharray="5 4"/><text x="380.0" y="161.0" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">编程 Agent 闭环</text><text x="380.0" y="181.0" text-anchor="middle" font-size="12" fill="#666">改对，而不是只生成</text><rect x="285.0" y="21.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="45.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">理解任务</text><text x="380.0" y="63.0" text-anchor="middle" font-size="11.5" fill="#666">issue/需求+仓库地图</text><rect x="403.0" y="139.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="498.0" y="163.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">编辑代码</text><text x="498.0" y="181.0" text-anchor="middle" font-size="11.5" fill="#666">专用编辑界面/工具</text><rect x="285.0" y="257.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="281.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">运行测试</text><text x="380.0" y="299.0" text-anchor="middle" font-size="11.5" fill="#666">报错即反馈</text><rect x="167.0" y="139.00000000000003" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="262.0" y="163.00000000000003" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">提交</text><text x="262.0" y="181.00000000000003" text-anchor="middle" font-size="11.5" fill="#666">git 提交 / PR</text><line x1="380.0" y1="47.0" x2="498.0" y2="165.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="498.0" y1="165.0" x2="380.0" y2="283.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="380.0" y1="283.0" x2="262.0" y2="165.00000000000003" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="262.0" y1="165.00000000000003" x2="380.0" y2="47.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/></svg>
+<p>两个最值得单独拆的设计：</p>
+<p><strong>① SWE-agent 的 ACI（Agent-Computer Interface）</strong>。它的论文核心观点是：给模型的「界面」要专门为模型设计，而不是把人类终端原样丢给它。为此 SWE-agent 提供窗口化文件查看（一次只给 100 行）、带语法检查的编辑命令、输出截断的搜索命令。消融实验显示，仅界面设计就能大幅改变 SWE-bench 成绩——模型没变，房子换了，成绩翻倍。这解释了为什么各家编程 Agent 都在打磨工具细节而不是只换模型。</p>
+<p><strong>② MetaGPT 的 SOP 流水线</strong>。它不让 Agent 自由聊天，而是模拟软件公司的标准作业程序，用结构化文档交接，从根本上压制级联幻觉：</p>
+<svg width="100%" viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MetaGPT SOP 流水线" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><rect x="150.0" y="8" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="30" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">一行需求</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">自然语言</text><line x1="380.0" y1="62" x2="380.0" y2="84" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="88" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="110" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">产品经理 → PRD</text><text x="380.0" y="130" text-anchor="middle" font-size="12.5" fill="#666">结构化需求文档</text><line x1="380.0" y1="142" x2="380.0" y2="164" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="168" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="190" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">架构师 → 设计文档</text><text x="380.0" y="210" text-anchor="middle" font-size="12.5" fill="#666">接口与数据结构</text><line x1="380.0" y1="222" x2="380.0" y2="244" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="248" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="270" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">项目经理 → 任务清单</text><text x="380.0" y="290" text-anchor="middle" font-size="12.5" fill="#666">拆分与依赖</text><line x1="380.0" y1="302" x2="380.0" y2="324" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="328" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="350" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">工程师 → 代码</text><text x="380.0" y="370" text-anchor="middle" font-size="12.5" fill="#666">按任务逐个实现</text><line x1="380.0" y1="382" x2="380.0" y2="404" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="408" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="430" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">QA → 测试与评审</text><text x="380.0" y="450" text-anchor="middle" font-size="12.5" fill="#666">验证后交付仓库</text></svg>
+
+<h2 id="怎么选">怎么选 / 上手路径</h2>
+<ul>
+<li><strong>日常结对、人在环里</strong>：Cline（VS Code 内、每步可见）或 Aider（终端 + git 流）；想要终端原生、模型自由换：OpenCode。</li>
+<li><strong>整段任务外包</strong>：OpenHands（沙箱自主执行）；研究向、要刷 SWE-bench 或学 ACI：SWE-agent。</li>
+<li><strong>大任务、先计划后执行</strong>：Plandex。</li>
+<li><strong>从零生成完整小项目 + 学多 Agent 协作</strong>：MetaGPT 跑一遍，看它产出的 PRD/设计文档比看代码更学得到东西。</li>
+<li><strong>团队落地</strong>：审查环节加 Open Code Review；Agent 数量上去后用 Paperclip 做任务/预算/审批治理，或 Agent Orchestrator 做多工具并行编排。</li>
+<li><strong>学习顺序</strong>：先用 Cline/Aider 干一周真实活 → 读 SWE-agent 论文的 ACI 部分 → 跑 MetaGPT 看 SOP 产物 → 最后看 OpenHands 的沙箱与事件流设计。</li>
+</ul>
+
+<h2 id="坑与局限">坑与局限</h2>
+<ul>
+<li><strong>没有测试的代码库，Agent 就是盲改</strong>：先补关键路径测试，再放 Agent 进场，顺序反了只会得到「看起来对」的补丁。</li>
+<li><strong>自主程度与事故半径成正比</strong>：全自主模式务必配沙箱/容器 + git 兜底 + 预算上限；别在主分支、生产凭据旁裸奔。</li>
+<li><strong>Devika、Claude Engineer 更偏早期实验/教学价值</strong>，生产使用请优先选活跃维护的主线项目。</li>
+<li><strong>成本不可忽视</strong>：长任务多轮试错的 token 消耗远超补全式工具，Paperclip 把预算做成一等公民不是偶然。</li>
+</ul>
+<h2 id="双模型交叉">双模型交叉（GPT Plus × Claude）</h2>
+<p><strong>本组进度（2026-11-30，如实标注）</strong>：本组的分组问答（Q2）尚未完成——GPT Plus 侧因 InstaBox 机器失联（需在 Dashboard 手动 Start）未能发出（模型 GPT-6.2 / Thinking High 已确认、问题已备好）；Claude 侧 Q2 回答生成到约 524 字时被 Claude Free 用量上限暂停（额度 21:40 恢复），仅存开头片段、不作引用。机器与额度恢复后将补问并把原始链接更新到此处，<strong>绝不编造链接</strong>。在此之前，可先看 Claude 已完成的全系列总览问答（补充材料，含本组内容）：</p>
+<ul>
+<li>Claude · 全系列总览问答（Sonnet 5.5 High）：<a href="https://claude.ai/chat/9cce492e-606d-4794-82a9-89894d170da7">claude.ai/chat/9cce492e-606d-4794-82a9-89894d170da7</a></li>
+<li>GPT Plus · Q2 本组问答：<em>待补（InstaBox 失联）</em></li>
+<li>Claude · Q2 本组问答：<em>待补——Q2 已发出但被 Free 限额截断（对话 https://claude.ai/chat/b31fecef-aa95-4e97-b149-b9b60c1c40b3 ，内容不完整），额度恢复后重问</em></li>
+</ul>
+
+
+    </div>
+
+    
+<footer class="post-footer">
+      <div class="post-tags">
+          <a href="/note/tags/ai-agent/">AI Agent</a>
+          </div>
+      <nav class="post-nav">
+        <a class="prev" href="/note/post/awesome-agents-02-frameworks/">
+            <i class="iconfont icon-left"></i>
+            <span class="prev-text nav-default">AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆</span>
+            <span class="prev-text nav-mobile">Prev</span>
+          </a>
+        <a class="next" href="/note/post/awesome-agents-04-browser/">
+            <span class="next-text nav-default">AI Agent 学习笔记（四）：浏览器与自动化篇——感知、行动与沙箱</span>
+            <span class="next-text nav-mobile">Next</span>
+            <i class="iconfont icon-right"></i>
+          </a>
+      </nav>
+    </footer>
+  </article>
+        </div>
+        
+
+  
+
+  
+
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="social-links">
+      <a href="mailto:2inf.top@gmail.com" class="iconfont icon-email" title="email"></a>
+      <a href="https://twitter.com/wtyang5" class="iconfont icon-twitter" title="twitter"></a>
+      <a href="https://github.com/antgwy" class="iconfont icon-github" title="github"></a>
+  <a href="https://antgwy.top/note/index.xml" type="application/rss+xml" class="iconfont icon-rss" title="rss"></a>
+</div>
+
+<div class="copyright">
+  <span class="power-by">
+    Powered by <a class="hexo-link" href="https://gohugo.io">Hugo</a>
+  </span>
+  <span class="division">|</span>
+  <span class="theme-info">
+    Theme - 
+    <a class="theme-link" href="https://github.com/olOwOlo/hugo-theme-even">Even</a>
+  </span>
+
+  
+
+  <span class="copyright-year">
+    &copy; 
+    2020 - 
+    2023
+    <span class="heart">
+      <i class="iconfont icon-heart"></i>
+    </span>
+    <span class="author">wtyang</span>
+  </span>
+</div>
+    </footer>
+
+    <div class="back-to-top" id="back-to-top">
+      <i class="iconfont icon-up"></i>
+    </div>
+  </div>
+  <script src="/note/lib/clipboard/clipboard.min.js"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.2.1/dist/jquery.min.js" integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/slideout@1.0.1/dist/slideout.min.js" integrity="sha256-t+zJ/g8/KXIJMjSVQdnibt4dlaDxc9zXr/9oNPeWqdg=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.js" integrity="sha256-XVLffZaxoWfGUEbdzuLi7pwaUJv1cecsQJQqGLe7axY=" crossorigin="anonymous"></script>
+
+
+
+<script type="text/javascript" src="/note/js/main.min.0724a6440c262563f44c6197a93c255689489e40ee9242c342fd3f463e6e85d7.js"></script>
+  <script type="text/javascript">
+    window.MathJax = {
+      tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+      showProcessingMessages: false,
+      messageStyle: 'none'
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"  integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script>
+
+
+
+
+
+
+
+
+</body>
+</html>

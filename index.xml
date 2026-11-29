@@ -9,6 +9,57 @@
     <lastBuildDate>Sun, 26 Jun 2022 02:12:19 +0800</lastBuildDate>
     <atom:link href="https://antgwy.top/note/index.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>AI Agent 学习笔记（一）：52 个 >10k Star 项目总览与选型地图</title>
+      <link>https://antgwy.top/note/post/awesome-agents-01-overview/</link>
+      <pubDate>Mon, 30 Nov 2026 03:59:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/awesome-agents-01-overview/</guid>
+      <description>数据口径：项目清单来自 GitHub 上 kyrolabs/awesome-agents（Awesome Agents），star 数为 2026-11-30 通过 GitHub 网页抓取的快照，之后会变化，请以各仓库实</description>
+    </item>
+    <item>
+      <title>AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆</title>
+      <link>https://antgwy.top/note/post/awesome-agents-02-frameworks/</link>
+      <pubDate>Mon, 30 Nov 2026 03:58:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/awesome-agents-02-frameworks/</guid>
+      <description>本系列说明：数据来源为 kyrolabs/awesome-agents 清单与各项目官方 README/文档，star 数为 2026-11-30 快照（抓取自 GitHub 网页）。本篇覆盖框架组 15 个项目；总览与</description>
+    </item>
+    <item>
+      <title>AI Agent 学习笔记（三）：编程 Agent 篇——编辑-测试闭环与 ACI</title>
+      <link>https://antgwy.top/note/post/awesome-agents-03-coding/</link>
+      <pubDate>Mon, 30 Nov 2026 03:57:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/awesome-agents-03-coding/</guid>
+      <description>本系列说明：star 数为 2026-11-30 快照，来源 kyrolabs/awesome-agents 清单与各项目官方资料。本篇覆盖编程组 13 个项目；总览见 第 1 篇。
+
+这是什么
+编程 Agent 是 5</description>
+    </item>
+    <item>
+      <title>AI Agent 学习笔记（四）：浏览器与自动化篇——感知、行动与沙箱</title>
+      <link>https://antgwy.top/note/post/awesome-agents-04-browser/</link>
+      <pubDate>Mon, 30 Nov 2026 03:56:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/awesome-agents-04-browser/</guid>
+      <description>本系列说明：star 数为 2026-11-30 快照，来源 kyrolabs/awesome-agents 清单与各项目官方资料。本篇覆盖浏览器与自动化组 7 个项目；总览见 第 1 篇。
+
+这是什么
+这一组让 Age</description>
+    </item>
+    <item>
+      <title>AI Agent 学习笔记（五）：研究与知识篇——检索、引用与记忆</title>
+      <link>https://antgwy.top/note/post/awesome-agents-05-research/</link>
+      <pubDate>Mon, 30 Nov 2026 03:55:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/awesome-agents-05-research/</guid>
+      <description>本系列说明：star 数为 2026-11-30 快照，来源 kyrolabs/awesome-agents 清单与各项目官方资料。本篇覆盖研究与知识组 9 个项目；总览见 第 1 篇。
+
+这是什么
+这一组的主线是让 A</description>
+    </item>
+    <item>
+      <title>AI Agent 学习笔记（六）：个人 Agent 篇——常驻、主动与记忆</title>
+      <link>https://antgwy.top/note/post/awesome-agents-06-personal/</link>
+      <pubDate>Mon, 30 Nov 2026 03:54:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/awesome-agents-06-personal/</guid>
+      <description>本系列说明：star 数为 2026-11-30 快照，来源 kyrolabs/awesome-agents 清单与各项目官方资料。本篇覆盖个人 Agent 组 8 个项目（Paperclip 在第 3 篇编程组的管理层</description>
+    </item>
+    <item>
       <title>Acwing Linux 基础课 3, 4 章</title>
       <link>https://antgwy.top/note/post/acwinglinux34/</link>
       <pubDate>Sun, 26 Jun 2022 02:12:19 +0800</pubDate>

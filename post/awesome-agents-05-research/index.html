@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>AI Agent 学习笔记（五）：研究与知识篇——检索、引用与记忆 - antgwy</title>
+  <meta name="renderer" content="webkit" />
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+<meta name="theme-color" content="#f8f5ec" />
+<meta name="msapplication-navbutton-color" content="#f8f5ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
+
+
+<meta name="author" content="wtyang" /><meta name="description" content="" /><meta name="keywords" content="Hugo, theme, even" />
+
+
+
+
+
+
+<meta name="generator" content="Hugo 0.120.4 with theme even" />
+
+
+<link rel="canonical" href="https://antgwy.top/note/post/awesome-agents-05-research/" />
+<link rel="apple-touch-icon" sizes="180x180" href="/note/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/note/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/note/favicon-16x16.png">
+<link rel="manifest" href="/note/manifest.json">
+<link rel="mask-icon" href="/note/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+<link href="/note/sass/main.min.69b2365006e8a111655b72c3677ad9aee165666e4a096638d1503cf094b45726.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.css" integrity="sha256-7TyXnr2YU040zfSP+rEcz29ggW4j56/ujTPwjMzyqFY=" crossorigin="anonymous">
+<link rel="stylesheet" href="/note/lib/fontawesome-free/all.min.css" rel="stylesheet">
+
+
+
+
+<meta property="og:title" content="AI Agent 学习笔记（五）：研究与知识篇——检索、引用与记忆" />
+<meta property="og:description" content="" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://antgwy.top/note/post/awesome-agents-05-research/" /><meta property="article:section" content="post" />
+<meta property="article:published_time" content="2026-11-30T03:55:00+08:00" />
+<meta property="article:modified_time" content="2026-11-30T03:55:00+08:00" />
+
+<meta itemprop="name" content="AI Agent 学习笔记（五）：研究与知识篇——检索、引用与记忆">
+<meta itemprop="description" content=""><meta itemprop="datePublished" content="2026-11-30T03:55:00+08:00" />
+<meta itemprop="dateModified" content="2026-11-30T03:55:00+08:00" />
+<meta itemprop="wordCount" content="1633">
+<meta itemprop="keywords" content="acwing," /><meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="AI Agent 学习笔记（五）：研究与知识篇——检索、引用与记忆"/>
+<meta name="twitter:description" content=""/>
+
+<!--[if lte IE 9]>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/classlist/1.1.20170427/classList.min.js"></script>
+<![endif]-->
+
+<!--[if lt IE 9]>
+  <script src="https://cdn.jsdelivr.net/npm/html5shiv@3.7.3/dist/html5shiv.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/respond.js@1.4.2/dest/respond.min.js"></script>
+<![endif]-->
+
+</head>
+<body>
+  <div id="mobile-navbar" class="mobile-navbar">
+  <div class="mobile-header-logo">
+    <a href="/" class="logo">wtyang&#39;s note</a>
+  </div>
+  <div class="mobile-navbar-icon" role="button" tabindex="0" aria-label="打开菜单">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+<nav id="mobile-menu" class="mobile-menu slideout-menu">
+  <ul class="mobile-menu-list">
+    <a href="/note/">
+        <li class="mobile-menu-item"> 笔记</li>
+      </a><a href="/note/post/">
+        <li class="mobile-menu-item"> 归档</li>
+      </a><a href="/note/tags/">
+        <li class="mobile-menu-item"> 标签</li>
+      </a><a href="/note/categories/">
+        <li class="mobile-menu-item"> 分类</li>
+      </a><a href="https://antgwy.top/blog">
+        <li class="mobile-menu-item"> 博客</li>
+      </a>
+  </ul>
+</nav>
+  <div class="container" id="mobile-panel">
+    <header id="header" class="header">
+        <div class="logo-wrapper">
+  <a href="/" class="logo">wtyang&#39;s note</a>
+</div>
+
+<nav class="site-navbar">
+  <ul id="menu" class="menu">
+    <li class="menu-item">
+        <a class="menu-item-link" href="/note/"><i class='fa fa-book'></i> 笔记</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/post/"><i class='fa fa-archive'></i> 归档</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/tags/"><i class='fa fa-tags'></i> 标签</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/categories/"><i class='fa fa-folder-open'></i> 分类</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="https://antgwy.top/blog"><i class='fa fa-blog'></i> 博客</a>
+      </li>
+  </ul>
+</nav>
+    </header>
+
+    <main id="main" class="main">
+      <div class="content-wrapper">
+        <div id="content" class="content">
+          <article class="post">
+    
+    <header class="post-header">
+      <h1 class="post-title">AI Agent 学习笔记（五）：研究与知识篇——检索、引用与记忆</h1>
+
+      <div class="post-meta">
+        <span class="post-time"><i class="fa fa-calendar-alt" aria-hidden="true"></i> 2026-11-30 </span>
+        
+        
+      </div>
+    </header>
+
+    <div class="post-toc" id="post-toc">
+  <h2 class="post-toc-title">Contents</h2>
+  <div class="post-toc-content">
+    <nav id="TableOfContents">
+  <ul>
+    <li><a href="#这是什么">这是什么</a></li><li><a href="#解决什么问题">解决什么问题</a></li><li><a href="#核心架构">核心架构</a></li><li><a href="#怎么选">怎么选 / 上手路径</a></li><li><a href="#坑与局限">坑与局限</a></li><li><a href="#双模型交叉">双模型交叉（GPT Plus × Claude）</a></li>
+  </ul>
+</nav>
+  </div>
+</div>
+    <div class="post-content">
+      <p><em>本系列说明：star 数为 2026-11-30 快照，来源 kyrolabs/awesome-agents 清单与各项目官方资料。本篇覆盖研究与知识组 9 个项目；总览见 <a href="/note/post/awesome-agents-01-overview/">第 1 篇</a>。</em></p>
+
+<h2 id="这是什么">这是什么</h2>
+<p>这一组的主线是<strong>让 Agent 产出可信的知识</strong>：自己上网调研写带引用的报告、只读你的私有文档不外泄、直接问数据库、甚至自己做科研。外加两个「元工具」：一个管记忆（Hindsight）、一个管评测与观测（Phoenix）——它们不产出知识，但决定其他 Agent 产出的知识靠不靠谱。</p>
+<table>
+<thead><tr><th>项目</th><th>Star</th><th>定位</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/vectorize-io/hindsight">Hindsight</a></td><td>64,137</td><td>Vectorize 出品的 Agent 长期记忆层：给任意 Agent 外挂可检索、可演化的长期记忆</td></tr>
+<tr><td><a href="https://github.com/zylon-ai/private-gpt">PrivateGPT</a></td><td>57,672</td><td>完全离线读你的文档：本地模型 + 本地向量库，数据不出机器的 RAG 问答标杆</td></tr>
+<tr><td><a href="https://github.com/stanford-oval/storm">STORM</a></td><td>31,977</td><td>斯坦福知识整理系统：多视角提问 + 模拟访谈，先调研出提纲再写成带引用的长文（类维基）</td></tr>
+<tr><td><a href="https://github.com/assafelovic/gpt-researcher">GPT-Researcher</a></td><td>30,985</td><td>自主研究 Agent：给课题后自己规划子问题、并行检索、汇总成带来源的研究报告</td></tr>
+<tr><td><a href="https://github.com/PromtEngineer/localGPT">LocalGPT</a></td><td>22,184</td><td>PrivateGPT 思路的早期本地实现：本地模型 + 本地嵌入读私有文档</td></tr>
+<tr><td><a href="https://github.com/eosphoros-ai/DB-GPT">DB-GPT</a></td><td>20,342</td><td>用本地 GPT 安全地「问数据」：自然语言查数据库、做分析，强调私有化部署</td></tr>
+<tr><td><a href="https://github.com/SakanaAI/AI-Scientist">AI-Scientist</a></td><td>15,059</td><td>Sakana AI 的自动化科研系统：从想 idea、写代码做实验、到写论文草稿的全自动流水线</td></tr>
+<tr><td><a href="https://github.com/Arize-ai/phoenix">Phoenix</a></td><td>12,480</td><td>Arize 的开源评测与可观测平台：追踪 Agent 每一步、做实验对比与质量评估——本组的「质检员」</td></tr>
+<tr><td><a href="https://github.com/xerj-org/xerj">Xerj</a></td><td>22,730</td><td>给 Agent 用的搜索引擎：单个 Rust 二进制，索引本地代码/文档/日志，BM25 + 向量混合检索，返回带引用的段落</td></tr>
+</tbody>
+</table>
+
+<h2 id="解决什么问题">解决什么问题</h2>
+<ul>
+<li><strong>模型知识有截止日期、且会编造</strong>：研究类 Agent 的价值不在「更会写」，而在<strong>检索接地（grounding）+ 引用可核查</strong>。</li>
+<li><strong>私有数据不能上云</strong>：PrivateGPT/LocalGPT/DB-GPT 这一支证明了本地小模型 + 向量检索也能把文档问答做得可用。</li>
+<li><strong>长任务需要记忆</strong>：Hindsight 这类外挂记忆层，和第 2 篇 Letta 的内建记忆是同一问题的两种解法（外挂 vs 内建）。</li>
+<li><strong>好不好不能靠感觉</strong>：Phoenix 把 trace、评测集、实验对比做成基础设施；没有它，所有「我觉得变好了」都是玄学。</li>
+</ul>
+
+<h2 id="核心架构">核心架构</h2>
+<p>研究 Agent 的通用链路（GPT-Researcher 与 STORM 的骨架惊人地一致）：</p>
+<svg width="100%" viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="研究 Agent 链路" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><rect x="150.0" y="8" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="30" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">课题 / 问题</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">用户给定</text><line x1="380.0" y1="62" x2="380.0" y2="84" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="88" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="110" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">规划提问</text><text x="380.0" y="130" text-anchor="middle" font-size="12.5" fill="#666">拆子问题 或 多视角生成问题</text><line x1="380.0" y1="142" x2="380.0" y2="164" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="168" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="190" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">并行检索</text><text x="380.0" y="210" text-anchor="middle" font-size="12.5" fill="#666">搜索引擎 / 私有文档库</text><line x1="380.0" y1="222" x2="380.0" y2="244" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="248" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="270" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">摘要与交叉核对</text><text x="380.0" y="290" text-anchor="middle" font-size="12.5" fill="#666">逐源摘要、保留引用</text><line x1="380.0" y1="302" x2="380.0" y2="324" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="328" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="350" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">按提纲成文</text><text x="380.0" y="370" text-anchor="middle" font-size="12.5" fill="#666">带引用的报告/长文</text><line x1="380.0" y1="382" x2="380.0" y2="404" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="408" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="430" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">评审与修订</text><text x="380.0" y="450" text-anchor="middle" font-size="12.5" fill="#666">人或评测工具把关</text></svg>
+<p>两者最值得学的差异点在<strong>提问策略</strong>：</p>
+<ul>
+<li><strong>GPT-Researcher</strong>：规划者把课题拆成子问题，多个执行 Agent 并行检索、各自摘要，最后汇总成文——工程上是 map-reduce 式的研究。</li>
+<li><strong>STORM</strong>：先从相似主题的已有文章里发现<strong>多个视角</strong>（如经济学家、从业者、批评者），让每个视角与「有检索接地的专家」模拟多轮对话追问，再据此生成提纲、逐节成文。它的洞察是：<em>研究质量的瓶颈在会不会提问，而直接让模型提问效果很差</em>，所以用视角来驱动问题。其实现本身就建在 DSPy 之上（第 2 篇），是「框架 → 应用」的一个真实样本。Co-STORM 进一步把人拉进对话轮次管理。</li>
+<li><strong>私有 RAG 支线</strong>（PrivateGPT 等）：文档切片 → 本地嵌入 → 向量库 → 检索片段拼进提示 → 本地模型作答。架构不新，价值在「全离线可跑通」的工程完整度。</li>
+<li><strong>AI-Scientist</strong> 是这条链的极端延长版：idea 生成 → 实验代码 → 跑实验 → 图表 → 论文草稿 → 自动评审，全程无人。它产出的论文质量另说，但它标定了「研究自动化」的当前边界。</li>
+</ul>
+
+<h2 id="怎么选">怎么选 / 上手路径</h2>
+<ul>
+<li><strong>要一份带来源的调研报告</strong>：GPT-Researcher 开箱即用；要长文成稿质量与结构：STORM。</li>
+<li><strong>公司/个人文档离线问答</strong>：PrivateGPT 起步；要问业务数据库：DB-GPT。</li>
+<li><strong>给已有 Agent 加长期记忆</strong>：Hindsight（外挂）或回第 2 篇看 Letta（内建），二选一别叠床架屋。</li>
+<li><strong>给代码库/文档建 Agent 检索</strong>：Xerj 值得一试，单二进制部署成本极低。</li>
+<li><strong>只要你在认真迭代 Agent</strong>：Phoenix 尽早上，它是后面所有优化（包括 DSPy 调优）的前提。</li>
+<li><strong>学习顺序</strong>：PrivateGPT 拆 RAG 基本功 → GPT-Researcher 看研究链 → STORM 论文看提问策略 → Phoenix 给自己的项目接上 trace。</li>
+</ul>
+
+<h2 id="坑与局限">坑与局限</h2>
+<ul>
+<li><strong>引用不等于正确</strong>：带了来源也可能断章取义；研究报告必须抽查原文，这是使用纪律不是工具选项。</li>
+<li><strong>本地模型有能力天花板</strong>：私有 RAG 的瓶颈通常在小模型的推理与长上下文，而不是检索；复杂问题别指望 7B 本地模型。</li>
+<li><strong>研究 Agent 的成本与时延</strong>：一份深度报告背后是几十次检索与模型调用，先想清楚哪些问题值得这个价。</li>
+<li><strong>AI-Scientist 的产出是草稿不是成果</strong>：自动评审、实验可复现性都还粗糙，把它当研究流程的脚手架，别当结论来源。</li>
+</ul>
+<h2 id="双模型交叉">双模型交叉（GPT Plus × Claude）</h2>
+<p><strong>本组进度（2026-11-30，如实标注）</strong>：本组的分组问答（Q4）尚未完成——GPT Plus 侧因 InstaBox 机器失联（需在 Dashboard 手动 Start）未能发出（模型 GPT-6.2 / Thinking High 已确认、问题已备好）；Claude 侧 因 Free 用量上限（21:40 恢复）叠加 InstaBox 失联未能发出。机器与额度恢复后将补问并把原始链接更新到此处，<strong>绝不编造链接</strong>。在此之前，可先看 Claude 已完成的全系列总览问答（补充材料，含本组内容）：</p>
+<ul>
+<li>Claude · 全系列总览问答（Sonnet 5.5 High）：<a href="https://claude.ai/chat/9cce492e-606d-4794-82a9-89894d170da7">claude.ai/chat/9cce492e-606d-4794-82a9-89894d170da7</a></li>
+<li>GPT Plus · Q4 本组问答：<em>待补（InstaBox 失联）</em></li>
+<li>Claude · Q4 本组问答：<em>待补——Free 限额 + InstaBox 失联</em></li>
+</ul>
+
+
+    </div>
+
+    
+<footer class="post-footer">
+      <div class="post-tags">
+          <a href="/note/tags/ai-agent/">AI Agent</a>
+          </div>
+      <nav class="post-nav">
+        <a class="prev" href="/note/post/awesome-agents-04-browser/">
+            <i class="iconfont icon-left"></i>
+            <span class="prev-text nav-default">AI Agent 学习笔记（四）：浏览器与自动化篇——感知、行动与沙箱</span>
+            <span class="prev-text nav-mobile">Prev</span>
+          </a>
+        <a class="next" href="/note/post/awesome-agents-06-personal/">
+            <span class="next-text nav-default">AI Agent 学习笔记（六）：个人 Agent 篇——常驻、主动与记忆</span>
+            <span class="next-text nav-mobile">Next</span>
+            <i class="iconfont icon-right"></i>
+          </a>
+      </nav>
+    </footer>
+  </article>
+        </div>
+        
+
+  
+
+  
+
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="social-links">
+      <a href="mailto:2inf.top@gmail.com" class="iconfont icon-email" title="email"></a>
+      <a href="https://twitter.com/wtyang5" class="iconfont icon-twitter" title="twitter"></a>
+      <a href="https://github.com/antgwy" class="iconfont icon-github" title="github"></a>
+  <a href="https://antgwy.top/note/index.xml" type="application/rss+xml" class="iconfont icon-rss" title="rss"></a>
+</div>
+
+<div class="copyright">
+  <span class="power-by">
+    Powered by <a class="hexo-link" href="https://gohugo.io">Hugo</a>
+  </span>
+  <span class="division">|</span>
+  <span class="theme-info">
+    Theme - 
+    <a class="theme-link" href="https://github.com/olOwOlo/hugo-theme-even">Even</a>
+  </span>
+
+  
+
+  <span class="copyright-year">
+    &copy; 
+    2020 - 
+    2023
+    <span class="heart">
+      <i class="iconfont icon-heart"></i>
+    </span>
+    <span class="author">wtyang</span>
+  </span>
+</div>
+    </footer>
+
+    <div class="back-to-top" id="back-to-top">
+      <i class="iconfont icon-up"></i>
+    </div>
+  </div>
+  <script src="/note/lib/clipboard/clipboard.min.js"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.2.1/dist/jquery.min.js" integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/slideout@1.0.1/dist/slideout.min.js" integrity="sha256-t+zJ/g8/KXIJMjSVQdnibt4dlaDxc9zXr/9oNPeWqdg=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.js" integrity="sha256-XVLffZaxoWfGUEbdzuLi7pwaUJv1cecsQJQqGLe7axY=" crossorigin="anonymous"></script>
+
+
+
+<script type="text/javascript" src="/note/js/main.min.0724a6440c262563f44c6197a93c255689489e40ee9242c342fd3f463e6e85d7.js"></script>
+  <script type="text/javascript">
+    window.MathJax = {
+      tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+      showProcessingMessages: false,
+      messageStyle: 'none'
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"  integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script>
+
+
+
+
+
+
+
+
+</body>
+</html>

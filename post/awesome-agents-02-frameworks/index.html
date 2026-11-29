@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆 - antgwy</title>
+  <meta name="renderer" content="webkit" />
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+<meta name="theme-color" content="#f8f5ec" />
+<meta name="msapplication-navbutton-color" content="#f8f5ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
+
+
+<meta name="author" content="wtyang" /><meta name="description" content="" /><meta name="keywords" content="Hugo, theme, even" />
+
+
+
+
+
+
+<meta name="generator" content="Hugo 0.120.4 with theme even" />
+
+
+<link rel="canonical" href="https://antgwy.top/note/post/awesome-agents-02-frameworks/" />
+<link rel="apple-touch-icon" sizes="180x180" href="/note/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/note/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/note/favicon-16x16.png">
+<link rel="manifest" href="/note/manifest.json">
+<link rel="mask-icon" href="/note/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+<link href="/note/sass/main.min.69b2365006e8a111655b72c3677ad9aee165666e4a096638d1503cf094b45726.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.css" integrity="sha256-7TyXnr2YU040zfSP+rEcz29ggW4j56/ujTPwjMzyqFY=" crossorigin="anonymous">
+<link rel="stylesheet" href="/note/lib/fontawesome-free/all.min.css" rel="stylesheet">
+
+
+
+
+<meta property="og:title" content="AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆" />
+<meta property="og:description" content="" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://antgwy.top/note/post/awesome-agents-02-frameworks/" /><meta property="article:section" content="post" />
+<meta property="article:published_time" content="2026-11-30T03:58:00+08:00" />
+<meta property="article:modified_time" content="2026-11-30T03:58:00+08:00" />
+
+<meta itemprop="name" content="AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆">
+<meta itemprop="description" content=""><meta itemprop="datePublished" content="2026-11-30T03:58:00+08:00" />
+<meta itemprop="dateModified" content="2026-11-30T03:58:00+08:00" />
+<meta itemprop="wordCount" content="1633">
+<meta itemprop="keywords" content="acwing," /><meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆"/>
+<meta name="twitter:description" content=""/>
+
+<!--[if lte IE 9]>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/classlist/1.1.20170427/classList.min.js"></script>
+<![endif]-->
+
+<!--[if lt IE 9]>
+  <script src="https://cdn.jsdelivr.net/npm/html5shiv@3.7.3/dist/html5shiv.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/respond.js@1.4.2/dest/respond.min.js"></script>
+<![endif]-->
+
+</head>
+<body>
+  <div id="mobile-navbar" class="mobile-navbar">
+  <div class="mobile-header-logo">
+    <a href="/" class="logo">wtyang&#39;s note</a>
+  </div>
+  <div class="mobile-navbar-icon" role="button" tabindex="0" aria-label="打开菜单">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+<nav id="mobile-menu" class="mobile-menu slideout-menu">
+  <ul class="mobile-menu-list">
+    <a href="/note/">
+        <li class="mobile-menu-item"> 笔记</li>
+      </a><a href="/note/post/">
+        <li class="mobile-menu-item"> 归档</li>
+      </a><a href="/note/tags/">
+        <li class="mobile-menu-item"> 标签</li>
+      </a><a href="/note/categories/">
+        <li class="mobile-menu-item"> 分类</li>
+      </a><a href="https://antgwy.top/blog">
+        <li class="mobile-menu-item"> 博客</li>
+      </a>
+  </ul>
+</nav>
+  <div class="container" id="mobile-panel">
+    <header id="header" class="header">
+        <div class="logo-wrapper">
+  <a href="/" class="logo">wtyang&#39;s note</a>
+</div>
+
+<nav class="site-navbar">
+  <ul id="menu" class="menu">
+    <li class="menu-item">
+        <a class="menu-item-link" href="/note/"><i class='fa fa-book'></i> 笔记</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/post/"><i class='fa fa-archive'></i> 归档</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/tags/"><i class='fa fa-tags'></i> 标签</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/categories/"><i class='fa fa-folder-open'></i> 分类</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="https://antgwy.top/blog"><i class='fa fa-blog'></i> 博客</a>
+      </li>
+  </ul>
+</nav>
+    </header>
+
+    <main id="main" class="main">
+      <div class="content-wrapper">
+        <div id="content" class="content">
+          <article class="post">
+    
+    <header class="post-header">
+      <h1 class="post-title">AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆</h1>
+
+      <div class="post-meta">
+        <span class="post-time"><i class="fa fa-calendar-alt" aria-hidden="true"></i> 2026-11-30 </span>
+        
+        
+      </div>
+    </header>
+
+    <div class="post-toc" id="post-toc">
+  <h2 class="post-toc-title">Contents</h2>
+  <div class="post-toc-content">
+    <nav id="TableOfContents">
+  <ul>
+    <li><a href="#这是什么">这是什么</a></li><li><a href="#解决什么问题">解决什么问题</a></li><li><a href="#核心架构">核心架构</a></li><li><a href="#怎么选">怎么选 / 上手路径</a></li><li><a href="#坑与局限">坑与局限</a></li><li><a href="#双模型交叉">双模型交叉（GPT Plus × Claude）</a></li>
+  </ul>
+</nav>
+  </div>
+</div>
+    <div class="post-content">
+      <p><em>本系列说明：数据来源为 kyrolabs/awesome-agents 清单与各项目官方 README/文档，star 数为 2026-11-30 快照（抓取自 GitHub 网页）。本篇覆盖框架组 15 个项目；总览与完整 52 项目表见 <a href="/note/post/awesome-agents-01-overview/">第 1 篇</a>。</em></p>
+
+<h2 id="这是什么">这是什么</h2>
+<p>框架组解决的是同一个问题：<strong>不要每次都从零手写「调模型 → 解析工具调用 → 执行 → 把结果塞回上下文」这套循环</strong>。15 个项目 star 合计约 60 万，但它们的抽象层级差别很大：有的是全家桶（LangChain），有的是只做记忆的运行时（Letta），有的是把提示词当编译目标的优化器（DSPy）。选错层级，比选错框架更常见。</p>
+<table>
+<thead><tr><th>项目</th><th>Star</th><th>语言</th><th>一句话定位</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/langchain-ai/langchain">LangChain</a></td><td>150,149</td><td>Python/JS</td><td>生态最全的 LLM 应用框架：链、Agent、数百个集成，配套 LangGraph 做有状态编排</td></tr>
+<tr><td><a href="https://github.com/microsoft/autogen">AutoGen</a></td><td>61,970</td><td>Python/.NET</td><td>微软的多 Agent 对话框架：可对话 Agent 之间靠消息协作完成任务</td></tr>
+<tr><td><a href="https://github.com/crewAIInc/crewAI">CrewAI</a></td><td>61,364</td><td>Python</td><td>角色扮演式多 Agent 编排：给每个 Agent 写角色、目标、背景故事，组 Crew 跑流程</td></tr>
+<tr><td><a href="https://github.com/run-llama/llama_index">LlamaIndex</a></td><td>53,071</td><td>Python/TS</td><td>数据接入层起家：文档加载、索引、检索是看家本领，后扩展到 Agent 工作流</td></tr>
+<tr><td><a href="https://github.com/agno-agi/agno">Agno</a></td><td>43,335</td><td>Python</td><td>轻量高性能 Agent 框架，主打快速实例化与 Agent 平台化运行管理</td></tr>
+<tr><td><a href="https://github.com/hpcaitech/ColossalAI">ColossalAI</a></td><td>41,427</td><td>Python</td><td><strong>清单里的异类</strong>：本质是大模型训练/推理系统（分布式并行 + RLHF 的 ColossalChat），不是 Agent 框架；它是被 awesome-agents 收录的基础设施项，学 Agent 可以跳过，学训练必看</td></tr>
+<tr><td><a href="https://github.com/stanfordnlp/dspy">DSPy</a></td><td>39,302</td><td>Python</td><td>斯坦福出品：不写提示词，写「签名+模块」，用优化器自动编译出提示词与 few-shot</td></tr>
+<tr><td><a href="https://github.com/agentscope-ai/agentscope">AgentScope</a></td><td>36,894</td><td>Python</td><td>阿里系多 Agent 平台：消息驱动、分布式部署、可视化调试</td></tr>
+<tr><td><a href="https://github.com/huggingface/smolagents">smolagents</a></td><td>30,586</td><td>Python</td><td>Hugging Face 的极简 Agent 库：核心约千行，特色是让 Agent 直接写 Python 代码作为行动（CodeAgent）</td></tr>
+<tr><td><a href="https://github.com/mastra-ai/mastra">Mastra</a></td><td>29,898</td><td>TypeScript</td><td>有主见的 TS 框架：Agent、工作流、RAG、评测一体，站在 Vercel AI SDK 生态上</td></tr>
+<tr><td><a href="https://github.com/microsoft/semantic-kernel">Semantic Kernel</a></td><td>28,816</td><td>C#/Python/Java</td><td>微软的企业向 SDK：把 LLM 能力以插件（Plugin）形式嵌入现有应用，.NET 生态首选</td></tr>
+<tr><td><a href="https://github.com/deepset-ai/haystack">Haystack</a></td><td>27,131</td><td>Python</td><td>deepset 的管道式框架：以 Pipeline 组件图做检索、问答与 Agent，老牌且工程化扎实</td></tr>
+<tr><td><a href="https://github.com/letta-ai/letta">Letta</a></td><td>25,586</td><td>Python</td><td>前身 MemGPT：专攻「有状态 Agent」，把上下文窗口当虚拟内存来管理（见下方记忆图）</td></tr>
+<tr><td><a href="https://github.com/openai/swarm">Swarm</a></td><td>22,187</td><td>Python</td><td>OpenAI 的教学性极简多 Agent 实验：只有 Agent + handoff 两个概念，已由 Agents SDK 接棒，适合读源码学原理、不适合生产</td></tr>
+<tr><td><a href="https://github.com/VoltAgent/voltagent">VoltAgent</a></td><td>11,022</td><td>TypeScript</td><td>TS Agent 框架，卖点是内置 LLM 可观测性（每一步调用可追踪）</td></tr>
+</tbody>
+</table>
+
+<h2 id="解决什么问题">解决什么问题</h2>
+<ul>
+<li><strong>工具调用的脏活</strong>：参数 schema、错误重试、结果截断、上下文膨胀——框架替你处理。</li>
+<li><strong>多 Agent 协作的组织方式</strong>：谁先说、谁拍板、产物怎么交接。CrewAI 用「角色+流程」，AutoGen 用「对话」，MetaGPT 式 SOP 在编程篇再讲。</li>
+<li><strong>状态与记忆</strong>：对话一长就爆上下文。Letta 的答案是分层记忆 + 自编辑；LangGraph 的答案是显式状态图 + 检查点。</li>
+<li><strong>可评测、可优化</strong>：DSPy 把「提示词调优」变成带指标的编译过程；Phoenix 一类评测工具在第 5 篇。</li>
+</ul>
+
+<h2 id="核心架构">核心架构</h2>
+<p>所有框架共享同一个心脏——<strong>Agent 循环</strong>。差别只在循环外面包了多少东西：</p>
+<svg width="100%" viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agent 循环" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><circle cx="380.0" cy="165.0" r="118" fill="none" stroke="#b58900" stroke-width="1.4" stroke-dasharray="5 4"/><text x="380.0" y="161.0" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">Agent 循环</text><text x="380.0" y="181.0" text-anchor="middle" font-size="12" fill="#666">框架的共同心脏</text><rect x="285.0" y="21.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="45.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">组装上下文</text><text x="380.0" y="63.0" text-anchor="middle" font-size="11.5" fill="#666">提示+历史+检索</text><rect x="403.0" y="139.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="498.0" y="163.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">推理</text><text x="498.0" y="181.0" text-anchor="middle" font-size="11.5" fill="#666">回答或工具调用</text><rect x="285.0" y="257.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="281.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">执行工具</text><text x="380.0" y="299.0" text-anchor="middle" font-size="11.5" fill="#666">API/代码/检索</text><rect x="167.0" y="139.00000000000003" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="262.0" y="163.00000000000003" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">回写记忆</text><text x="262.0" y="181.00000000000003" text-anchor="middle" font-size="11.5" fill="#666">状态与长期记忆</text><line x1="380.0" y1="47.0" x2="498.0" y2="165.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="498.0" y1="165.0" x2="380.0" y2="283.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="380.0" y1="283.0" x2="262.0" y2="165.00000000000003" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="262.0" y1="165.00000000000003" x2="380.0" y2="47.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/></svg>
+<p>逐项拆解这张图，就能看懂任何框架的文档：</p>
+<ul>
+<li><strong>感知/上下文组装</strong>：系统提示 + 历史 + 检索结果 + 记忆，拼成这一次调用的上下文。LangChain 的 LCEL、Haystack 的 Pipeline 本质都在描述这一步的数据流。</li>
+<li><strong>推理</strong>：模型输出要么是最终回答，要么是结构化工具调用。DSPy 的不同在于：这一步的提示词不是手写的，是优化器根据签名（输入/输出字段声明）编译出来的。</li>
+<li><strong>行动</strong>：工具在沙箱或真实环境执行。smolagents 的 CodeAgent 干脆让模型写一段 Python 当「复合工具调用」，一次行动能包含循环和分支，省轮次但更需要沙箱（见第 4 篇 E2B）。</li>
+<li><strong>记忆回写</strong>：Letta（MemGPT）把这一步做成操作系统式的分层：核心记忆常驻上下文（persona/human 两个可自编辑块）、召回记忆存全部对话可检索、归档记忆是向量库长期存储；上下文快满时由模型自己决定把什么「换页」出去。</li>
+</ul>
+<svg width="100%" viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Letta/MemGPT 三层记忆" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><rect x="150.0" y="8" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="30" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">核心记忆（常驻上下文）</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">persona / human 块，Agent 可自编辑</text><line x1="380.0" y1="62" x2="380.0" y2="84" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="88" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="110" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">召回记忆（可检索）</text><text x="380.0" y="130" text-anchor="middle" font-size="12.5" fill="#666">全部历史对话，按需搜索取回</text><line x1="380.0" y1="142" x2="380.0" y2="164" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="168" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="190" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">归档记忆（向量库）</text><text x="380.0" y="210" text-anchor="middle" font-size="12.5" fill="#666">长期知识，语义检索</text></svg>
+<p>多 Agent 则是把单循环复制多份再加调度：CrewAI 的顺序/层级流程、AutoGen 的群聊式消息路由、Swarm 的 handoff（把对话控制权连同上下文转交给另一个 Agent）是三种典型拓扑。</p>
+
+<h2 id="怎么选">怎么选 / 上手路径</h2>
+<ul>
+<li><strong>只想最快做出能跑的 Agent</strong>：smolagents（几十行）或 Agno；要 TS 就 Mastra/VoltAgent。</li>
+<li><strong>做文档问答/RAG 起家</strong>：LlamaIndex 或 Haystack，检索是它们的原生强项；LangChain 生态更杂，胜在什么都有人趟过坑。</li>
+<li><strong>多 Agent 协作实验</strong>：CrewAI 上手最快（角色卡写起来像填表）；要研究对话式协作读 AutoGen；要理解原理先读 Swarm 源码（小到一个下午读完）。</li>
+<li><strong>有标注数据、要把质量做到可度量</strong>：DSPy。它不是编排框架，是优化层，常与上面几个搭配。</li>
+<li><strong>长会话、要记住用户</strong>：Letta，或在任意框架外挂第 5 篇的 Hindsight 这类记忆层。</li>
+<li><strong>企业 .NET/Java 存量系统</strong>：Semantic Kernel。</li>
+<li><strong>学习顺序建议</strong>：Swarm 源码（原理）→ smolagents（动手）→ LangChain/LlamaIndex 二选一（生态）→ DSPy（优化思想）→ Letta（记忆专题）。</li>
+</ul>
+
+<h2 id="坑与局限">坑与局限</h2>
+<ul>
+<li><strong>抽象税</strong>：框架版本迭代快、API 变动大（LangChain 历史上尤甚）；把核心业务逻辑写在框架抽象之外，换框架时不至于重写一切。</li>
+<li><strong>多 Agent ≠ 更聪明</strong>：角色越多， token 成本和级联幻觉越严重；没有明确分工和结构化交接物时，单 Agent + 好工具通常更稳。</li>
+<li><strong>Swarm 已停更定位教学</strong>、ColossalAI 不是 Agent 框架——star 高不等于适合你的场景，先看定位再看数字。</li>
+<li><strong>DSPy 需要评测集</strong>：没有指标和标注样例，优化器无从下手，它不是「自动变聪明」的魔法。</li>
+</ul>
+<h2 id="双模型交叉">双模型交叉（GPT Plus × Claude）</h2>
+<p><strong>本组进度（2026-11-30）</strong>：Claude（Sonnet 5.5 High，Free 账号）已完成本组问答；GPT Plus（GPT-6.2 / Thinking High 已在机内确认待发）因 InstaBox 机器失联未能发出，待机器恢复后补问并更新本节，<strong>不编造链接</strong>。</p>
+<p><strong>Claude 的核心结论（与本篇相互印证）</strong>：</p>
+<ul>
+<li>共性架构与本篇的 Agent 循环图一致，Claude 把外层编排归纳为四种：图/工作流（LangGraph、Mastra）、团队/Crew（CrewAI、Agno）、群聊/消息枢纽（AutoGen、AgentScope）、交接 handoff（Swarm）；三个「例外」是 DSPy（外加离线优化回路）、Letta（在上下文组装步内加记忆管理回路）、smolagents（把工具执行换成执行模型写的代码）。</li>
+<li>只能精读 3 个时 Claude 的选择与本篇学习顺序不谋而合：<strong>LangChain/LangGraph</strong>（品类标准词汇：循环、图状态、检查点、中间件）、<strong>Letta</strong>（架构最独特：分层记忆 + 自编辑 + 睡眠时记忆整理）、<strong>DSPy</strong>（把提示词当可编译产物，是手工编排的对照面）；热身先读 Swarm 或 smolagents 源码。</li>
+<li><strong>时效提醒（Claude 检索后提出，引用时请再核对各仓 README）</strong>：AutoGen 与 Semantic Kernel 已进入维护模式，微软以 Agent Framework 统一接棒；Swarm 已由 OpenAI Agents SDK 取代、仅作教学；LangChain 1.0 已重构（create_agent 建于 LangGraph 之上，旧功能移入 langchain-classic），1.0 之前的教程部分过时。</li>
+<li>Claude 点名的坑：多 Agent 的 token 成本高且难封顶；框架状态格式（检查点、记忆库）造成锁定，换框架要迁数据不只是迁代码；Agno 的官方性能数字是微基准，真实延迟由模型调用主导。</li>
+</ul>
+<p><strong>原始对话链接</strong>：</p>
+<ul>
+<li>Claude · Q1 框架组问答（Sonnet 5.5 High）：<a href="https://claude.ai/chat/55ac783e-893c-4e5d-a7fb-0bb21d5ac427">claude.ai/chat/55ac783e-893c-4e5d-a7fb-0bb21d5ac427</a></li>
+<li>Claude · 全系列总览问答（补充材料，改 5 问方案前的单次总问）：<a href="https://claude.ai/chat/9cce492e-606d-4794-82a9-89894d170da7">claude.ai/chat/9cce492e-606d-4794-82a9-89894d170da7</a></li>
+<li>GPT Plus · Q1 框架组问答：<em>待补——InstaBox 失联（需手动 Start 机器），GPT-6.2 / Thinking High 已确认，问题已备好，机器恢复后补发并更新此处。</em></li>
+</ul>
+
+
+    </div>
+
+    
+<footer class="post-footer">
+      <div class="post-tags">
+          <a href="/note/tags/ai-agent/">AI Agent</a>
+          </div>
+      <nav class="post-nav">
+        <a class="prev" href="/note/post/awesome-agents-01-overview/">
+            <i class="iconfont icon-left"></i>
+            <span class="prev-text nav-default">AI Agent 学习笔记（一）：52 个 >10k Star 项目总览与选型地图</span>
+            <span class="prev-text nav-mobile">Prev</span>
+          </a>
+        <a class="next" href="/note/post/awesome-agents-03-coding/">
+            <span class="next-text nav-default">AI Agent 学习笔记（三）：编程 Agent 篇——编辑-测试闭环与 ACI</span>
+            <span class="next-text nav-mobile">Next</span>
+            <i class="iconfont icon-right"></i>
+          </a>
+      </nav>
+    </footer>
+  </article>
+        </div>
+        
+
+  
+
+  
+
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="social-links">
+      <a href="mailto:2inf.top@gmail.com" class="iconfont icon-email" title="email"></a>
+      <a href="https://twitter.com/wtyang5" class="iconfont icon-twitter" title="twitter"></a>
+      <a href="https://github.com/antgwy" class="iconfont icon-github" title="github"></a>
+  <a href="https://antgwy.top/note/index.xml" type="application/rss+xml" class="iconfont icon-rss" title="rss"></a>
+</div>
+
+<div class="copyright">
+  <span class="power-by">
+    Powered by <a class="hexo-link" href="https://gohugo.io">Hugo</a>
+  </span>
+  <span class="division">|</span>
+  <span class="theme-info">
+    Theme - 
+    <a class="theme-link" href="https://github.com/olOwOlo/hugo-theme-even">Even</a>
+  </span>
+
+  
+
+  <span class="copyright-year">
+    &copy; 
+    2020 - 
+    2023
+    <span class="heart">
+      <i class="iconfont icon-heart"></i>
+    </span>
+    <span class="author">wtyang</span>
+  </span>
+</div>
+    </footer>
+
+    <div class="back-to-top" id="back-to-top">
+      <i class="iconfont icon-up"></i>
+    </div>
+  </div>
+  <script src="/note/lib/clipboard/clipboard.min.js"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.2.1/dist/jquery.min.js" integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/slideout@1.0.1/dist/slideout.min.js" integrity="sha256-t+zJ/g8/KXIJMjSVQdnibt4dlaDxc9zXr/9oNPeWqdg=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.js" integrity="sha256-XVLffZaxoWfGUEbdzuLi7pwaUJv1cecsQJQqGLe7axY=" crossorigin="anonymous"></script>
+
+
+
+<script type="text/javascript" src="/note/js/main.min.0724a6440c262563f44c6197a93c255689489e40ee9242c342fd3f463e6e85d7.js"></script>
+  <script type="text/javascript">
+    window.MathJax = {
+      tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+      showProcessingMessages: false,
+      messageStyle: 'none'
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"  integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script>
+
+
+
+
+
+
+
+
+</body>
+</html>
