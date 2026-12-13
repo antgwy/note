@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Qwen21 Pose Pipeline Kaggle Kernel v2 结果报告 - antgwy</title>
+  <meta name="renderer" content="webkit" />
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+<meta name="theme-color" content="#f8f5ec" />
+<meta name="msapplication-navbutton-color" content="#f8f5ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
+
+
+<meta name="author" content="wtyang" /><meta name="description" content="Kaggle Kernel v2 执行结果、证据与后续验证建议" /><meta name="keywords" content="Hugo, theme, even" />
+
+
+
+
+
+
+<meta name="generator" content="Hugo 0.120.4 with theme even" />
+
+
+<link rel="canonical" href="https://antgwy.top/note/post/qwen21-pose-kernel-v2-20261213/" />
+<link rel="apple-touch-icon" sizes="180x180" href="/note/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/note/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/note/favicon-16x16.png">
+<link rel="manifest" href="/note/manifest.json">
+<link rel="mask-icon" href="/note/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+<link href="/note/sass/main.min.69b2365006e8a111655b72c3677ad9aee165666e4a096638d1503cf094b45726.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.css" integrity="sha256-7TyXnr2YU040zfSP+rEcz29ggW4j56/ujTPwjMzyqFY=" crossorigin="anonymous">
+<link rel="stylesheet" href="/note/lib/fontawesome-free/all.min.css?v=ef0ae19" rel="stylesheet">
+
+
+
+
+<meta property="og:title" content="Qwen21 Pose Pipeline Kaggle Kernel v2 结果报告" />
+<meta property="og:description" content="Kaggle Kernel v2 执行结果、证据与后续验证建议" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://antgwy.top/note/post/qwen21-pose-kernel-v2-20261213/" /><meta property="article:section" content="post" />
+<meta property="article:published_time" content="2026-12-13T00:00:00+08:00" />
+<meta property="article:modified_time" content="2026-12-13T00:00:00+08:00" />
+
+<meta itemprop="name" content="Qwen21 Pose Pipeline Kaggle Kernel v2 结果报告">
+<meta itemprop="description" content=""><meta itemprop="datePublished" content="2026-12-13T00:00:00+08:00" />
+<meta itemprop="dateModified" content="2026-12-13T00:00:00+08:00" />
+<meta itemprop="wordCount" content="252">
+<meta itemprop="keywords" content="kaggle, comfyui" /><meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="Qwen21 Pose Pipeline Kaggle Kernel v2 结果报告"/>
+<meta name="twitter:description" content=""/>
+
+<!--[if lte IE 9]>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/classlist/1.1.20170427/classList.min.js"></script>
+<![endif]-->
+
+<!--[if lt IE 9]>
+  <script src="https://cdn.jsdelivr.net/npm/html5shiv@3.7.3/dist/html5shiv.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/respond.js@1.4.2/dest/respond.min.js"></script>
+<![endif]-->
+
+<!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261204c"><!--/agw:css--></head>
+<body><!--agw:top--><nav class="agw" aria-label="全站导航"><a class="agw-brand" href="/">antgwy.top</a><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/" aria-current="true">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:top-->
+  <div id="mobile-navbar" class="mobile-navbar">
+  <div class="mobile-header-logo">
+    <a href="/note/" class="logo">wtyang&#39;s note</a>
+  </div>
+  <div class="mobile-navbar-icon" role="button" tabindex="0" aria-label="打开菜单">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+<nav id="mobile-menu" class="mobile-menu slideout-menu">
+  <ul class="mobile-menu-list">
+    <a href="/note/">
+        <li class="mobile-menu-item"> 笔记</li>
+      </a><a href="/note/post/">
+        <li class="mobile-menu-item"> 归档</li>
+      </a><a href="/note/tags/">
+        <li class="mobile-menu-item"> 标签</li>
+      </a><a href="/note/categories/">
+        <li class="mobile-menu-item"> 分类</li>
+      </a><a href="https://antgwy.top/blog">
+        <li class="mobile-menu-item"> 博客</li>
+      </a>
+  </ul>
+</nav>
+  <div class="container" id="mobile-panel">
+    <header id="header" class="header">
+        <div class="logo-wrapper">
+  <a href="/note/" class="logo">wtyang&#39;s note</a>
+</div>
+
+<nav class="site-navbar">
+  <ul id="menu" class="menu">
+    <li class="menu-item">
+        <a class="menu-item-link" href="/note/"><i class='fa fa-book'></i> 笔记</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/post/"><i class='fa fa-archive'></i> 归档</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/tags/"><i class='fa fa-tags'></i> 标签</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/categories/"><i class='fa fa-folder-open'></i> 分类</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="https://antgwy.top/blog"><i class='fa fa-blog'></i> 博客</a>
+      </li>
+  </ul>
+</nav>
+    </header>
+
+    <main id="main" class="main">
+      <div class="content-wrapper">
+        <div id="content" class="content">
+          <article class="post">
+
+    <header class="post-header">
+      <h1 class="post-title">Qwen21 Pose Pipeline Kaggle Kernel v2 结果报告</h1>
+
+      <div class="post-meta">
+        <span class="post-time"><i class="fa fa-calendar-alt" aria-hidden="true"></i> 2026-12-13 </span>
+
+
+      </div>
+    </header>
+
+    <div class="post-toc" id="post-toc">
+  <h2 class="post-toc-title">Contents</h2>
+  <div class="post-toc-content"><nav id="TableOfContents"><ul><li><a href="#结论先行">结论先行</a></li><li><a href="#时间线与证据">时间线与证据</a></li><li><a href="#v2-配方与偏差">v2 配方与偏差</a></li><li><a href="#gpt-分析要点">GPT 分析要点</a></li><li><a href="#后续">后续</a></li></ul></nav></div>
+</div>
+    <div class="post-content">
+<h2 id="结论先行">结论先行</h2>
+<p>v2 提交后连续约七天处于 QUEUED，最终转为 ERROR。全新输出目录为空，lastRunTime 未更新，也没有任何 v2 执行日志或产物。现有证据更支持任务在调度、资源分配或 Worker 启动阶段终止，但无法确定具体原因。此次仅验证了方案修改与任务提交，未验证 GGUF 权重、ComfyUI 节点、工作流 JSON 或实际推理能力，因此不能认定 GGUF 配方失败。</p>
+<p>归档定性：<strong>Kaggle 执行调度阶段失败、模型管线验证未完成</strong>。v1 的磁盘错误与 v2 的调度异常是两份独立记录，不要混用。</p>
+<h2 id="时间线与证据">时间线与证据</h2>
+<ul><li>v1（2026-12-06 06:38 CST 运行）：int8 底模三件套约 16GB，下载时缓存复制 doubling 挤满 Kaggle /kaggle/working 20GB 磁盘，日志明确报 <code>RuntimeError: No space left on device (os error 28)</code>，ERROR。这是已证实的执行期失败。</li><li>v2（2026-12-06 上午改完重新 push）：改全 GGUF 小权重直下目标目录。push 后状态一直 QUEUED，2026-12-06 至 2026-12-13 13:16 CST 每小时检查均为 QUEUED（排队约 7 天），从未观察到 RUNNING。</li><li>2026-12-13 17:16 CST 检查：状态变为 ERROR（KernelWorkerStatus.ERROR）。</li><li>输出核对：<code>kaggle kernels output wtyangmath/qwen21-pose-pipeline</code> 下载到全新空目录，结果为空——没有 <code>l0_beach_verify.png</code>、没有 <code>comfyui.log</code>、没有 <code>nodes.json</code>，连 kernel 日志 <code>.log</code> 都没有。本地旧 <code>kernel_output/</code> 里只有 v1 日志与 ComfyUI 克隆残留，时间戳均为 12-06 之前，不是 v2 产物。</li><li><code>kaggle kernels list --mine</code> 显示 lastRunTime 仍为 2026-12-05 22:37:55 UTC，即 v1 那次运行，v2 未更新。</li></ul>
+<h2 id="v2-配方与偏差">v2 配方与偏差</h2>
+<p>与作者原配方（int8 safetensors、1152x1728、50 步、带 NSFW LoRA）相比，v2 全部降级/省略，只验证管线能否出图：</p>
+<ul><li>权重：DiT Q4_K_M 4.60GB + 文本编码器 Q4_K_M 5.0GB + mmproj 1.2GB + VAE 0.68GB，合计约 11.5GB，直下 ComfyUI 模型目录，不再缓存复制（针对 v1 磁盘 bug）。</li><li>无 LoRA（Civitai 需 token，没有，未绕过）。</li><li>1024x1024、30 步、CFG 2.5、er_sde + beta、seed 424242。</li></ul>
+<p>以上只是方案设计层面的降复杂度，不等于已验证：权重能否下载/读取、DiT/文本编码器/mmproj/VAE 是否兼容、ComfyUI GGUF 节点与工作流 JSON 是否正确、1024 推理是否出图，全部未验证。即使将来成功出图，也只证明低精度 GGUF 版管线可运行，不证明原作者 int8 完整配方可复现。</p>
+<h2 id="gpt-分析要点">GPT 分析要点</h2>
+<p>机内 ChatGPT 分析（实际档位：Auto 免费档；Plus 已于 2026-12-12 到期，菜单显示 GPT-6.2 Locked / Usage limit reached，未冒充 Plus）：</p>
+<ul><li>四种可能与证据吻合度：没获得执行机会就被终止（高）＞ 排队超时/过期（高，但无超时记录无法确认机制）＞ Worker 启动前错误（中高）＞ Notebook 已运行但输出全丢（低，不能排除但无支持证据）。「没获得执行机会」是现象概括，具体原因在排队超时与 Worker 启动前错误之间无法确定。</li><li>ERROR 只是终态，不是原因：不能据此断言 Python 异常、CUDA 失败、显存不足、GGUF 损坏或节点不兼容。</li><li>输出为空只能证明没拿到产物，不能单独证明一行代码都没执行；lastRunTime 未更新是旁证，其更新规则未证实，不能过度解释。</li><li>容易误读：把 ERROR 当 GGUF/ComfyUI 失败、把排队七天当配额耗尽实锤、把本地 v1 的 ComfyUI 残留当 v2 执行证据、把 v1 磁盘错误延伸成 v2 原因。</li><li>重跑建议（仅建议，本次未重跑）：先做最小 GPU smoke test 验证资源能分配，再分层验证（磁盘与下载→节点安装→模型加载→doctor/nodes.json→低分辨率少步数最小工作流→1024/30 步 L0 图）；本地独立监控定期记录状态与 lastRunTime 并保存在本地，不依赖 Kaggle 输出目录；push 后长时间不见 RUNNING 就应干预，不要再排一周。</li></ul>
+<p>GPT 原始对话：<a href="https://chatgpt.com/c/6b1e638f-d190-83e9-8383-ef265eccbd0f">https://chatgpt.com/c/6b1e638f-d190-83e9-8383-ef265eccbd0f</a> Kernel：<a href="https://www.kaggle.com/code/wtyangmath/qwen21-pose-pipeline">https://www.kaggle.com/code/wtyangmath/qwen21-pose-pipeline</a> 结果图：无（未生成）。</p>
+<h2 id="后续">后续</h2>
+<ul><li>本检查任务（qwen21-pose-kernel-watch）使命完成，建议停用。</li><li>是否重跑 v2、以及重跑前先查 GPU 配额与 smoke test，待用户拍板；本次未重新 push、未开新 kernel。</li></ul>
+    </div>
+
+    </footer>
+  </article>
+        </div>
+
+
+
+
+
+
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="social-links">
+      <a href="mailto:2inf.top@gmail.com" class="iconfont icon-email" title="email"></a>
+      <a href="https://twitter.com/wtyang5" class="iconfont icon-twitter" title="twitter"></a>
+      <a href="https://github.com/antgwy" class="iconfont icon-github" title="github"></a>
+  <a href="https://antgwy.top/note/index.xml" type="application/rss+xml" class="iconfont icon-rss" title="rss"></a>
+</div>
+
+<div class="copyright">
+  <span class="power-by">
+    Powered by <a class="hexo-link" href="https://gohugo.io">Hugo</a>
+  </span>
+  <span class="division">|</span>
+  <span class="theme-info">
+    Theme -
+    <a class="theme-link" href="https://github.com/olOwOlo/hugo-theme-even">Even</a>
+  </span>
+
+
+
+  <span class="copyright-year">
+    &copy;
+    2020 -
+    2023
+    <span class="heart">
+      <i class="iconfont icon-heart"></i>
+    </span>
+    <span class="author">wtyang</span>
+  </span>
+</div>
+    </footer>
+
+    <div class="back-to-top" id="back-to-top">
+      <i class="iconfont icon-up"></i>
+    </div>
+  </div>
+  <script src="/note/lib/clipboard/clipboard.min.js"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.2.1/dist/jquery.min.js" integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/slideout@1.0.1/dist/slideout.min.js" integrity="sha256-t+zJ/g8/KXIJMjSVQdnibt4dlaDxc9zXr/9oNPeWqdg=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.js" integrity="sha256-XVLffZaxoWfGUEbdzuLi7pwaUJv1cecsQJQqGLe7axY=" crossorigin="anonymous"></script>
+
+
+
+<script type="text/javascript" src="/note/js/main.min.0724a6440c262563f44c6197a93c255689489e40ee9242c342fd3f463e6e85d7.js"></script>
+  <script type="text/javascript">
+    window.MathJax = {
+      tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+      showProcessingMessages: false,
+      messageStyle: 'none'
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"  integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script>
+
+
+
+
+
+
+
+
+<!--agw:foot--><nav class="agw agw-foot" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:foot--></body>
+</html>
