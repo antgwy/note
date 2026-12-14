@@ -20,42 +20,42 @@
       <link>https://antgwy.top/note/post/awesome-agents-01-overview/</link>
       <pubDate>Mon, 30 Nov 2026 03:59:00 +0800</pubDate>
       <guid>https://antgwy.top/note/post/awesome-agents-01-overview/</guid>
-      <description>第 1 篇：总览与选型地图——建立 AI Agent 项目的全局认知</description>
+      <description>第 1 篇：从 Agent 执行循环到系统架构，建立一张可用于学习、设计与选型的技术地图</description>
     </item>
     <item>
       <title>AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆</title>
       <link>https://antgwy.top/note/post/awesome-agents-02-frameworks/</link>
       <pubDate>Mon, 30 Nov 2026 03:58:00 +0800</pubDate>
       <guid>https://antgwy.top/note/post/awesome-agents-02-frameworks/</guid>
-      <description>第 2 篇：Agent 框架篇——从单 Agent 循环到多 Agent 编排</description>
+      <description>本篇定位：理解 Agent Framework 的底层执行机制、控制流、状态与记忆，并建立面向真实工程约束的选型方法。</description>
     </item>
     <item>
       <title>AI Agent 学习笔记（三）：编程 Agent 篇——编辑-测试闭环与 ACI</title>
       <link>https://antgwy.top/note/post/awesome-agents-03-coding/</link>
       <pubDate>Mon, 30 Nov 2026 03:57:00 +0800</pubDate>
       <guid>https://antgwy.top/note/post/awesome-agents-03-coding/</guid>
-      <description>第 3 篇：编程 Agent 篇</description>
+      <description>编程 Agent（Coding Agent）是观察 Agent 工作机制最直观的领域之一。</description>
     </item>
     <item>
       <title>AI Agent 学习笔记（四）：浏览器与自动化篇——感知、行动与沙箱</title>
       <link>https://antgwy.top/note/post/awesome-agents-04-browser/</link>
       <pubDate>Mon, 30 Nov 2026 03:56:00 +0800</pubDate>
       <guid>https://antgwy.top/note/post/awesome-agents-04-browser/</guid>
-      <description>第 4 篇：浏览器与自动化篇</description>
+      <description>本篇主题：理解 AI Agent 如何观察外部环境、执行真实动作、验证业务结果，以及如何通过工作流编排与执行隔离控制风险。</description>
     </item>
     <item>
       <title>AI Agent 学习笔记（五）：研究与知识篇——检索、引用与记忆</title>
       <link>https://antgwy.top/note/post/awesome-agents-05-research/</link>
       <pubDate>Mon, 30 Nov 2026 03:55:00 +0800</pubDate>
       <guid>https://antgwy.top/note/post/awesome-agents-05-research/</guid>
-      <description>第 5 篇：研究与知识篇</description>
+      <description>前几篇讨论了 Agent 如何组织任务、调用工具、编写代码以及操作外部环境。本篇进一步讨论一个更基础、也更容易被高估的问题：当 Agent 不知道答案时，它如何寻找证据、组织信息、形成判断，并让别人有理由相信这个判断？</description>
     </item>
     <item>
       <title>AI Agent 学习笔记（六）：个人 Agent 篇——常驻、主动与记忆</title>
       <link>https://antgwy.top/note/post/awesome-agents-06-personal/</link>
       <pubDate>Mon, 30 Nov 2026 03:54:00 +0800</pubDate>
       <guid>https://antgwy.top/note/post/awesome-agents-06-personal/</guid>
-      <description>第 6 篇：个人 Agent 篇</description>
+      <description>前五篇讨论了 Agent 如何规划、调用工具、执行代码、浏览网页，以及如何检索和利用外部知识。本篇讨论最后一个问题：如何把一个能够完成任务的 Agent，变成一个能够持续工作、记住过去、主动行动，又不会失控的个人助手？</description>
     </item>
     <item>
       <title>Acwing Linux 基础课 3, 4 章</title>

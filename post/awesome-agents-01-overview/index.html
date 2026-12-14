@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
 
 
-<meta name="author" content="wtyang" /><meta name="description" content="第 1 篇：总览与选型地图——建立 AI Agent 项目的全局认知" /><meta name="keywords" content="Hugo, theme, even" />
+<meta name="author" content="wtyang" /><meta name="description" content="第 1 篇：从 Agent 执行循环到系统架构，建立一张可用于学习、设计与选型的技术地图" /><meta name="keywords" content="Hugo, theme, even" />
 
 
 
@@ -43,19 +43,19 @@
 
 
 <meta property="og:title" content="AI Agent 学习笔记（一）：52 个 >10k Star 项目总览与选型地图" />
-<meta property="og:description" content="第 1 篇：总览与选型地图——建立 AI Agent 项目的全局认知" />
+<meta property="og:description" content="第 1 篇：从 Agent 执行循环到系统架构，建立一张可用于学习、设计与选型的技术地图" />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://antgwy.top/note/post/awesome-agents-01-overview/" /><meta property="article:section" content="post" />
 <meta property="article:published_time" content="2026-11-30T03:59:00+08:00" />
 <meta property="article:modified_time" content="2026-11-30T03:59:00+08:00" />
 
 <meta itemprop="name" content="AI Agent 学习笔记（一）：52 个 >10k Star 项目总览与选型地图">
-<meta itemprop="description" content=""><meta itemprop="datePublished" content="2026-11-30T03:59:00+08:00" />
+<meta itemprop="description" content="第 1 篇：从 Agent 执行循环到系统架构，建立一张可用于学习、设计与选型的技术地图"><meta itemprop="datePublished" content="2026-11-30T03:59:00+08:00" />
 <meta itemprop="dateModified" content="2026-11-30T03:59:00+08:00" />
-<meta itemprop="wordCount" content="2605">
+<meta itemprop="wordCount" content="25565">
 <meta itemprop="keywords" content="acwing," /><meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="AI Agent 学习笔记（一）：52 个 >10k Star 项目总览与选型地图"/>
-<meta name="twitter:description" content=""/>
+<meta name="twitter:description" content="第 1 篇：从 Agent 执行循环到系统架构，建立一张可用于学习、设计与选型的技术地图"/>
 
 <!--[if lte IE 9]>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/classlist/1.1.20170427/classList.min.js"></script>
@@ -120,695 +120,1048 @@
       <div class="content-wrapper">
         <div id="content" class="content">
           <article class="post">
-    
+
     <header class="post-header">
       <h1 class="post-title">AI Agent 学习笔记（一）：52 个 >10k Star 项目总览与选型地图</h1>
 
       <div class="post-meta">
         <span class="post-time"><i class="fa fa-calendar-alt" aria-hidden="true"></i> 2026-11-30 </span>
-        
-        
+
+
       </div>
     </header>
 
     <div class="post-toc" id="post-toc">
   <h2 class="post-toc-title">Contents</h2>
-  <div class="post-toc-content"><nav id="TableOfContents"><ul><li><a href="#1-开篇-为什么需要一张-Agent-项目地图">1. 开篇：为什么需要一张 Agent 项目地图</a></li><li><a href="#2-概念框架-先理解-Agent-系统-再理解项目分类">2. 概念框架：先理解 Agent 系统，再理解项目分类</a></li><li><a href="#3-项目全景表-52-个热门项目">3. 项目全景表：52 个热门项目</a></li><li><a href="#4-重点项目深挖-先读懂几个代表性系统">4. 重点项目深挖：先读懂几个代表性系统</a></li><li><a href="#5-选型决策-根据目标选择项目">5. 选型决策：根据目标选择项目</a></li><li><a href="#6-坑与局限-阅读-Agent-项目时最容易犯的错误">6. 坑与局限：阅读 Agent 项目时最容易犯的错误</a></li><li><a href="#7-进阶-从项目地图理解-Agent-系统工程">7. 进阶：从项目地图理解 Agent 系统工程</a></li><li><a href="#8-自测与速记">8. 自测与速记</a></li><li><a href="#9-与前后篇的衔接">9. 与前后篇的衔接</a></li></ul></nav></div>
+  <div class="post-toc-content"><nav id="TableOfContents"><ul><li><a href="#1-开篇-为什么需要一张-Agent-项目地图">1. 开篇：为什么需要一张 Agent 项目地图</a></li><li><a href="#2-概念框架-先理解系统-再理解项目">2. 概念框架：先理解系统，再理解项目</a></li><li><a href="#3-项目全景表-52-个热门项目">3. 项目全景表：52 个热门项目</a></li><li><a href="#4-重点项目深挖-五种具有代表性的系统设计">4. 重点项目深挖：五种具有代表性的系统设计</a></li><li><a href="#一-Gateway-与-Channel">一、Gateway 与 Channel</a></li><li><a href="#二-Session-与-Agent-Runtime">二、Session 与 Agent Runtime</a></li><li><a href="#三-Tools-与-Skills">三、Tools 与 Skills</a></li><li><a href="#四-Memory-与-Context">四、Memory 与 Context</a></li><li><a href="#五-Scheduler-与后台任务">五、Scheduler 与后台任务</a></li><li><a href="#5-选型决策-按照任务结构和工程约束选择项目">5. 选型决策：按照任务结构和工程约束选择项目</a></li><li><a href="#6-坑与局限-区分项目问题与架构固有问题">6. 坑与局限：区分项目问题与架构固有问题</a></li><li><a href="#7-进阶-从项目地图理解-Agent-系统工程">7. 进阶：从项目地图理解 Agent 系统工程</a></li><li><a href="#8-自测与速记">8. 自测与速记</a></li><li><a href="#9-与前后篇的衔接">9. 与前后篇的衔接</a></li><li><a href="#资料来源">资料来源</a></li></ul></nav></div>
 </div>
     <div class="post-content">
-<p>第 1 篇：总览与选型地图——建立 AI Agent 项目的全局认知</p>
+<p><strong>第 1 篇：</strong>从 Agent 执行循环到系统架构，建立一张可用于学习、设计与选型的技术地图</p>
+<p><strong>数据口径：</strong>GitHub kyrolabs/awesome-agents；52 个项目；Star 数使用 2026-11-30 快照。本文不根据实时 Star 重新排序。项目架构以可核查的官方资料为依据，涉及版本演进或维护状态的判断单独注明。</p>
 <h2 id="1-开篇-为什么需要一张-Agent-项目地图">1. 开篇：为什么需要一张 Agent 项目地图</h2>
 <h3 id="1-1-本篇解决什么问题">1.1 本篇解决什么问题</h3>
-<p>GitHub 上的 AI Agent 项目数量增长很快，但初学者面对这些项目时，通常会遇到三个问题：</p>
-<p>不知道项目之间有什么关系。 LangChain、OpenHands、Browser-use、OpenClaw、GPT-Researcher 都带有 Agent 标签，但它们解决的问题完全不同。</p>
-<p>不知道应该从哪里开始学习。 有些项目适合研究 Agent 的基本循环，有些适合直接使用，有些实际上是提供给 Agent 的基础设施。Star 数量无法告诉你应该先读哪个。</p>
-<p>不知道如何把项目放进系统架构中理解。 一个完整的 Agent 系统可能同时包含模型调用、工具执行、上下文管理、记忆、任务编排、运行环境和评测系统。单独阅读某个项目，很容易把局部实现误认为 Agent 的全部。</p>
-<p>因此，本系列不打算把热门仓库简单地介绍一遍，而是尝试回答一个更重要的问题：</p>
-<p>这些开源项目分别解决 Agent 系统中的哪一类问题？它们之间如何组合？初学者应该按照什么顺序学习？</p>
-<h3 id="1-2-数据范围与统计口径">1.2 数据范围与统计口径</h3>
-<p>本系列以 GitHub 上的 kyrolabs/awesome-agents（Awesome Agents）为项目来源。</p>
-<p>原始清单收录了 245 个仓库。本系列选取其中 Star 超过 10k 的 52 个项目，作为重点研究对象。</p>
-<p>数据口径如下：</p>
-<p>项目来源：kyrolabs/awesome-agents。</p>
-<p>筛选条件：Star 超过 10k。</p>
-<p>Star 数量：2026-11-30 GitHub 网页抓取快照。</p>
-<p>项目数量：52 个。</p>
-<p>排序方式：按照该日期的 Star 数量降序排列。</p>
-<p>Star 数量只是社区关注度的一个近似指标，不能直接代表项目质量、工程成熟度、维护活跃度或实际使用价值。不同项目的用户群体、发布时间、传播渠道也不相同，因此不能仅凭 Star 判断技术优劣。</p>
-<p>本篇保留原始 52 个项目及其 Star 快照，主要用于建立项目认知地图，而不是制作排行榜。</p>
+<p>GitHub 上有大量被称为 AI Agent 的项目，但它们未必在解决同一类问题。</p>
+<p>例如：</p>
+<ul><li>LangChain 帮助开发者组织模型、工具和应用逻辑。</li>
+<li>smolagents 适合研究模型如何生成动作、执行工具并处理反馈。</li>
+<li>OpenHands 把 Agent 放进真实软件开发环境，让它读取代码、修改文件和执行测试。</li>
+<li>Browser-use 解决 Agent 与动态网页交互的问题。</li>
+<li>Firecrawl 主要提供网页内容获取与提取能力，本身不是通用 Agent 框架。</li>
+<li>OpenClaw 将模型、消息渠道、技能、会话和调度组织成长期运行的个人 Agent 系统。</li></ul>
+<p>Paperclip 负责多个 Agent 的任务、责任和预算管理，而不是替代底层 Agent 执行任务。</p>
+<p>这些项目都与 Agent 有关，但分别处在不同的架构位置。</p>
+<p>如果直接按照 Star 数从高到低阅读，很容易产生三个误解：</p>
+<p>第一，把所有项目都当成能够互相替换的 Agent 框架。</p>
+<p>第二，把某个项目提供的能力误认为所有 Agent 都必须拥有的能力，例如长期记忆、多 Agent、浏览器控制或代码执行。</p>
+<p>第三，只学会调用框架 API，却没有理解系统真正的控制流：谁决定下一步行动，谁保存状态，谁执行副作用，失败后谁负责恢复。</p>
+<p><strong>本系列采取另一种方法：</strong>先建立与具体框架无关的 Agent 系统模型，再将项目映射到对应的职责位置，最后根据任务需求选择实现。</p>
+<h3 id="1-2-数据范围与使用原则">1.2 数据范围与使用原则</h3>
+<p>本系列采用 kyrolabs/awesome-agents 的历史筛选结果：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>项目</th><th>口径</th></tr></thead><tbody>
+<tr><td>原始清单</td><td>kyrolabs/awesome-agents</td></tr>
+<tr><td>原始项目规模</td><td>245 个（原始盘点口径）</td></tr>
+<tr><td>入选条件</td><td>GitHub Star 超过 10k</td></tr>
+<tr><td>入选数量</td><td>52 个</td></tr>
+<tr><td>Star 统计日期</td><td>2026-11-30</td></tr>
+<tr><td>排列方式</td><td>按该次 Star 快照降序</td></tr>
+<tr><td>研究目的</td><td>建立架构地图，而非进行质量排名</td></tr>
+</tbody></table></div>
+<p><strong>需要明确一个统计边界：</strong>这是一份历史筛选样本，不是实时维护的全市场排名。后续不应把项目的当下功能、维护状态或成熟度倒推到该快照日期。</p>
+<p>Star 的主要用途是发现项目，而不是评估生产可靠性。它不能直接回答以下问题：</p>
+<ul><li>项目能否在现有环境部署？</li>
+<li>是否存在稳定的权限边界？</li>
+<li>失败后能否恢复？</li>
+<li>核心依赖是否兼容？</li>
+<li>是否适合团队长期维护？</li>
+<li>是否在相同模型、相同任务和相同预算下优于替代方案？</li></ul>
+<p>因此，表中的 Star 数保留原样，但不参与后文选型评分。</p>
 <h3 id="1-3-本篇在六篇系列中的位置">1.3 本篇在六篇系列中的位置</h3>
-<p>整个系列分为六篇：</p>
-<p>篇目</p>
-<p>主题</p>
-<p>核心问题</p>
-<p>第 1 篇</p>
-<p>总览与选型地图</p>
-<p>Agent 项目有哪些类型，应该如何选择？</p>
-<p>第 2 篇</p>
-<p>Agent 框架</p>
-<p>如何构建 Agent 的推理、工具调用与多 Agent 协作机制？</p>
-<p>第 3 篇</p>
-<p>编程 Agent</p>
-<p>如何让 Agent 理解代码库、修改代码并验证结果？</p>
-<p>第 4 篇</p>
-<p>浏览器与自动化</p>
-<p>如何让 Agent 感知并操作外部环境？</p>
-<p>第 5 篇</p>
-<p>研究与知识</p>
-<p>如何让 Agent 搜索、检索、组织和生成知识？</p>
-<p>第 6 篇</p>
-<p>个人 Agent 与记忆</p>
-<p>如何构建长期运行、能够持续积累上下文的个人助手？</p>
-<p>六篇不是六种互不相关的技术。</p>
-<p>它们实际上从不同角度研究同一个问题：如何让大模型从一次性文本生成器，变成能够持续完成任务的软件系统。</p>
-<p>第 1 篇负责建立整体框架，后五篇分别研究不同应用场景及其核心技术。</p>
-<h3 id="1-4-读完本篇应该能回答的三个问题">1.4 读完本篇应该能回答的三个问题</h3>
-<p class="section-question">52 个热门项目分别属于什么用途？哪些是真正的 Agent，哪些是 Agent 的基础设施或周边工具？</p>
-<p>一个 Agent 系统由哪些层次组成？不同项目分别解决哪一层的问题？</p>
-<p>如果要学习原理、构建应用或直接使用现成 Agent，应该选择哪些项目，按照什么顺序阅读？</p>
-<h2 id="2-概念框架-先理解-Agent-系统-再理解项目分类">2. 概念框架：先理解 Agent 系统，再理解项目分类</h2>
-<h3 id="2-1-Agent-不等于一个-LLM-API-调用">2.1 Agent 不等于一个 LLM API 调用</h3>
-<p>最简单的 LLM 应用通常是：</p>
-<p>Plain text 用户输入 ↓ 构造 Prompt ↓ 调用 LLM ↓ 返回文本</p>
-<p>这种模式适合问答、摘要、翻译和内容生成，但模型通常只执行一次推理，不会主动验证结果，也不会根据执行反馈继续行动。</p>
-<p>Agent 则不同。</p>
-<p>它不仅要生成答案，还要根据目标决定下一步做什么，调用外部工具，观察执行结果，并根据反馈继续调整行为。</p>
-<p>例如，让一个普通 LLM 回答：</p>
-<p>「帮我修复项目中的登录 Bug。」</p>
-<p>它可能解释如何修改代码，却不一定真的修改了文件。</p>
-<p>而编程 Agent 通常需要：</p>
-<p>阅读项目结构。</p>
-<p>定位相关代码。</p>
-<p>分析 Bug 原因。</p>
-<p>修改代码。</p>
-<p>执行测试。</p>
-<p>根据错误信息继续修复。</p>
-<p>汇报最终结果。</p>
-<p>两者的核心区别不在于使用了什么模型，而在于是否存在一个由目标驱动、能够执行动作并利用反馈继续推进的控制循环。</p>
-<h3 id="2-2-Agent-的共性循环">2.2 Agent 的共性循环</h3>
-<p>可以把一个典型 Agent 抽象为以下过程：</p>
-<p>Plain text 目标与输入 ↓ 感知环境与收集上下文 ↓ 模型推理与任务规划 ↓ 选择工具或执行动作 ↓ 观察执行结果 ↓ 判断是否完成目标 ├── 否：更新上下文，继续循环 └── 是：整理结果并结束 ↓ 必要时保存长期记忆</p>
-<figure class="agent-diagram"><svg width="100%" viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agent 循环" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><text x="380.0" y="28" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">Agent 循环</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">所有 Agent 的共同心脏</text><circle cx="380.0" cy="218" r="118" fill="none" stroke="#b58900" stroke-width="1.4" stroke-dasharray="5 4"/><rect x="285.0" y="74.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="98.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">感知</text><text x="380.0" y="116.0" text-anchor="middle" font-size="11.5" fill="#666">上下文/检索/记忆</text><rect x="403.0" y="192.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="498.0" y="216.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">推理</text><text x="498.0" y="234.0" text-anchor="middle" font-size="11.5" fill="#666">模型决策</text><rect x="285.0" y="310.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="334.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">行动</text><text x="380.0" y="352.0" text-anchor="middle" font-size="11.5" fill="#666">工具/代码/浏览器</text><rect x="167.0" y="192.00000000000003" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="262.0" y="216.00000000000003" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">回写</text><text x="262.0" y="234.00000000000003" text-anchor="middle" font-size="11.5" fill="#666">记忆与状态</text><line x1="380.0" y1="100.0" x2="498.0" y2="218.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="498.0" y1="218.0" x2="380.0" y2="336.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="380.0" y1="336.0" x2="262.0" y2="218.00000000000003" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="262.0" y1="218.00000000000003" x2="380.0" y2="100.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/></svg></figure>
-<p>其中有几个容易混淆的概念。</p>
-<p>感知（Perception）</p>
-<p>Agent 获取当前任务所需的信息。</p>
-<p>信息可能来自用户输入、文件、代码库、网页、数据库、浏览器截图或其他 Agent 的消息。</p>
-<p>感知不等于模型已经理解了环境。Agent 能够读取网页，不代表它一定能正确识别网页状态；能够读取代码，也不代表它已经掌握项目架构。</p>
-<p>推理与规划（Reasoning &amp; Planning）</p>
-<p>模型根据当前目标和上下文决定下一步行动。</p>
-<p>简单任务可以直接决定工具调用；复杂任务可能需要拆分子任务、建立执行计划、安排多个角色协作。</p>
-<p>规划不一定意味着必须先生成一份完整计划。部分 Agent 采用逐步规划，在执行中根据新信息动态调整。</p>
-<p>行动（Action）</p>
-<p>Agent 通过工具改变外部状态或获取新信息。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>篇目</th><th>主题</th><th>核心工程问题</th></tr></thead><tbody>
+<tr><td><a href="/note/post/awesome-agents-01-overview/">第 1 篇</a></td><td>总览与选型地图</td><td>项目处于什么架构位置，如何学习和选择？</td></tr>
+<tr><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td><td>Agent 框架</td><td>模型、工具、状态、循环与多 Agent 如何组织？</td></tr>
+<tr><td><a href="/note/post/awesome-agents-03-coding/">第 3 篇</a></td><td>编程 Agent</td><td>Agent 如何安全地修改代码并验证结果？</td></tr>
+<tr><td><a href="/note/post/awesome-agents-04-browser/">第 4 篇</a></td><td>浏览器与自动化</td><td>Agent 如何感知、操作和验证外部环境？</td></tr>
+<tr><td><a href="/note/post/awesome-agents-05-research/">第 5 篇</a></td><td>研究与知识</td><td>如何获取证据、组织知识并控制事实错误？</td></tr>
+<tr><td><a href="/note/post/awesome-agents-06-personal/">第 6 篇</a></td><td>个人 Agent 与记忆</td><td>如何构建能够长期运行、持续积累上下文的助手？</td></tr>
+</tbody></table></div>
+<p>这里的六篇是教学用途分组，并非六个互斥的技术类别。</p>
+<p>例如，编程 Agent 也需要框架、工具、上下文与执行环境；研究 Agent 可以拥有长期记忆；个人 Agent 可以调用浏览器和编程 Agent。</p>
+<p>学习时应同时关注两个问题：</p>
+<ul><li>项目面向什么任务？</li>
+<li>项目实际负责系统的哪一部分？</li>
+<li>前者帮助找到学习入口，后者帮助理解架构。</li></ul>
+<h3 id="1-4-读完本篇应该能够回答的三个问题">1.4 读完本篇应该能够回答的三个问题</h3>
+<p><strong>问题一：</strong>什么东西才算 Agent？</p>
+<p>能够区分普通 LLM 调用、确定性 Workflow、具有动态决策循环的 Agent，以及仅为 Agent 提供能力的基础设施。</p>
+<p><strong>问题二：</strong>52 个项目之间究竟是什么关系？</p>
+<p>能够判断它们是替代关系、上下层关系、组合关系，还是仅仅共享 Agent 这一应用背景。</p>
+<p><strong>问题三：</strong>面对真实需求，应该选择什么方案？</p>
+<p>能够根据任务不确定性、执行风险、延迟、成本、团队规模、状态持久化要求和维护负担，判断应该使用简单程序、Workflow、单 Agent、多 Agent，还是一个完整的 Agent 平台。</p>
+<h2 id="2-概念框架-先理解系统-再理解项目">2. 概念框架：先理解系统，再理解项目</h2>
+<h3 id="2-1-Agent-的关键不是-自主-而是-受约束的动态决策">2.1 Agent 的关键不是“自主”，而是“受约束的动态决策”</h3>
+<p>最简单的 LLM 应用可以写成：</p>
+<p>y = f_LLM(x)</p>
+<p>输入 x，调用模型，得到输出 y。</p>
+<p>例如翻译、分类、提取字段、生成摘要。模型可能很复杂，但从程序角度看，执行路径是预先确定的。</p>
+<p>加入多个步骤也不一定构成 Agent。</p>
 <p>例如：</p>
-<p>读取或修改文件。</p>
-<p>执行 Shell 命令。</p>
-<p>调用搜索 API。</p>
-<p>操作浏览器。</p>
-<p>查询数据库。</p>
-<p>向其他 Agent 分配任务。</p>
-<p>观察（Observation）</p>
-<p>Agent 获取动作执行后的反馈。</p>
-<p>工具返回的错误、测试结果、网页变化、文件内容和 API 响应都可以成为下一轮推理的输入。</p>
-<p>没有观察反馈，Agent 就容易变成只会连续生成指令、却不知道指令是否成功的系统。</p>
-<p>记忆（Memory）</p>
-<p>Agent 可以保存当前任务之外仍有价值的信息，例如用户偏好、过去的决策、项目知识和执行经验。</p>
-<p>但记忆并不是每个 Agent 都必须拥有的独立数据库。短任务可以只使用当前上下文，长任务才更需要持久化记忆和上下文管理。</p>
-<h3 id="2-3-六个用途组-按照-Agent-最终要完成的任务分类">2.3 六个用途组：按照 Agent 最终要完成的任务分类</h3>
-<p>本系列保留六组结构。分组首先按照用户的实际用途划分，而不是按照底层技术栈划分。</p>
-<p>分组</p>
-<p>核心目标</p>
-<p>Agent 主要操作的对象</p>
-<p>Agent 框架</p>
-<p>构建 Agent 系统</p>
-<p>模型、工具、任务和其他 Agent</p>
-<p>编程 Agent</p>
-<p>完成软件开发任务</p>
-<p>代码库、终端、测试环境</p>
-<p>浏览器与自动化</p>
-<p>自动执行外部操作</p>
-<p>网页、浏览器、API 和执行环境</p>
-<p>研究与知识</p>
-<p>获取、组织和生产知识</p>
-<p>网页、文档、数据库、知识库</p>
-<p>个人 Agent 与记忆</p>
-<p>提供长期个人服务</p>
-<p>消息渠道、个人数据、记忆和技能</p>
-<p>总览与选型</p>
-<p>建立系统认知</p>
-<p>不直接对应一种运行环境</p>
-<p>最后一行是系列组织层面的说明，并不代表 52 个项目属于一个单独的技术组。</p>
-<p>不同用途组之间存在大量重叠。</p>
+<pre><code>读取 PDF
+  ↓
+提取文本
+  ↓
+调用模型生成摘要
+  ↓
+保存摘要</code></pre>
+<p>这是一条固定 Workflow。每一步执行什么，由程序预先确定。</p>
+<p>Agent 则允许模型参与决定下一步动作：</p>
+<pre><code>读取任务
+  ↓
+检查当前状态
+  ↓
+模型选择下一步动作
+  ↓
+执行动作并观察结果
+  ↓
+模型判断是否继续、改变路线或结束</code></pre>
+<p>可以用一个形式化模型描述：</p>
+<p>aₜ = πθ(g, o≤t, sₜ, p)</p>
+<p>其中：</p>
+<ul><li><strong>g：</strong>任务目标。</li>
+<li><strong>o≤t：</strong>截至当前时刻的观察信息。</li>
+<li><strong>sₜ：</strong>Agent 当前执行状态。</li>
+<li><strong>p：</strong>权限、预算与工具策略。</li>
+<li><strong>aₜ：</strong>下一步动作。</li>
+<li><strong>πθ：</strong>以 LLM 为核心的决策机制。</li></ul>
+<p>执行动作后：</p>
+<p>oₜ₊₁ = Execute(aₜ, eₜ)</p>
+<p>sₜ₊₁ = Update(sₜ, aₜ, oₜ₊₁)</p>
+<p>这里 eₜ 表示外部环境状态。</p>
+<p>这不是所有框架内部实际采用的数学算法，而是用于分析 Agent 的抽象模型。</p>
+<p>它揭示了一个关键事实：</p>
+<ul><li>模型可以参与动作选择，但动作的执行权限、状态更新和终止条件必须由模型外部的程序控制。</li>
+<li>否则，所谓 Agent 很可能只是一段不断生成下一步指令、缺少执行约束的循环。</li></ul>
+<h3 id="2-2-一个-Agent-系统至少要回答五个问题">2.2 一个 Agent 系统至少要回答五个问题</h3>
+<p>与其背诵 Perception、Reasoning、Action、Memory 等术语，不如把 Agent 拆成五个工程契约。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>契约</th><th>必须回答的问题</th><th>典型实现</th></tr></thead><tbody>
+<tr><td>Goal</td><td>要完成什么，如何判断完成？</td><td>任务说明、验收条件、测试</td></tr>
+<tr><td>State</td><td>当前进展是什么？</td><td>消息、任务状态、Checkpoint</td></tr>
+<tr><td>Policy</td><td>允许执行什么？</td><td>Tool Schema、权限、预算、审批</td></tr>
+<tr><td>Action</td><td>如何改变或查询环境？</td><td>API、Shell、浏览器、数据库</td></tr>
+<tr><td>Observation</td><td>如何知道动作的结果？</td><td>工具返回值、测试、页面状态、日志</td></tr>
+</tbody></table></div>
+<p>五个契约共同构成一个受控循环：</p>
+<figure class="agent-diagram"><svg width="100%" viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agent 循环" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><text x="380.0" y="28" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">Agent 循环</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">目标、状态、策略、动作与观察</text><circle cx="380.0" cy="218" r="118" fill="none" stroke="#b58900" stroke-width="1.4" stroke-dasharray="5 4"/><rect x="285.0" y="74.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="98.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">感知</text><text x="380.0" y="116.0" text-anchor="middle" font-size="11.5" fill="#666">目标与状态</text><rect x="403.0" y="192.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="498.0" y="216.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">推理</text><text x="498.0" y="234.0" text-anchor="middle" font-size="11.5" fill="#666">模型决策与策略校验</text><rect x="285.0" y="310.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="334.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">行动</text><text x="380.0" y="352.0" text-anchor="middle" font-size="11.5" fill="#666">工具/代码/浏览器</text><rect x="167.0" y="192.00000000000003" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="262.0" y="216.00000000000003" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">回写</text><text x="262.0" y="234.00000000000003" text-anchor="middle" font-size="11.5" fill="#666">观察与状态更新</text><line x1="380.0" y1="100.0" x2="498.0" y2="218.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="498.0" y1="218.0" x2="380.0" y2="336.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="380.0" y1="336.0" x2="262.0" y2="218.00000000000003" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="262.0" y1="218.00000000000003" x2="380.0" y2="100.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/></svg></figure>
+<p>它们分别解决不同问题。</p>
+<p>Goal 不是 Prompt 文本本身。 对编程任务而言，“修复登录 Bug”只是自然语言目标；更可操作的验收条件可能包括特定测试通过、原有回归测试无新增失败、修改文件范围受限。</p>
+<p>State 不是聊天记录的同义词。 聊天记录可以帮助模型推理，但任务可能还需要状态机标志、执行次数、外部任务 ID、审批结果和检查点。</p>
+<p>Policy 不等于 System Prompt。 Prompt 可以说明规则，但真正的安全约束应落实在工具调用之前的执行层。例如，即使模型请求删除生产数据库，工具层仍必须能够拒绝。</p>
+<p>Action 不等于工具调用成功。 HTTP 请求成功返回，不一定意味着业务事务完成；命令退出码为零，也不一定意味着生成结果正确。</p>
+<p>Observation 不等于模型自我评价。 当任务存在外部可检查的状态时，应优先采用外部证据，而不是让同一个模型仅凭自己的回答判断是否成功。</p>
+<h3 id="2-3-Agent-Harness-模型外部的控制系统">2.3 Agent Harness：模型外部的控制系统</h3>
+<p>Agent Harness 可以理解为围绕 LLM 构建的执行框架。</p>
+<p>它通常负责：</p>
+<ul><li>组织上下文与消息；</li>
+<li>注册、调度和约束工具；</li>
+<li>保存任务状态；</li>
+<li>管理循环和停止条件；</li>
+<li>控制重试、超时与预算；</li>
+<li>处理人工审批；</li>
+<li>记录执行过程；</li>
+<li>与真实环境交互。</li></ul>
+<p>一个简化的 Harness 结构如下：</p>
+<pre><code>                  用户目标
+                     ↓
+             Agent Harness
+          ┌─────────────────┐
+          │ Context Builder │
+          │ State Manager   │
+          │ Policy Engine   │
+          │ Loop Controller │
+          │ Tool Dispatcher │
+          └────────┬────────┘
+                   ↓
+               LLM 决策
+                   ↓
+              动作合法性校验
+                   ↓
+                工具执行
+                   ↓
+               结果与观察
+                   ↓
+               状态更新
+                   ↓
+            继续 / 终止 / 审批</code></pre>
+<p>Harness 与 Agent Framework 不是完全同义词。</p>
+<p>Framework 是开发者可以复用的一组抽象和组件；Harness 更强调一个具体 Agent 如何被执行、约束、观察和恢复。</p>
 <p>例如：</p>
-<p>一个编程 Agent 可以使用浏览器搜索技术文档。</p>
-<p>一个研究 Agent 可以使用多个子 Agent 分别检索资料。</p>
-<p>一个个人 Agent 可以调用编程 Agent 完成代码修改。</p>
-<p>一个 Agent 框架可以同时用于研究、编程和个人助手。</p>
-<p>因此，六组是帮助初学者寻找项目的入口，而不是严格的技术分类。</p>
-<h3 id="2-4-另一个重要维度-Agent-系统中的技术层次">2.4 另一个重要维度：Agent 系统中的技术层次</h3>
-<p>只按照用途分类仍然不够。</p>
-<p>例如，OpenClaw、Hindsight、Firecrawl 和 Paperclip 都可能出现在一个完整 Agent 工作流中，但它们分别解决运行时、记忆、数据获取和任务管理问题。</p>
-<p>更合理的理解方式是增加第二条分类轴：项目在 Agent 技术栈中处于什么层次。</p>
-<p>技术层</p>
-<p>主要职责</p>
-<p>代表项目</p>
-<p>Harness / Agent 执行层</p>
-<p>控制模型循环、工具调用、执行权限与任务状态</p>
-<p>OpenHands、OpenCode、Cline、smolagents</p>
-<p>环境与工具层</p>
-<p>为 Agent 提供外部信息和可执行环境</p>
-<p>Browser-use、Firecrawl、E2B</p>
-<p>记忆与上下文层</p>
-<p>管理长期记忆、上下文检索和信息组织</p>
-<p>Letta、Hindsight、OpenViking、Xerj</p>
-<p>编排与管理层</p>
-<p>管理任务分配、多个 Agent 和执行过程</p>
-<p>CrewAI、MetaGPT、Paperclip、Agent Orchestrator</p>
-<p>垂直应用层</p>
-<p>面向具体业务交付完整产品体验</p>
-<p>GPT-Researcher、PrivateGPT、Career-Ops、OpenClaw</p>
-<p>这五层不是严格的 OSI 式分层，也不是所有项目都必须经过的流水线。</p>
-<p>它们只是用来回答一个问题：一个项目究竟负责 Agent 系统的哪部分能力？</p>
+<p>smolagents 同时提供框架能力和相对集中的执行循环。</p>
+<p>LangChain 提供较高层 Agent 构建接口，其 LangGraph 底层负责有状态执行与编排。</p>
+<p>OpenHands 为软件工程任务提供完整的 Agent 执行系统与工作空间。</p>
+<p>OpenClaw 还需要处理消息渠道、身份、会话和后台任务。</p>
+<p>不要把某个项目的全部源码都叫作 Harness。UI、模型客户端、数据库、浏览器和沙箱也可能独立存在。</p>
+<h3 id="2-4-第一条分类轴-用途-而不是技术纯度">2.4 第一条分类轴：用途，而不是技术纯度</h3>
+<p>本系列保留六篇原有结构，但它们应被理解为六个学习入口。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>用途分组</th><th>重点研究的循环</th><th>主要难点</th></tr></thead><tbody>
+<tr><td>总览与选型</td><td>需求到架构到验证</td><td>确定正确的抽象边界</td></tr>
+<tr><td>Agent 框架</td><td>决策到工具到反馈</td><td>控制流、状态、恢复与协作</td></tr>
+<tr><td>编程 Agent</td><td>定位到编辑到测试</td><td>工作空间、测试反馈与修改安全</td></tr>
+<tr><td>浏览器与自动化</td><td>感知到操作到重新感知</td><td>动态环境、会话与副作用</td></tr>
+<tr><td>研究与知识</td><td>检索到证据到综合</td><td>来源可信度、覆盖率与事实一致性</td></tr>
+<tr><td>个人 Agent 与记忆</td><td>事件接入到任务执行到持续服务</td><td>身份、长期状态、权限与调度</td></tr>
+</tbody></table></div>
+<p>其中，研究与知识需要再拆成两种模式。</p>
+<p>RAG 管线通常是根据问题检索材料，再生成答案。控制流可以是固定的，不必包含 Agent。</p>
+<p>研究循环则允许系统发现证据缺口、重新规划搜索、追加资料并修订结论。</p>
+<p>两者都可能调用搜索工具，但控制逻辑不同。</p>
+<p>同样，个人 Agent 不只是“带 Memory 的聊天机器人”。它的核心特征往往是拥有持续接收事件、维护会话和执行后台任务的运行时。</p>
+<h3 id="2-5-第二条分类轴-项目在技术栈中的职责">2.5 第二条分类轴：项目在技术栈中的职责</h3>
+<p>仅靠用途分组，无法准确定位跨界项目。</p>
+<p>因此需要增加一个技术层维度。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>技术层</th><th>核心职责</th><th>代表项目</th><th>不负责什么</th></tr></thead><tbody>
+<tr><td>Harness / 执行层</td><td>控制模型循环、工具与任务状态</td><td>smolagents、OpenHands、OpenCode</td><td>不自动提供所有外部环境</td></tr>
+<tr><td>环境与工具层</td><td>提供可访问或可执行的外部能力</td><td>E2B、Firecrawl、Browser-use</td><td>不一定决定整个任务如何规划</td></tr>
+<tr><td>记忆与上下文层</td><td>保存、检索、组织跨步骤或跨会话信息</td><td>Letta、Hindsight、OpenViking、Xerj</td><td>不直接保证任务完成</td></tr>
+<tr><td>编排与管理层</td><td>安排任务、协调执行者、控制预算和审批</td><td>CrewAI、MetaGPT、Paperclip、Agent Orchestrator</td><td>不一定拥有底层执行器</td></tr>
+<tr><td>垂直应用层</td><td>面向特定场景交付可用系统</td><td>GPT-Researcher、PrivateGPT、Career-Ops、OpenClaw</td><td>不必重新实现全部底层能力</td></tr>
+</tbody></table></div>
+<p>这个表格是主职责划分，不是严格隔离的分层模型。</p>
 <p>例如：</p>
-<p>OpenHands 不只是一个模型调用库，它还包含面向软件工程任务的执行环境和交互机制。</p>
-<p>Hindsight 不是一个完整的个人助手，而是提供记忆能力的基础设施。</p>
-<p>Firecrawl 主要解决网页数据获取问题，不应该因为它经常被 Agent 使用，就被误认为 Agent 框架。</p>
-<p>Paperclip 主要负责 Agent 机队的管理和控制，而不是替代底层编程 Agent。</p>
-<h3 id="2-5-第二条分类轴-项目的交付形态">2.5 第二条分类轴：项目的交付形态</h3>
-<p>除了技术层次，还应该关注项目以什么形式交付。</p>
-<p>形态</p>
-<p>特征</p>
-<p>典型项目</p>
-<p>库 / SDK</p>
-<p>作为依赖被其他程序调用</p>
-<p>LangChain、DSPy、smolagents</p>
-<p>常驻应用</p>
-<p>长期运行，提供持续服务</p>
-<p>OpenClaw、Hermes Agent</p>
-<p>服务 / 平台</p>
-<p>通过 API 或服务接口提供能力</p>
-<p>Firecrawl、E2B、Phoenix</p>
-<p>实际项目可能同时具有多种形态。例如，一个 SDK 可以配套提供托管服务，一个常驻应用也可能暴露 HTTP API。</p>
-<p>所以，不应该把「技术层」和「交付形态」混为一谈。</p>
-<p>一个项目可以同时具有以下描述：</p>
-<p>Plain text 用途：个人助手 技术层：Harness + 记忆 + 工具集成 形态：常驻应用</p>
-<p>另一个项目则可能是：</p>
-<p>Plain text 用途：Agent 基础设施 技术层：环境与工具 形态：云服务 + SDK</p>
-<p>这种双轴思维可以避免很多分类错误。</p>
-<h3 id="2-6-为什么不同组的-Agent-循环并不一样">2.6 为什么不同组的 Agent 循环并不一样</h3>
-<p>所有 Agent 都可以抽象成感知、推理、行动和观察，但具体任务决定了循环的重点。</p>
-<p>Agent 框架：工具调用循环与外层编排拓扑</p>
-<p>框架负责把模型、工具、状态和执行逻辑组织起来。</p>
-<p>一个简单 Agent 可能只有一个模型和几个工具；复杂系统则可能包含多个 Agent、任务队列和状态机。</p>
-<p>编程 Agent：编辑—测试闭环</p>
-<p>编程 Agent 的关键不是生成代码，而是修改代码之后能否验证修改是否有效。</p>
-<p>Plain text 读取代码 ↓ 定位问题 ↓ 修改文件 ↓ 执行测试 ↓ 分析错误 ↓ 继续修改</p>
-<p>浏览器 Agent：感知—决策—操作闭环</p>
-<p>浏览器 Agent 需要持续观察网页状态。它可能通过 DOM、截图或其他浏览器接口获取信息，再决定点击、输入、滚动和导航。</p>
-<p>研究 Agent：检索管线与研究循环</p>
-<p>研究系统大致有两种：</p>
-<p>RAG 管线：检索相关资料，再基于资料回答。</p>
-<p>自主研究循环：提出问题、搜索资料、阅读网页、补充问题、综合证据。</p>
-<p>两者可以组合，但不是同一个概念。</p>
-<p>个人 Agent：常驻网关与长期状态管理</p>
-<p>个人助手通常不仅要处理一条消息，还需要管理多渠道接入、用户身份、会话状态、技能、文件、定时任务和权限。</p>
-<p>因此，它的复杂度往往来自系统集成，而不只是模型推理。</p>
+<ul><li>OpenHands 同时涉及 Harness 和执行环境。</li>
+<li>OpenClaw 同时拥有 Harness、渠道网关、工具和记忆机制。</li>
+<li>Letta 既有 Agent Runtime，也有以状态和记忆为核心的平台能力。</li>
+<li>Browser-use 同时提供浏览器接口和执行 Agent 的上层机制。</li>
+<li>Xerj 的核心是搜索与索引，也提供供 Agent 使用的记忆接口。</li></ul>
+<p>另外还存在两类横切能力：</p>
+<p>安全与权限控制贯穿各执行层，不应该只由单独一个安全服务承担。</p>
+<p>可观测与评测也贯穿整个系统。Phoenix 是这一类的代表，不适合硬塞进记忆或研究 Agent 的定义里。</p>
+<h3 id="2-6-第三条观察维度-交付形态">2.6 第三条观察维度：交付形态</h3>
+<p>技术层回答“负责什么”，交付形态回答“如何集成和运行”。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>形态</th><th>典型接口</th><th>优势</th><th>主要代价</th></tr></thead><tbody>
+<tr><td>库 / SDK</td><td>Python、TypeScript、.NET API</td><td>易嵌入现有应用，执行控制权较大</td><td>开发者承担宿主进程与部署管理</td></tr>
+<tr><td>CLI / 交互应用</td><td>命令行、IDE、桌面 UI</td><td>使用和人工监督成本较低</td><td>自动化扩展受到交互形态约束</td></tr>
+<tr><td>常驻应用</td><td>网关、消息渠道、定时调度</td><td>适合长期服务与异步事件</td><td>需要运行管理、认证和持久化</td></tr>
+<tr><td>独立服务 / 平台</td><td>HTTP、MCP、WebSocket 等接口</td><td>易跨应用复用、集中管理</td><td>增加网络依赖、认证与运维成本</td></tr>
+</tbody></table></div>
+<p>这与技术层不是同一条轴。</p>
+<p>例如 E2B 主要处在环境层，以 SDK 和服务方式交付；OpenClaw 是面向个人助手的常驻应用；smolagents 主要是供开发者嵌入的库。</p>
+<p><strong>实用的定位方法是三句话：</strong>它面向什么任务、主要解决哪层问题、通过什么方式交付。</p>
+<h3 id="2-7-这套分类解释不了什么">2.7 这套分类解释不了什么</h3>
+<p>以上框架能够帮助理解项目职责，但不能直接判断项目的优劣。</p>
+<p>它至少解释不了以下问题。</p>
+<p>第一，无法从分类推断模型能力。 同样的 Harness，使用不同模型可能产生显著不同的工具调用质量和任务成功率。</p>
+<p>第二，无法从分类推断安全性。 一个标榜沙箱或本地优先的项目，不代表所有执行路径都隔离、所有凭证都受到保护。</p>
+<p>第三，无法从分类推断工程成熟度。 功能覆盖、架构清晰、维护活跃和部署稳定是不同维度。</p>
+<p>第四，无法从分类推断经济性。 多 Agent 可能提高并行度，也可能重复消耗 Token；持久化系统可能降低恢复成本，也可能增加运行维护费用。</p>
+<p>因此，项目地图负责回答“是什么、处于哪里”，选型评测负责回答“在我的任务条件下是否值得使用”。</p>
 <h2 id="3-项目全景表-52-个热门项目">3. 项目全景表：52 个热门项目</h2>
-<p>以下保留全部 52 个项目，按照 2026-11-30 的 Star 快照降序排列。</p>
-<p>「详解篇」表示该项目主要在哪一篇深入讨论。跨界项目会在定位中标注真实技术职责，避免把所有仓库都误认为 Agent 框架。</p>
-<div class="table-scroll" role="region" aria-label="数据表" tabindex="0"><table><thead><tr><th>序号</th><th>项目</th><th>Star（2026-11-30 快照）</th><th>一句话定位</th><th>详解篇</th></tr></thead><tbody><tr><td>1</td><td>OpenClaw</td><td><a href="https://github.com/nousresearch/hermes-agent">395,435</a></td><td>多渠道、技能、定时任务与记忆集成的个人 Agent 运行时</td><td>第 6 篇</td></tr><tr><td>2</td><td>Hermes Agent</td><td><a href="https://github.com/anomalyco/opencode">266,985</a></td><td>强调持续使用、技能积累和长期交互的个人 Agent</td><td>第 6 篇</td></tr><tr><td>3</td><td>OpenCode</td><td><a href="https://github.com/firecrawl/firecrawl">229,976</a></td><td>面向终端的软件开发 Agent</td><td>第 3 篇</td></tr><tr><td>4</td><td>Firecrawl</td><td><a href="https://github.com/langchain-ai/langchain">212,846</a></td><td>网页抓取、搜索与内容提取 API，属于 Agent 数据层</td><td>第 4 篇</td></tr><tr><td>5</td><td>LangChain</td><td><a href="https://github.com/browser-use/browser-use">150,149</a></td><td>覆盖模型、工具、检索和工作流的 LLM 应用框架生态</td><td>第 2 篇</td></tr><tr><td>6</td><td>Browser-use</td><td><a href="https://github.com/paperclipai/paperclip">122,343</a></td><td>通过浏览器接口让 LLM 理解和操作网页</td><td>第 4 篇</td></tr><tr><td>7</td><td>Paperclip</td><td><a href="https://github.com/OpenHands/OpenHands">118,172</a></td><td>管理编程 Agent 机队的任务、审批与预算平台</td><td>第 3 篇</td></tr><tr><td>8</td><td>OpenHands</td><td><a href="https://github.com/career-ops-hq/career-ops">94,557</a></td><td>面向自主软件开发的 Agent 平台与执行环境</td><td>第 3 篇</td></tr><tr><td>9</td><td>Career-Ops</td><td><a href="https://github.com/cline/cline">85,505</a></td><td>基于编程 CLI 构建的求职垂直 Agent 应用</td><td>第 6 篇</td></tr><tr><td>10</td><td>Cline</td><td><a href="https://github.com/FoundationAgents/MetaGPT">71,989</a></td><td>集成于 VS Code 的代码编辑与工具调用 Agent</td><td>第 3 篇</td></tr><tr><td>11</td><td>MetaGPT</td><td><a href="https://github.com/vectorize-io/hindsight">71,520</a></td><td>通过角色分工和 SOP 组织多 Agent 软件开发</td><td>第 3 篇</td></tr><tr><td>12</td><td>Hindsight</td><td><a href="https://github.com/microsoft/autogen">64,137</a></td><td>为 Agent 提供长期记忆管理能力</td><td>第 5 篇</td></tr><tr><td>13</td><td>AutoGen</td><td><a href="https://github.com/crewAIInc/crewAI">61,970</a></td><td>以 Agent 对话和协作为核心的多 Agent 框架</td><td>第 2 篇</td></tr><tr><td>14</td><td>CrewAI</td><td><a href="https://github.com/zylon-ai/private-gpt">61,364</a></td><td>以角色、任务和 Crew 为核心的多 Agent 编排框架</td><td>第 2 篇</td></tr><tr><td>15</td><td>PrivateGPT</td><td><a href="https://github.com/alibaba/open-code-review">57,672</a></td><td>面向私有文档的本地化问答与知识检索应用</td><td>第 5 篇</td></tr><tr><td>16</td><td>OpenCode Review</td><td><a href="https://github.com/run-llama/llama_index">57,218</a></td><td>结合规则和 LLM 的自动代码审查系统</td><td>第 3 篇</td></tr><tr><td>17</td><td>LlamaIndex</td><td><a href="https://github.com/HKUDS/nanobot">53,071</a></td><td>面向数据接入、索引和 RAG 应用的框架</td><td>第 2 篇</td></tr><tr><td>18</td><td>Nanobot</td><td><a href="https://github.com/Aider-AI/aider">50,440</a></td><td>强调轻量化的个人助手框架</td><td>第 6 篇</td></tr><tr><td>19</td><td>Aider</td><td><a href="https://github.com/agno-agi/agno">50,310</a></td><td>与 Git 工作流深度结合的终端 AI 结对编程工具</td><td>第 3 篇</td></tr><tr><td>20</td><td>Agno</td><td><a href="https://github.com/volcengine/OpenViking">43,335</a></td><td>面向 Agent、工具和多 Agent 系统的开发框架</td><td>第 2 篇</td></tr><tr><td>21</td><td>OpenViking</td><td><a href="https://github.com/tinyhumansai/openhuman">43,011</a></td><td>面向 Agent 的上下文数据库，覆盖记忆、RAG 与技能信息</td><td>第 6 篇</td></tr><tr><td>22</td><td>OpenHuman</td><td><a href="https://github.com/hpcaitech/ColossalAI">42,950</a></td><td>强调本地优先体验的桌面个人 Agent</td><td>第 6 篇</td></tr><tr><td>23</td><td>ColossalAI</td><td><a href="https://github.com/stanfordnlp/dspy">41,427</a></td><td>大模型训练与推理系统，并非通用 Agent 框架</td><td>第 2 篇*</td></tr><tr><td>24</td><td>DSPy</td><td><a href="https://github.com/agentscope-ai/agentscope">39,302</a></td><td>通过声明式编程和自动优化构建 LM 程序</td><td>第 2 篇</td></tr><tr><td>25</td><td>AgentScope</td><td><a href="https://github.com/Pythagora-io/gpt-pilot">36,894</a></td><td>面向多 Agent 应用开发的平台与框架</td><td>第 2 篇</td></tr><tr><td>26</td><td>GPT-Pilot</td><td><a href="https://github.com/stanford-oval/storm">33,633</a></td><td>面向完整应用开发过程的 AI 编程助手</td><td>第 3 篇</td></tr><tr><td>27</td><td>STORM</td><td><a href="https://github.com/assafelovic/gpt-researcher">31,977</a></td><td>通过多视角研究和资料组织生成结构化长文</td><td>第 5 篇</td></tr><tr><td>28</td><td>GPT-Researcher</td><td><a href="https://github.com/huggingface/smolagents">30,985</a></td><td>面向自主在线研究与报告生成的 Agent</td><td>第 5 篇</td></tr><tr><td>29</td><td>smolagents</td><td><a href="https://github.com/mastra-ai/mastra">30,586</a></td><td>强调简洁性和 CodeAgent 的轻量 Agent 库</td><td>第 2 篇</td></tr><tr><td>30</td><td>Mastra</td><td><a href="https://github.com/microsoft/semantic-kernel">29,898</a></td><td>面向 TypeScript 开发者的 Agent 与工作流框架</td><td>第 2 篇</td></tr><tr><td>31</td><td>Semantic Kernel</td><td><a href="https://github.com/deepset-ai/haystack">28,816</a></td><td>面向企业应用的 LLM SDK，具有 .NET 生态背景</td><td>第 2 篇</td></tr><tr><td>32</td><td>Haystack</td><td><a href="https://github.com/letta-ai/letta">27,131</a></td><td>以管道为核心的检索、问答和 Agent 应用框架</td><td>第 2 篇</td></tr><tr><td>33</td><td>Letta</td><td><a href="https://github.com/Skyvern-AI/skyvern">25,586</a></td><td>以有状态 Agent 和分层记忆为核心的平台</td><td>第 2 篇</td></tr><tr><td>34</td><td>Skyvern</td><td><a href="https://github.com/xerj-org/xerj">23,563</a></td><td>结合 LLM 与视觉能力执行浏览器工作流自动化</td><td>第 4 篇</td></tr><tr><td>35</td><td>Xerj</td><td><a href="https://github.com/openai/swarm">22,730</a></td><td>面向 Agent 的搜索引擎与信息检索工具</td><td>第 5 篇</td></tr><tr><td>36</td><td>Swarm</td><td><a href="https://github.com/PromtEngineer/localGPT">22,187</a></td><td>用于理解 Agent handoff 和协作机制的轻量教学框架</td><td>第 2 篇</td></tr><tr><td>37</td><td>LocalGPT</td><td><a href="https://github.com/SWE-agent/SWE-agent">22,184</a></td><td>本地化私有文档问答项目</td><td>第 5 篇</td></tr><tr><td>38</td><td>SWE-agent</td><td><a href="https://github.com/eosphoros-ai/DB-GPT">20,890</a></td><td>通过专门的 Agent-Computer Interface 处理软件工程任务</td><td>第 3 篇</td></tr><tr><td>39</td><td>DB-GPT</td><td><a href="https://github.com/stitionai/devika">20,342</a></td><td>面向数据库交互和本地数据应用的 GPT 系统</td><td>第 5 篇</td></tr><tr><td>40</td><td>Devika</td><td><a href="https://github.com/TransformerOptimus/SuperAGI">19,547</a></td><td>开源的自主软件工程 Agent 项目</td><td>第 3 篇</td></tr><tr><td>41</td><td>SuperAGI</td><td><a href="https://github.com/pipecat-ai/pipecat">17,757</a></td><td>早期自主 Agent 框架与管理平台</td><td>第 6 篇*</td></tr><tr><td>42</td><td>Pipecat</td><td><a href="https://github.com/plandex-ai/plandex">17,513</a></td><td>面向语音和多模态实时交互的框架</td><td>第 4 篇</td></tr><tr><td>43</td><td>Plandex</td><td><a href="https://github.com/OrchestratorInc/agent-orchestrator">15,935</a></td><td>强调计划和任务分解的复杂编程 Agent</td><td>第 3 篇</td></tr><tr><td>44</td><td>Agent Orchestrator</td><td><a href="https://github.com/e2b-dev/e2b">15,289</a></td><td>管理和编排多个编程 Agent 的桌面工具</td><td>第 3 篇</td></tr><tr><td>45</td><td>E2B</td><td><a href="https://github.com/SakanaAI/AI-Scientist">15,064</a></td><td>通过云端隔离执行环境为 Agent 运行代码</td><td>第 4 篇</td></tr><tr><td>46</td><td>AI-Scientist</td><td><a href="https://github.com/botpress/botpress">15,059</a></td><td>尝试自动化科研假设、实验和论文生成的系统</td><td>第 5 篇</td></tr><tr><td>47</td><td>Botpress</td><td><a href="https://github.com/nanobrowser/nanobrowser">15,013</a></td><td>面向聊天机器人和 Agent 的构建平台</td><td>第 4 篇</td></tr><tr><td>48</td><td>Nanobrowser</td><td><a href="https://github.com/Arize-ai/phoenix">14,432</a></td><td>通过浏览器扩展执行网页自动化任务</td><td>第 4 篇</td></tr><tr><td>49</td><td>Phoenix</td><td><a href="https://github.com/Doriandarko/claude-engineer">12,480</a></td><td>LLM/Agent 的追踪、评测与可观测平台</td><td>第 5 篇*</td></tr><tr><td>50</td><td>Claude Engineer</td><td><a href="https://github.com/aden-hive/hive">11,236</a></td><td>基于 Claude 的早期编程 CLI 项目</td><td>第 3 篇</td></tr><tr><td>51</td><td>Hive</td><td><a href="https://github.com/VoltAgent/voltagent">11,193</a></td><td>强调目标驱动和自改进机制的 Agent 框架</td><td>第 6 篇*</td></tr><tr><td>52</td><td>VoltAgent</td><td>11,022</td><td>TypeScript Agent 框架，集成可观测能力</td><td>第 2 篇</td></tr></tbody></table></div>
-<p>注：</p>
-<ul><li>表示需要特别注意真实定位，不能因为被分配到某篇，就把它理解为该篇的典型项目。</li></ul>
-<p>ColossalAI 是训练与推理基础设施，不是通用 Agent 框架。</p>
-<p>Paperclip 是编程 Agent 的管理层，不是具体执行编程任务的 Agent。</p>
-<p>Career-Ops 是建在编程 CLI 能力之上的求职垂直应用。</p>
-<p>Hindsight、OpenViking、Xerj、Letta 的重要技术价值涉及记忆或上下文管理，跨越传统分组边界。</p>
-<p>Phoenix 是评测与可观测系统。</p>
-<p>Firecrawl 是数据获取层 API。</p>
-<p>E2B 是 Agent 执行环境。</p>
-<p>Pipecat 是语音与多模态交互基础设施。</p>
-<p>Swarm 的学习价值主要在于理解轻量级 Agent handoff 设计，不能把教学示例等同于完整生产平台。</p>
-<p>SuperAGI、Hive 等项目的当前维护状态不应仅凭 Star 判断，使用前应核对仓库 README、最近提交和实际可运行情况。</p>
-<h3 id="3-1-如何阅读这张表">3.1 如何阅读这张表</h3>
-<p>不要从第一名一路读到第五十二名。</p>
-<p>更有效的方式是先明确自己要理解什么，再从相应项目入手。</p>
+<p>以下完整保留原有 52 个项目、顺序和 Star 数。</p>
+<p>所有 Star 数均为用户提供的 2026-11-30 快照，不是当前实时数据。</p>
+<p>“详解篇”只表示本系列最主要的阅读位置，不代表项目只能归属于这一类。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>#</th><th>项目</th><th>Star 快照</th><th>一句话定位</th><th>详解篇</th></tr></thead><tbody>
+<tr><td>1</td><td><a href="https://github.com/openclaw/openclaw">OpenClaw</a></td><td>395,435</td><td>多渠道 Gateway、Agent Runtime、技能、会话及调度集成的个人助手系统</td><td><a href="/note/post/awesome-agents-06-personal/">第 6 篇</a></td></tr>
+<tr><td>2</td><td><a href="https://github.com/nousresearch/hermes-agent">Hermes Agent</a></td><td>266,985</td><td>强调持久记忆、技能积累与后台任务的个人 Agent</td><td><a href="/note/post/awesome-agents-06-personal/">第 6 篇</a></td></tr>
+<tr><td>3</td><td><a href="https://github.com/anomalyco/opencode">OpenCode</a></td><td>229,976</td><td>面向代码库和终端工作流的编程 Agent</td><td><a href="/note/post/awesome-agents-03-coding/">第 3 篇</a></td></tr>
+<tr><td>4</td><td><a href="https://github.com/firecrawl/firecrawl">Firecrawl</a></td><td>212,846</td><td>网页抓取、搜索和内容提取基础设施，非通用 Agent 框架</td><td><a href="/note/post/awesome-agents-04-browser/">第 4 篇</a></td></tr>
+<tr><td>5</td><td><a href="https://github.com/langchain-ai/langchain">LangChain</a></td><td>150,149</td><td>通用 LLM 应用及 Agent 开发框架生态</td><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td></tr>
+<tr><td>6</td><td><a href="https://github.com/browser-use/browser-use">Browser-use</a></td><td>122,343</td><td>连接模型决策与真实浏览器操作的 Agent 工具与运行机制</td><td><a href="/note/post/awesome-agents-04-browser/">第 4 篇</a></td></tr>
+<tr><td>7</td><td><a href="https://github.com/paperclipai/paperclip">Paperclip</a></td><td>118,172</td><td>管理 Agent 团队的目标、任务、预算与治理控制平面</td><td>第 3 篇*</td></tr>
+<tr><td>8</td><td><a href="https://github.com/OpenHands/OpenHands">OpenHands</a></td><td>94,557</td><td>面向软件工程任务的 Agent、工具、工作空间与执行平台</td><td><a href="/note/post/awesome-agents-03-coding/">第 3 篇</a></td></tr>
+<tr><td>9</td><td><a href="https://github.com/career-ops-hq/career-ops">Career-Ops</a></td><td>85,505</td><td>建在编程 CLI 能力之上的求职自动化垂直应用</td><td>第 6 篇*</td></tr>
+<tr><td>10</td><td><a href="https://github.com/cline/cline">Cline</a></td><td>71,989</td><td>集成 IDE 的人机协作式编程 Agent</td><td><a href="/note/post/awesome-agents-03-coding/">第 3 篇</a></td></tr>
+<tr><td>11</td><td><a href="https://github.com/FoundationAgents/MetaGPT">MetaGPT</a></td><td>71,520</td><td>通过角色、任务产物及流程约束组织多 Agent 软件开发</td><td><a href="/note/post/awesome-agents-03-coding/">第 3 篇</a></td></tr>
+<tr><td>12</td><td><a href="https://github.com/vectorize-io/hindsight">Hindsight</a></td><td>64,137</td><td>面向长期 Agent 记忆的存储、召回与反思机制</td><td>第 5 篇*</td></tr>
+<tr><td>13</td><td><a href="https://github.com/microsoft/autogen">AutoGen</a></td><td>61,970</td><td>以 Agent 消息协作与多 Agent 应用开发为核心的框架生态</td><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td></tr>
+<tr><td>14</td><td><a href="https://github.com/crewAIInc/crewAI">CrewAI</a></td><td>61,364</td><td>结合角色、任务、Crew 与 Flow 的 Agent 编排框架</td><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td></tr>
+<tr><td>15</td><td><a href="https://github.com/zylon-ai/private-gpt">PrivateGPT</a></td><td>57,672</td><td>面向私有文档的知识问答与检索应用</td><td><a href="/note/post/awesome-agents-05-research/">第 5 篇</a></td></tr>
+<tr><td>16</td><td><a href="https://github.com/alibaba/open-code-review">OpenCode Review</a></td><td>57,218</td><td>面向代码审查流程的 LLM 辅助应用</td><td><a href="/note/post/awesome-agents-03-coding/">第 3 篇</a></td></tr>
+<tr><td>17</td><td><a href="https://github.com/run-llama/llama_index">LlamaIndex</a></td><td>53,071</td><td>面向数据接入、索引、检索及知识应用的框架</td><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td></tr>
+<tr><td>18</td><td><a href="https://github.com/HKUDS/nanobot">Nanobot</a></td><td>50,440</td><td>强调较小核心与可理解性的个人助手框架</td><td><a href="/note/post/awesome-agents-06-personal/">第 6 篇</a></td></tr>
+<tr><td>19</td><td><a href="https://github.com/Aider-AI/aider">Aider</a></td><td>50,310</td><td>与 Git 工作流结合紧密的终端 AI 结对编程工具</td><td><a href="/note/post/awesome-agents-03-coding/">第 3 篇</a></td></tr>
+<tr><td>20</td><td><a href="https://github.com/agno-agi/agno">Agno</a></td><td>43,335</td><td>面向 Agent、工具、知识和多 Agent 应用的开发框架</td><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td></tr>
+<tr><td>21</td><td><a href="https://github.com/volcengine/OpenViking">OpenViking</a></td><td>43,011</td><td>统一组织资源、记忆和技能的 Agent 上下文数据库</td><td>第 6 篇*</td></tr>
+<tr><td>22</td><td><a href="https://github.com/tinyhumansai/openhuman">OpenHuman</a></td><td>42,950</td><td>面向本地交互体验的桌面个人 Agent 应用</td><td><a href="/note/post/awesome-agents-06-personal/">第 6 篇</a></td></tr>
+<tr><td>23</td><td><a href="https://github.com/hpcaitech/ColossalAI">ColossalAI</a></td><td>41,427</td><td>大模型训练与推理基础设施，不属于通用 Agent 技术栈核心</td><td>附录*</td></tr>
+<tr><td>24</td><td><a href="https://github.com/stanfordnlp/dspy">DSPy</a></td><td>39,302</td><td>通过声明式 LM 模块和优化器改进模型程序</td><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td></tr>
+<tr><td>25</td><td><a href="https://github.com/agentscope-ai/agentscope">AgentScope</a></td><td>36,894</td><td>面向 Agent 和多 Agent 应用开发的框架及运行能力</td><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td></tr>
+<tr><td>26</td><td><a href="https://github.com/Pythagora-io/gpt-pilot">GPT-Pilot</a></td><td>33,633</td><td>尝试覆盖应用开发全过程的编程 Agent</td><td><a href="/note/post/awesome-agents-03-coding/">第 3 篇</a></td></tr>
+<tr><td>27</td><td><a href="https://github.com/stanford-oval/storm">STORM</a></td><td>31,977</td><td>面向多视角资料研究与结构化长文生成的系统</td><td><a href="/note/post/awesome-agents-05-research/">第 5 篇</a></td></tr>
+<tr><td>28</td><td><a href="https://github.com/assafelovic/gpt-researcher">GPT-Researcher</a></td><td>30,985</td><td>自主搜索、研究资料并生成报告的研究 Agent</td><td><a href="/note/post/awesome-agents-05-research/">第 5 篇</a></td></tr>
+<tr><td>29</td><td><a href="https://github.com/huggingface/smolagents">smolagents</a></td><td>30,586</td><td>以简洁执行循环与 CodeAgent 为特色的 Agent 库</td><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td></tr>
+<tr><td>30</td><td><a href="https://github.com/mastra-ai/mastra">Mastra</a></td><td>29,898</td><td>面向 TypeScript 应用的 Agent、工具与工作流框架</td><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td></tr>
+<tr><td>31</td><td><a href="https://github.com/microsoft/semantic-kernel">Semantic Kernel</a></td><td>28,816</td><td>适合 .NET 等企业技术栈的 LLM 应用与 Agent SDK</td><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td></tr>
+<tr><td>32</td><td><a href="https://github.com/deepset-ai/haystack">Haystack</a></td><td>27,131</td><td>以 Pipeline 为核心组织检索、生成和 Agent 组件</td><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td></tr>
+<tr><td>33</td><td><a href="https://github.com/letta-ai/letta">Letta</a></td><td>25,586</td><td>强调 Agent 持久状态、上下文管理和长期记忆的平台</td><td>第 2 篇*</td></tr>
+<tr><td>34</td><td><a href="https://github.com/Skyvern-AI/skyvern">Skyvern</a></td><td>23,563</td><td>面向业务网页流程执行的浏览器自动化系统</td><td><a href="/note/post/awesome-agents-04-browser/">第 4 篇</a></td></tr>
+<tr><td>35</td><td><a href="https://github.com/xerj-org/xerj">Xerj</a></td><td>22,730</td><td>支持全文、向量与混合检索，并提供 Agent 记忆接口的搜索引擎</td><td>第 5 篇*</td></tr>
+<tr><td>36</td><td><a href="https://github.com/openai/swarm">Swarm</a></td><td>22,187</td><td>用于理解工具调用与 Agent handoff 的教学框架</td><td>第 2 篇*</td></tr>
+<tr><td>37</td><td><a href="https://github.com/PromtEngineer/localGPT">LocalGPT</a></td><td>22,184</td><td>本地私有文档检索和问答应用</td><td><a href="/note/post/awesome-agents-05-research/">第 5 篇</a></td></tr>
+<tr><td>38</td><td><a href="https://github.com/SWE-agent/SWE-agent">SWE-agent</a></td><td>20,890</td><td>强调 Agent-Computer Interface 的软件工程 Agent</td><td><a href="/note/post/awesome-agents-03-coding/">第 3 篇</a></td></tr>
+<tr><td>39</td><td><a href="https://github.com/eosphoros-ai/DB-GPT">DB-GPT</a></td><td>20,342</td><td>面向数据库与企业数据交互的 LLM 应用系统</td><td><a href="/note/post/awesome-agents-05-research/">第 5 篇</a></td></tr>
+<tr><td>40</td><td><a href="https://github.com/stitionai/devika">Devika</a></td><td>19,547</td><td>面向自主软件工程任务的 Agent 项目</td><td><a href="/note/post/awesome-agents-03-coding/">第 3 篇</a></td></tr>
+<tr><td>41</td><td><a href="https://github.com/TransformerOptimus/SuperAGI">SuperAGI</a></td><td>17,757</td><td>自主 Agent 框架与管理平台，部署前需核查现状</td><td>第 2 篇*</td></tr>
+<tr><td>42</td><td><a href="https://github.com/pipecat-ai/pipecat">Pipecat</a></td><td>17,513</td><td>面向实时语音与多模态交互的流水线框架</td><td>第 4 篇*</td></tr>
+<tr><td>43</td><td><a href="https://github.com/plandex-ai/plandex">Plandex</a></td><td>15,935</td><td>强调计划、上下文和复杂任务组织的编程 Agent</td><td><a href="/note/post/awesome-agents-03-coding/">第 3 篇</a></td></tr>
+<tr><td>44</td><td><a href="https://github.com/OrchestratorInc/agent-orchestrator">Agent Orchestrator</a></td><td>15,289</td><td>管理多个编程 Agent 会话与任务的编排工具</td><td>第 3 篇*</td></tr>
+<tr><td>45</td><td><a href="https://github.com/e2b-dev/e2b">E2B</a></td><td>15,064</td><td>面向 Agent 代码执行的隔离环境基础设施</td><td>第 4 篇*</td></tr>
+<tr><td>46</td><td><a href="https://github.com/SakanaAI/AI-Scientist">AI-Scientist</a></td><td>15,059</td><td>尝试自动化科研假设、实验及论文产物的研究系统</td><td><a href="/note/post/awesome-agents-05-research/">第 5 篇</a></td></tr>
+<tr><td>47</td><td><a href="https://github.com/botpress/botpress">Botpress</a></td><td>15,013</td><td>面向对话应用、机器人和 Agent 的构建平台</td><td>第 4 篇*</td></tr>
+<tr><td>48</td><td><a href="https://github.com/nanobrowser/nanobrowser">Nanobrowser</a></td><td>14,432</td><td>以浏览器扩展为交付形态的网页 Agent</td><td><a href="/note/post/awesome-agents-04-browser/">第 4 篇</a></td></tr>
+<tr><td>49</td><td><a href="https://github.com/Arize-ai/phoenix">Phoenix</a></td><td>12,480</td><td>LLM 与 Agent 的追踪、评测及可观测平台</td><td>第 5 篇*</td></tr>
+<tr><td>50</td><td><a href="https://github.com/Doriandarko/claude-engineer">Claude Engineer</a></td><td>11,236</td><td>基于 Claude 的编程 CLI 探索性项目</td><td><a href="/note/post/awesome-agents-03-coding/">第 3 篇</a></td></tr>
+<tr><td>51</td><td><a href="https://github.com/aden-hive/hive">Hive</a></td><td>11,193</td><td>强调目标驱动和持续改进的 Agent 框架</td><td>第 2 篇*</td></tr>
+<tr><td>52</td><td><a href="https://github.com/VoltAgent/voltagent">VoltAgent</a></td><td>11,022</td><td>面向 TypeScript 的 Agent 开发框架</td><td><a href="/note/post/awesome-agents-02-frameworks/">第 2 篇</a></td></tr>
+</tbody></table></div>
+<p>带 * 的项目尤其需要按真实架构理解，不能将“所在篇目”当作技术分类结论。</p>
+<h3 id="3-1-为什么不重新划分六篇-却要修正项目归位">3.1 为什么不重新划分六篇，却要修正项目归位</h3>
+<p>如果完全按照底层技术职责重新分类，可能得到环境层、记忆层、编排层、应用层等更整齐的技术目录。</p>
+<p>但本系列首先服务于学习者。学习者通常从“我想构建什么”开始提问，而不是从“我应该学习哪一层基础设施”开始。</p>
+<p>因此保留按用途组织的六篇更适合建立学习路线。</p>
+<p>不过，正文必须将跨界项目明确归位：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>项目集合</th><th>更准确的主职责</th><th>阅读重点</th></tr></thead><tbody>
+<tr><td>Hindsight、OpenViking、Xerj、Letta</td><td>记忆、检索、上下文与有状态 Agent</td><td>如何写入、召回、更新和隔离信息</td></tr>
+<tr><td>Paperclip、Agent Orchestrator</td><td>Agent 机队编排与管理</td><td>任务所有权、执行会话、预算与审批</td></tr>
+<tr><td><a href="https://github.com/Arize-ai/phoenix">Phoenix</a></td><td>可观测与评测</td><td>Trace、评估数据、失败定位</td></tr>
+<tr><td>Firecrawl、E2B</td><td>数据获取与隔离环境</td><td>工具契约与执行边界</td></tr>
+<tr><td>SuperAGI、Hive</td><td>Agent 框架或平台</td><td>核心循环及实际维护状态</td></tr>
+<tr><td><a href="https://github.com/career-ops-hq/career-ops">Career-Ops</a></td><td>垂直应用</td><td>复用编程 Agent 能力构建业务流程</td></tr>
+<tr><td><a href="https://github.com/pipecat-ai/pipecat">Pipecat</a></td><td>实时语音与多模态基础设施</td><td>延迟、音视频流和会话交互</td></tr>
+<tr><td><a href="https://github.com/hpcaitech/ColossalAI">ColossalAI</a></td><td>模型训练与推理基础设施</td><td>与 Agent 相邻，但不属于核心 Agent 架构</td></tr>
+</tbody></table></div>
+<p>特别需要纠正三个容易混淆的项目。</p>
+<p>Paperclip 不只是编程 Agent 的任务面板。 其官方定位是组织 Agent 工作的控制平面，包括目标层级、任务分配、预算与治理。它可以用于软件工程，但不应被定义为只能管理编程 Agent。</p>
+<p>Xerj 不只是“长期记忆产品”。 它的主要技术能力是内容索引与检索，包括全文、向量和混合检索，同时可以为 Agent 提供记忆存取接口。因此，将其理解为搜索与上下文基础设施更准确。</p>
+<p>ColossalAI 不应强行归入 Agent 框架。 它研究的是模型训练、推理和相关系统优化。它可以支撑 Agent 所使用的模型服务，但并不由此成为一个 Agent Harness。为保留历史样本，表格继续收录它，后续只做边界说明。</p>
+<h3 id="3-2-如何使用这张表-而不是从第一名读到第五十二名">3.2 如何使用这张表，而不是从第一名读到第五十二名</h3>
+<p>寻找项目时，推荐使用以下顺序：</p>
+<p>先确定目标任务，再确定最关键的技术瓶颈，最后寻找负责该瓶颈的项目。</p>
 <p>例如：</p>
-<p>想知道 Agent 的最小实现，先看 Swarm 和 smolagents。</p>
-<p>想理解 Agent 如何真正操作代码库，看 SWE-agent 和 OpenHands。</p>
-<p>想理解浏览器自动化，看 Browser-use。</p>
-<p>想理解长期记忆，看 Letta、Hindsight 和 OpenViking。</p>
-<p>想理解个人 Agent 的完整系统结构，看 OpenClaw。</p>
-<p>想理解多 Agent 的管理问题，看 CrewAI、MetaGPT 和 Paperclip。</p>
-<p>这也是为什么项目全景表必须同时保留定位和所属篇目：项目的热度不决定学习顺序，技术职责才决定。</p>
-<h2 id="4-重点项目深挖-先读懂几个代表性系统">4. 重点项目深挖：先读懂几个代表性系统</h2>
-<p>本系列有 52 个项目，但不意味着每个都值得投入相同的阅读时间。</p>
-<p>对于初学者，最重要的是先理解几种具有代表性的系统设计。</p>
-<p>下面选择五个项目作为总览阶段的重点。</p>
-<h3 id="4-1-LangChain-理解通用-Agent-应用框架的组成">4.1 LangChain：理解通用 Agent 应用框架的组成</h3>
-<p>重点精读</p>
-<p>核心问题：如何把模型、工具、上下文和执行逻辑组合成可运行的 LLM 应用？</p>
-<p>LangChain 的价值不只是提供一个调用模型的接口，而是把构建 LLM 应用所需的常见抽象组织起来。</p>
-<p>可以从以下几个概念理解：</p>
-<p>Model：统一不同模型提供方的调用方式。</p>
-<p>Prompt：组织模型输入。</p>
-<p>Tool：封装外部能力。</p>
-<p>Retriever：从外部数据源检索信息。</p>
-<p>Agent：根据模型输出决定后续动作。</p>
-<p>Workflow：组织多个确定性步骤。</p>
-<p>一个简单 Agent 可以理解为：</p>
-<p>Plain text 用户任务 ↓ 构建上下文 ↓ 调用模型 ↓ 模型决定是否调用工具 ↓ 执行工具 ↓ 把结果返回模型 ↓ 继续推理或输出</p>
-<p>这里最重要的不是 API，而是控制流。</p>
-<p>模型可以决定下一步调用哪个工具，但工具的实际执行仍然由外层程序负责。</p>
-<p>这意味着 Agent 并不是一个拥有自主权的独立智能体，而是一个由程序控制、模型参与决策的系统。</p>
-<p>与同类项目的区别</p>
-<p>LangChain 的优势在于生态广度和通用应用集成能力。</p>
-<p>与之相比：</p>
-<p>DSPy 更强调如何通过声明式模块和优化过程改善 LM 程序。</p>
-<p>LlamaIndex 更强调数据接入、索引、检索和知识应用。</p>
-<p>smolagents 更适合观察简洁的 Agent 执行机制。</p>
-<p>CrewAI 更强调角色、任务和多 Agent 协作。</p>
-<p>不要把这些项目简单理解为同一功能的不同实现。它们的抽象重点并不相同。</p>
-<p>为什么值得读</p>
-<p>LangChain 适合用来认识现代 LLM 应用的常见组成部分。</p>
-<p>但学习时应该先理解 Model、Tool、Agent、Retriever 和 Workflow 的关系，再阅读具体 API。</p>
-<p>否则很容易变成记住了一堆类名，却不知道系统实际如何运行。</p>
-<h3 id="4-2-smolagents-理解-Agent-最小执行机制">4.2 smolagents：理解 Agent 最小执行机制</h3>
-<p>重点精读</p>
-<p>如果 LangChain 代表较完整的应用框架生态，那么 smolagents 更适合用来观察 Agent 的核心执行机制。</p>
-<p>它的一个重要设计方向是 CodeAgent：模型不只是生成结构化工具调用，还可以生成代码，通过受控执行环境完成多步操作。</p>
-<p>传统工具调用可以抽象为：</p>
-<p>Plain text 模型选择工具 ↓ 程序解析参数 ↓ 程序执行工具 ↓ 返回工具结果</p>
-<p>CodeAgent 则可能采用：</p>
-<p>Plain text 模型生成代码 ↓ 执行代码 ↓ 代码调用工具或组合操作 ↓ 返回执行结果 ↓ 模型根据结果继续推理</p>
-<p>这两种方式的差别非常重要。</p>
-<p>传统工具调用中，工具选择和参数结构通常由模型生成，程序负责调度。</p>
-<p>CodeAgent 则把一部分组合逻辑交给生成代码来完成，具有更大的表达灵活性。</p>
-<p>例如，需要先搜索资料，再筛选结果，最后计算统计值。</p>
-<p>如果采用传统工具调用，可能需要多次往返模型；如果使用代码，模型可以生成一段逻辑，把多个操作组织起来。</p>
-<p>但代码执行也意味着更高的安全要求。</p>
-<p>必须明确：</p>
-<p>执行环境是否隔离。</p>
-<p>可以访问哪些文件。</p>
-<p>是否允许网络访问。</p>
-<p>是否可以调用任意系统命令。</p>
-<p>执行时间和资源是否受到限制。</p>
-<p>与同类项目的区别</p>
-<p>smolagents 的学习价值在于它把 Agent 的核心机制压缩得比较集中。</p>
-<p>与 LangChain 相比，它更适合从代码层面理解 Agent 执行循环；与完整编程 Agent 相比，它没有把代码库理解、IDE 集成和软件工程工作流作为核心目标。</p>
-<p>为什么值得读</p>
-<p>如果只能通过阅读源码理解一个 Agent 的基本结构，smolagents 是很好的候选。</p>
-<p>阅读时重点关注：</p>
-<p>Agent 如何接收任务。</p>
-<p>模型输出如何被解释。</p>
-<p>工具如何注册和调用。</p>
-<p>执行结果如何进入下一轮上下文。</p>
-<p>什么条件下停止循环。</p>
-<h3 id="4-3-OpenHands-理解-Agent-如何进入真实软件工程环境">4.3 OpenHands：理解 Agent 如何进入真实软件工程环境</h3>
-<p>重点精读</p>
-<p>OpenHands 代表的是更完整的 Agent 应用形态。</p>
-<p>它解决的问题不是简单地让 LLM 调用几个工具，而是让 Agent 在软件工程环境中完成一系列真实任务。</p>
-<p>典型任务包括：</p>
-<p>理解已有代码库。</p>
-<p>分析 Issue。</p>
-<p>修改源代码。</p>
-<p>运行命令。</p>
-<p>执行测试。</p>
-<p>根据反馈继续修改。</p>
-<p>汇报最终结果。</p>
-<p>其核心设计可以理解为三个部分。</p>
-<p>第一部分：Agent 控制逻辑</p>
-<p>负责理解任务、规划动作、选择工具，并根据执行结果继续推理。</p>
-<p>第二部分：Action 与 Observation</p>
-<p>Agent 通过动作与环境交互，环境再返回观察结果。</p>
-<p>这种机制是理解 Agent-Computer Interface 的重要入口。</p>
-<p>例如，Agent 发出修改文件或执行命令的动作，环境返回命令结果，Agent 再根据结果决定下一步。</p>
-<p>第三部分：执行环境</p>
-<p>代码不能只在模型的想象中运行。</p>
-<p>Agent 需要一个真实环境读取文件、执行测试和检查错误。这个环境必须考虑依赖、权限、资源限制和隔离问题。</p>
-<p>与同类项目的决定性区别</p>
-<p>OpenHands 更接近一套完整的软件工程 Agent 平台，而不是简单的代码补全插件。</p>
-<p>Cline 更贴近 IDE 中的人机协作开发体验。</p>
-<p>Aider 强调终端交互和 Git 工作流。</p>
-<p>SWE-agent 强调为软件工程任务设计适合 Agent 使用的接口。</p>
-<p>OpenCode 提供终端编程 Agent 的使用形态。</p>
-<p>OpenHands 则更适合研究自主软件工程任务的系统组织方式。</p>
-<p>为什么值得读</p>
-<p>它能帮助初学者理解一个关键事实：</p>
-<p>编程 Agent 的核心难点不是生成代码，而是构建一个能够可靠地读取、修改、执行、观察和验证代码的环境。</p>
-<h3 id="4-4-Browser-use-理解-Agent-如何操作外部世界">4.4 Browser-use：理解 Agent 如何操作外部世界</h3>
-<p>重点精读</p>
-<p>浏览器是 Agent 与互联网交互的重要入口。</p>
-<p>Browser-use 的核心价值是将浏览器操作能力提供给 LLM，使其能够根据网页状态执行导航、点击、输入和其他交互。</p>
-<p>一个典型循环是：</p>
-<p>Plain text 接收网页任务 ↓ 读取当前页面状态 ↓ 识别可操作元素 ↓ 模型决定下一步 ↓ 执行浏览器操作 ↓ 读取新页面状态 ↓ 判断任务是否完成</p>
-<p>与普通网页爬虫相比，浏览器 Agent 不只是下载页面内容，而是要根据当前状态决定下一步交互。</p>
+<p>用户说“我想让 Agent 自动阅读资料并生成报告”。</p>
+<p>这个需求尚不足以决定应该使用 GPT-Researcher。</p>
+<p>先检查实际要求：</p>
+<p>如果文档集合固定、问题范围明确，可能只需要 LlamaIndex 或 Haystack 构建 RAG。</p>
+<p>如果需要不断发现资料缺口、主动搜索和调整研究方向，才更接近 GPT-Researcher 的研究循环。</p>
+<p>如果主要任务是生成有明确章节和来源结构的长文，STORM 的研究组织方式更值得参考。</p>
+<p>如果首要问题是无法解释答案根据哪份材料生成，应先补充检索证据和 Phoenix 等追踪评测能力，而不是增加 Agent 数量。</p>
+<p>再比如“让 Agent 帮我处理 GitHub Issue”：</p>
+<ul><li>想学习代码编辑与测试循环，看 SWE-agent 或 OpenHands。</li>
+<li>想获得终端交互式编程体验，看 Aider 或 OpenCode。</li>
+<li>想在 IDE 中逐步审批代码改动，看 Cline。</li></ul>
+<p>想把多个编程执行者分配到不同任务、跟踪进度和预算，才考虑 Paperclip 或 Agent Orchestrator。</p>
+<p>项目选择的单位应该是“待解决的工程问题”，而不是仓库名称。</p>
+<h2 id="4-重点项目深挖-五种具有代表性的系统设计">4. 重点项目深挖：五种具有代表性的系统设计</h2>
+<p>本篇选择五个项目精读，不是因为它们的 Star 排名最高，而是因为它们覆盖了不同的架构分岔。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>项目</th><th>最值得研究的架构问题</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/huggingface/smolagents">smolagents</a></td><td>模型决定动作时，动作应该采用什么表达形式？</td></tr>
+<tr><td>LangChain / LangGraph</td><td>如何让动态决策循环拥有显式状态与可恢复执行？</td></tr>
+<tr><td><a href="https://github.com/OpenHands/OpenHands">OpenHands</a></td><td>模型如何在可执行的软件工程环境中完成任务？</td></tr>
+<tr><td><a href="https://github.com/browser-use/browser-use">Browser-use</a></td><td>如何让 Agent 在不断变化的外部界面中行动？</td></tr>
+<tr><td><a href="https://github.com/openclaw/openclaw">OpenClaw</a></td><td>如何把短时 Agent 循环变成长期运行的个人系统？</td></tr>
+</tbody></table></div>
+<h3 id="4-1-smolagents-动作表达形式决定了-Agent-的控制边界">4.1 smolagents：动作表达形式决定了 Agent 的控制边界</h3>
+<p>解决的问题</p>
+<p>一个模型决定下一步行动后，应该如何向程序表达这个动作？</p>
+<p>常见选择是结构化 Tool Calling。</p>
 <p>例如：</p>
-<p>「登录网站，找到某个订单，修改收货信息。」</p>
-<p>这类任务包含状态依赖：</p>
-<p>是否已经登录？</p>
-<p>当前页面是什么？</p>
-<p>目标按钮在哪里？</p>
-<p>点击之后是否出现弹窗？</p>
-<p>表单是否成功提交？</p>
-<p>每一步都可能改变下一步的可操作状态。</p>
-<p>与同类项目的区别</p>
-<p>Browser-use 是面向 LLM 浏览器交互的库。</p>
-<p>Skyvern 更偏向结合视觉和 LLM 的浏览器工作流自动化。</p>
-<p>Nanobrowser 采用浏览器扩展形态。</p>
-<p>Firecrawl 主要负责网页数据获取，而不是替用户操作网站。</p>
-<p>E2B 提供隔离执行环境，不是浏览器自动化框架。</p>
-<p>为什么值得读</p>
-<p>浏览器 Agent 可以让初学者直观理解 Agent 的感知—行动闭环。</p>
-<p>但它也会暴露一个重要问题：模型能够看到页面，不代表它能够可靠地理解页面。</p>
-<p>网页结构变化、弹窗、验证码、登录状态、动态加载和权限限制，都可能让自动化任务失败。</p>
-<h3 id="4-5-OpenClaw-理解完整个人-Agent-系统">4.5 OpenClaw：理解完整个人 Agent 系统</h3>
-<p>重点精读</p>
-<p>OpenClaw 代表个人 Agent 的一种完整系统形态。</p>
-<p>它不是单纯的聊天机器人，也不只是一个 Agent SDK，而是围绕长期个人使用场景组织运行时能力。</p>
-<p>理解这类项目，需要把注意力从模型调用转移到整个系统。</p>
-<p>第一层：消息渠道</p>
-<p>用户可能通过不同消息平台与 Agent 交互。</p>
-<p>系统需要处理消息接入、会话路由和用户上下文。</p>
-<p>第二层：运行时与任务调度</p>
-<p>Agent 不一定只在收到消息时运行。</p>
-<p>定时任务、后台执行、事件触发和持续服务，都要求系统具备运行时管理能力。</p>
-<p>第三层：技能与工具</p>
-<p>技能可以将某类操作封装为可复用能力。</p>
-<p>例如读取文件、执行脚本、查询信息或调用外部服务。</p>
-<p>第四层：记忆与上下文</p>
-<p>长期助手需要区分当前对话上下文和跨会话持久化信息。</p>
-<p>如果所有历史内容都直接塞进 Prompt，不仅会增加成本，还会导致上下文膨胀和信息干扰。</p>
-<p>第五层：权限与安全</p>
-<p>个人 Agent 可能拥有比普通聊天应用更广泛的权限。</p>
-<p>例如读取文件、执行命令、访问网络和调用第三方服务。</p>
-<p>因此，权限控制是系统架构的一部分，而不是部署之后再考虑的附加功能。</p>
-<p>与同类项目的区别</p>
-<p>OpenClaw 的重点是完整的个人 Agent 运行时和多渠道集成。</p>
-<p>Nanobot 更适合研究轻量个人助手的实现思路。</p>
-<p>Hermes Agent 强调长期使用过程中的技能和能力积累。</p>
-<p>OpenHuman 更强调本地优先的桌面个人 Agent 体验。</p>
-<p>Letta 更适合研究有状态 Agent 和记忆架构。</p>
-<p>OpenViking 更适合研究上下文数据管理。</p>
-<p>为什么值得读</p>
-<p>OpenClaw 能帮助初学者看到 Agent 产品化之后的真实复杂度：</p>
-<p>一个能长期工作的个人 Agent，需要解决的不仅是模型推理，还包括服务生命周期、消息路由、任务调度、数据持久化、工具权限和故障恢复。</p>
-<h2 id="5-选型决策-根据目标选择项目">5. 选型决策：根据目标选择项目</h2>
-<h3 id="5-1-按照实际需求选择">5.1 按照实际需求选择</h3>
-<p>下面的表格是项目入口，不代表每种需求只有一个正确答案。</p>
-<div class="table-scroll" role="region" aria-label="数据表" tabindex="0"><table><thead><tr><th>你的需求</th><th>优先阅读</th><th>选择理由</th><th>所在篇</th></tr></thead><tbody><tr><td>从零理解 Agent 原理</td><td>Swarm → smolagents</td><td>从简单协作到实际执行循环</td><td>第 2 篇</td></tr><tr><td>学习通用 Agent 框架</td><td>LangChain</td><td>生态和应用抽象较完整</td><td>第 2 篇</td></tr><tr><td>构建 TypeScript Agent</td><td>Mastra / VoltAgent</td><td>面向 TS 生态</td><td>第 2 篇</td></tr><tr><td>构建 .NET LLM 应用</td><td>Semantic Kernel</td><td>适合 .NET 技术栈</td><td>第 2 篇</td></tr><tr><td>学习声明式 LM 程序优化</td><td>DSPy</td><td>关注模块、评估和优化</td><td>第 2 篇</td></tr><tr><td>构建多 Agent 协作</td><td>CrewAI / AutoGen</td><td>研究角色分工和消息协作</td><td>第 2 篇</td></tr><tr><td>日常编程提效</td><td>Cline / Aider / OpenCode</td><td>提供直接可用的编程体验</td><td>第 3 篇</td></tr><tr><td>自主处理软件 Issue</td><td>SWE-agent / OpenHands</td><td>面向软件工程任务执行</td><td>第 3 篇</td></tr><tr><td>理解 Agent 管理与审批</td><td>Paperclip / Agent Orchestrator</td><td>管理多个执行 Agent</td><td>第 3 篇</td></tr><tr><td>自动审查代码</td><td>OpenCode Review</td><td>规则和 LLM 结合</td><td>第 3 篇</td></tr><tr><td>网页抓取与搜索数据</td><td>Firecrawl / Xerj</td><td>数据获取和信息检索</td><td>第 4 / 5 篇</td></tr><tr><td>自动操作网站</td><td>Browser-use / Skyvern</td><td>根据页面状态执行交互</td><td>第 4 篇</td></tr><tr><td>使用隔离环境执行代码</td><td>E2B</td><td>为 Agent 提供独立执行环境</td><td>第 4 篇</td></tr><tr><td>构建语音 Agent</td><td>Pipecat</td><td>面向实时语音与多模态交互</td><td>第 4 篇</td></tr><tr><td>自动生成研究报告</td><td>GPT-Researcher / STORM</td><td>分别研究自主研究和结构化知识生成</td><td>第 5 篇</td></tr><tr><td>本地私有文档问答</td><td>PrivateGPT / LocalGPT</td><td>面向本地知识检索</td><td>第 5 篇</td></tr><tr><td>构建数据库问答</td><td>DB-GPT</td><td>面向数据库交互</td><td>第 5 篇</td></tr><tr><td>为 Agent 增加长期记忆</td><td>Letta / Hindsight / OpenViking</td><td>研究记忆和上下文管理</td><td>第 2 / 5 / 6 篇</td></tr><tr><td>构建个人常驻助手</td><td>OpenClaw / Hermes Agent</td><td>多渠道、技能与长期运行</td><td>第 6 篇</td></tr><tr><td>构建轻量个人助手</td><td>Nanobot</td><td>适合研究简化架构</td><td>第 6 篇</td></tr><tr><td>评估和观测 Agent</td><td>Phoenix</td><td>追踪执行过程与质量</td><td>第 5 篇</td></tr></tbody></table></div>
-<h3 id="5-2-明确哪些场景不应该使用-Agent">5.2 明确哪些场景不应该使用 Agent</h3>
-<p>Agent 并不是所有 LLM 应用的升级版本。</p>
-<p>以下场景通常不需要 Agent：</p>
-<p>场景一：输入输出明确的简单任务</p>
-<p>例如翻译、摘要、格式转换和分类。</p>
-<p>如果一个任务只需要一次模型调用，加入 Agent 循环只会增加延迟、成本和不确定性。</p>
-<p>场景二：要求严格确定性的业务流程</p>
-<p>例如资金结算、订单状态迁移和关键权限变更。</p>
-<p>这些操作应该由确定性程序、状态机和明确的业务规则控制。LLM 可以负责理解自然语言或提出建议，但不应成为唯一的执行控制器。</p>
-<p>场景三：没有可靠验证方式的任务</p>
-<p>如果无法判断 Agent 的输出是否正确，那么增加多轮自主执行未必能提高质量。</p>
-<p>模型可能不断生成看似合理的结果，却无法发现自己的错误。</p>
-<p>场景四：没有权限隔离的高风险操作</p>
-<p>不要为了让 Agent 更自主，就直接给它完整的系统权限。</p>
-<p>尤其是可以执行任意 Shell 命令、访问敏感文件或操作生产数据库的 Agent。</p>
-<p>场景五：没有明确收益的多 Agent 系统</p>
-<p>多个 Agent 不会自动带来更高质量。</p>
-<p>如果任务可以由一个 Agent 完成，那么增加角色、消息传递和协调机制，可能只会增加系统复杂度。</p>
-<h3 id="5-3-只能精读三个项目-应该选择谁">5.3 只能精读三个项目，应该选择谁？</h3>
-<p>如果目标是建立系统性理解，而不是立即构建某个特定产品，建议选择：</p>
-<p>顺序</p>
-<p>项目</p>
-<p>重点学习内容</p>
-<p>要回答的问题</p>
-<p>1</p>
-<p>smolagents</p>
-<p>Agent 最小执行循环、工具调用、代码执行</p>
-<p>Agent 到底如何运行？</p>
-<p>2</p>
-<p>OpenHands</p>
-<p>环境交互、Action/Observation、执行反馈</p>
-<p>Agent 如何完成真实任务？</p>
-<p>3</p>
-<p>OpenClaw</p>
-<p>常驻运行时、渠道、技能、记忆和调度</p>
-<p>Agent 如何成为完整产品？</p>
-<p>这三个项目构成一个很好的递进关系：</p>
-<p>Plain text smolagents ↓ 理解 Agent 的基本机制 ↓ OpenHands ↓ 理解 Agent 如何操作真实环境 ↓ OpenClaw ↓ 理解 Agent 如何长期运行和集成</p>
-<p>如果只能选两个，则优先选择 smolagents 和 OpenHands。</p>
-<p>如果主要目标是构建企业级 LLM 应用，可以把第三个替换为 LangChain；如果主要目标是研究多 Agent 协作，则替换为 CrewAI 或 AutoGen。</p>
-<h3 id="5-4-项目选型时应该比较什么">5.4 项目选型时应该比较什么</h3>
-<p>不要只比较 Star 数、宣传页面和 Demo 效果。</p>
-<p>建议使用以下六个维度：</p>
-<p>维度</p>
-<p>核心问题</p>
-<p>需要检查的内容</p>
-<p>抽象能力</p>
-<p>是否适合目标任务？</p>
-<p>工具、状态、工作流、Agent 协作</p>
-<p>执行能力</p>
-<p>能否真正完成任务？</p>
-<p>工具执行、环境交互、错误恢复</p>
-<p>可控性</p>
-<p>能否限制 Agent 行为？</p>
-<p>权限、审批、预算、终止条件</p>
-<p>可观测性</p>
-<p>能否解释执行过程？</p>
-<p>Trace、日志、错误和 Token 消耗</p>
-<p>工程成熟度</p>
-<p>能否稳定运行？</p>
-<p>测试、文档、维护和部署</p>
-<p>可扩展性</p>
-<p>能否接入现有系统？</p>
-<p>API、SDK、数据库和部署方式</p>
-<p>对于初学者，最重要的是先检查可控性和可观测性。</p>
-<p>一个看起来很聪明、却无法解释执行过程或限制权限的 Agent，不一定是一个值得采用的工程系统。</p>
-<h2 id="6-坑与局限-阅读-Agent-项目时最容易犯的错误">6. 坑与局限：阅读 Agent 项目时最容易犯的错误</h2>
-<h3 id="6-1-把-Star-当成成熟度">6.1 把 Star 当成成熟度</h3>
-<p>Star 衡量的是 GitHub 用户的关注和认可行为，不是可靠性指标。</p>
+<pre><code>模型输出：
+tool = search
+arguments = {"query": "Agent memory"}
+
+Harness：
+解析结构
+  ↓
+调用 search
+  ↓
+返回结果给模型</code></pre>
+<p>这种方式的优点是工具契约明确。</p>
+<p>每个工具都有名称、参数 Schema 和预期返回类型。程序可以在执行前校验参数。</p>
+<p>但当任务包含多个连续操作时，模型可能需要反复调用工具。</p>
+<p>smolagents 的重要特色是 CodeAgent：让模型以 Python 代码表达一系列动作。</p>
 <p>例如：</p>
-<p>OpenClaw 的高 Star 说明其受到广泛关注，但不能据此推断它适合直接获得个人电脑的全部权限。</p>
-<p>LangChain 的生态规模不代表每个抽象都适合每个项目。</p>
-<p>一个 Star 较低但接口稳定、测试充分的基础设施项目，可能比热门 Demo 更适合生产环境。</p>
-<p>正确做法： Star 用于发现项目，不用于完成最终选型。</p>
-<h3 id="6-2-把-Agent-框架和-Agent-基础设施混为一谈">6.2 把 Agent 框架和 Agent 基础设施混为一谈</h3>
-<p>这是本系列最需要纠正的分类问题。</p>
-<p>项目</p>
-<p>常见误解</p>
-<p>更准确的定位</p>
-<p>Firecrawl</p>
-<p>Agent 框架</p>
-<p>网页抓取和搜索数据 API</p>
-<p>E2B</p>
-<p>Agent 框架</p>
-<p>隔离代码执行环境</p>
-<p>Phoenix</p>
-<p>Agent 框架</p>
-<p>可观测、追踪和评测平台</p>
-<p>Hindsight</p>
-<p>完整个人 Agent</p>
-<p>长期记忆基础设施</p>
-<p>OpenViking</p>
-<p>通用 Agent 框架</p>
-<p>上下文与记忆数据基础设施</p>
-<p>Xerj</p>
-<p>完整研究 Agent</p>
-<p>搜索与信息检索工具</p>
-<p>Paperclip</p>
-<p>编程 Agent</p>
-<p>编程 Agent 机队管理层</p>
-<p>Agent Orchestrator</p>
-<p>代码执行 Agent</p>
-<p>多编程 Agent 编排工具</p>
-<p>ColossalAI</p>
-<p>Agent 框架</p>
-<p>大模型训练与推理系统</p>
-<p>Career-Ops</p>
-<p>通用个人助手</p>
-<p>基于编程 CLI 的求职垂直应用</p>
-<p>如果一个系统提供了 Agent 会使用的能力，并不意味着它本身就是 Agent。</p>
-<h3 id="6-3-只学习-API-不学习执行循环">6.3 只学习 API，不学习执行循环</h3>
-<p>阅读框架时，初学者很容易陷入 API 学习：</p>
-<p>如何定义 Tool？</p>
-<p>如何注册 Agent？</p>
-<p>如何配置模型？</p>
-<p>如何创建 Crew？</p>
-<p>如何调用 Workflow？</p>
-<p>这些知识有用，但如果不了解背后的控制流，就无法迁移到其他框架。</p>
-<p>更应该追问：</p>
-<p>谁决定下一步行动？</p>
-<p>工具在哪里执行？</p>
-<p>工具结果如何返回模型？</p>
-<p>状态保存在什么地方？</p>
-<p>什么时候停止？</p>
-<p>出错后如何恢复？</p>
-<p>这些问题比具体 API 更具有长期价值。</p>
-<h3 id="6-4-过度信任多-Agent-协作">6.4 过度信任多 Agent 协作</h3>
-<p>CrewAI、AutoGen、MetaGPT 等项目都提供了不同形式的多 Agent 协作能力。</p>
-<p>但多 Agent 系统有额外成本：</p>
-<p>多次模型调用。</p>
-<p>Agent 之间的消息传递。</p>
-<p>重复读取上下文。</p>
-<p>任务分配和结果汇总。</p>
-<p>不同 Agent 输出之间的冲突。</p>
-<p>协调失败和无限循环。</p>
-<p>一个任务拆成五个 Agent，不代表质量一定高于单个 Agent。</p>
-<p>如果子任务之间没有真正的独立性，或者最终结果无法有效验证，多 Agent 可能只是把一个简单问题变成复杂系统。</p>
-<h3 id="6-5-低估执行权限带来的安全问题">6.5 低估执行权限带来的安全问题</h3>
-<p>个人 Agent 和编程 Agent 尤其需要注意这一点。</p>
-<p>例如，Agent 可能：</p>
-<p>读取工作目录之外的文件。</p>
-<p>执行删除或覆盖操作。</p>
-<p>将敏感数据发送到外部服务。</p>
-<p>安装不可信依赖。</p>
-<p>通过浏览器访问恶意网页。</p>
-<p>根据网页中的恶意指令改变行为。</p>
-<p>其中一个典型风险是 Prompt Injection。</p>
-<p>恶意网页或文档可以包含面向模型的指令，试图诱导 Agent 忽略原任务并执行其他操作。</p>
-<p>不能把 Prompt 中的安全提醒当成真正的权限控制。</p>
-<p>应该在系统层实施：</p>
-<p>最小权限原则。</p>
-<p>文件系统隔离。</p>
-<p>网络访问限制。</p>
-<p>工具白名单。</p>
-<p>敏感操作人工审批。</p>
-<p>凭证隔离。</p>
-<p>执行时间和资源限制。</p>
-<p>OpenClaw 这类拥有长期工具访问能力的个人 Agent，应特别重视宿主权限。不要默认以拥有全部个人文件和系统权限的账户运行。</p>
-<h3 id="6-6-代码执行不等于安全执行">6.6 代码执行不等于安全执行</h3>
-<p>smolagents 的 CodeAgent、OpenHands 的执行环境以及 E2B 的云沙箱，都涉及代码执行问题。</p>
-<p>需要区分三个概念：</p>
-<p>代码能运行。</p>
-<p>代码运行受到资源限制。</p>
-<p>代码运行在安全隔离环境中。</p>
-<p>它们不是同一件事。</p>
-<p>仅仅限制执行时间，并不能防止代码读取敏感文件或访问不允许的网络资源。</p>
-<p>E2B 的价值就在于提供专门的隔离执行环境，但采用任何沙箱服务时，仍然需要检查网络策略、凭证传递、持久化数据和租户隔离等边界。</p>
-<h3 id="6-7-把厂商自报-Benchmark-当作客观结论">6.7 把厂商自报 Benchmark 当作客观结论</h3>
-<p>Agent 项目的 Demo 和 Benchmark 往往具有选择性。</p>
-<p>可能存在：</p>
-<p>只选择适合自身架构的任务。</p>
-<p>使用特定模型或 Prompt。</p>
-<p>对失败样本进行筛选。</p>
-<p>没有报告完整成本。</p>
-<p>没有提供可复现环境。</p>
-<p>尤其是自主研究、编程和多 Agent 项目，任务难度和评测标准可能差异很大。</p>
-<p>阅读 Benchmark 时，至少检查：</p>
-<p>测试集是否公开。</p>
-<p>任务是否具有代表性。</p>
-<p>模型是否一致。</p>
-<p>是否报告成功率和失败案例。</p>
-<p>是否包含 Token、时间和执行成本。</p>
-<p>是否可以独立复现。</p>
-<h3 id="6-8-没有硬预算的-Agent-循环">6.8 没有硬预算的 Agent 循环</h3>
-<p>Agent 有可能因为工具错误、判断失误或任务定义不清而持续循环。</p>
+<pre><code>results = search("Agent memory")
+filtered = [x for x in results if x["score"] &gt; 0.8]
+answer = summarize(filtered)</code></pre>
+<p>这里的代码只是概念示例，不表示所有工具均具有这些接口。</p>
+<p><strong>区别在于：</strong>模型不只选择工具，还可以使用代码表达条件、循环、数据转换和组合逻辑。</p>
+<p>数据流、控制流与状态</p>
+<p>CodeAgent 的典型执行路径：</p>
+<ul><li>Harness 将任务、工具说明和已有观察整理成模型输入。</li>
+<li>模型生成下一段代码。</li>
+<li>执行器检查并运行代码。</li>
+<li>代码通过可用接口调用工具、处理数据。</li>
+<li>执行结果或错误返回 Harness。</li>
+<li>Harness 更新执行历史，并决定是否继续模型循环。</li></ul>
+<p>状态至少分三类：</p>
+<p><strong>模型上下文状态：</strong>当前任务、历史消息和中间结果。</p>
+<p><strong>代码执行状态：</strong>运行环境中的变量、对象和可访问工具，是否跨步骤保留取决于执行器。</p>
+<p><strong>外部环境状态：</strong>文件、数据库或 API 已经发生的改变。</p>
+<p>这三类状态不能混为一谈。即使模型上下文恢复，代码变量和外部副作用也未必自动恢复。</p>
+<p>与 Tool Calling 的决定性区别</p>
+<p>Tool Calling 把控制边界放在每一次明确的工具调用上；CodeAgent 则允许模型在生成代码内部组合多个操作。</p>
+<p>可以把差异理解为：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>比较点</th><th>Tool Calling</th><th>CodeAgent</th></tr></thead><tbody>
+<tr><td>动作表达</td><td>工具名与结构化参数</td><td>可执行代码</td></tr>
+<tr><td>单步可审计性</td><td>通常更容易限定工具级参数</td><td>需要检查代码及其可达能力</td></tr>
+<tr><td>组合计算</td><td>常经多次模型交互或预定义工作流</td><td>可以直接写循环、条件和数据转换</td></tr>
+<tr><td>主要风险</td><td>选择错误工具或错误参数</td><td>生成代码可能触发更广泛的执行行为</td></tr>
+<tr><td>适合任务</td><td>有限 API、权限清晰的操作</td><td>需要复杂局部计算与组合逻辑的任务</td></tr>
+</tbody></table></div>
+<p>注意，CodeAgent 并不天然减少总成本。</p>
+<p>只有当代码确实能够减少模型往返，而且执行、验证和修复代码的成本小于节省的调用成本时，它才可能更经济。</p>
+<p>对于结构化、简单且高风险的业务操作，显式 Tool Calling 往往更容易实施权限校验。</p>
+<p>失败如何处理</p>
+<p>CodeAgent 的失败可能来自：</p>
+<ul><li>生成代码语法错误；</li>
+<li>调用了不存在的工具；</li>
+<li>运行时异常；</li>
+<li>返回结果过大；</li>
+<li>工具产生了非预期副作用；</li>
+<li>代码正确执行，但任务本身失败。</li>
+<li>重试不能一概处理。</li></ul>
+<p>语法错误通常适合把错误信息返回模型后修正；网络超时需要判断请求是否已经生效；文件修改失败需要检查实际文件状态。</p>
+<p>尤其不能将“异常发生”简单等同于“所有动作都没有执行”。</p>
+<p>最值得关注的安全边界</p>
+<p>smolagents 官方明确说明，LocalPythonExecutor 的限制属于尽力而为的防护，不能作为真正的安全沙箱边界。运行不可信模型生成的代码时，需要采用适当隔离的执行后端。</p>
+<p>这是理解 CodeAgent 最重要的一课：</p>
+<p>动作表达能力越强，越需要独立于模型的执行隔离和权限控制。</p>
+<p>为什么值得读，应该读什么</p>
+<p>建议按以下顺序读：</p>
+<ul><li>CodeAgent 与 ToolCallingAgent 的动作生成逻辑。</li>
+<li>工具注册及参数处理。</li>
+<li>执行器如何接收与运行代码。</li>
+<li>观察结果如何重新进入上下文。</li>
+<li>最大步骤数、异常处理和结束条件。</li>
+<li>不要先记住某个初始化 API。重点是画出一次从模型输出到真实工具执行再回到模型的调用链。</li></ul>
+<h3 id="4-2-LangChain-LangGraph-区别不只是生态大小-而是控制流显式化程度">4.2 LangChain / LangGraph：区别不只是生态大小，而是控制流显式化程度</h3>
+<p>解决的问题</p>
+<p>当任务需要动态调用工具，同时又要求暂停、恢复、分支、审批和长期运行时，简单的 while 循环会逐渐暴露问题。</p>
 <p>例如：</p>
-<p>Plain text 调用工具失败 ↓ 模型尝试修复 ↓ 再次失败 ↓ 继续修改参数 ↓ 再次失败 ↓ 继续循环……</p>
-<p>因此，一个工程化 Agent 应该具备明确的终止条件：</p>
-<p>最大执行轮数。</p>
-<p>最大 Token 或模型调用预算。</p>
-<p>最大运行时间。</p>
-<p>最大工具调用次数。</p>
-<p>最大重试次数。</p>
-<p>需要人工确认的关键节点。</p>
-<p>Agent 的自主性必须有边界。</p>
-<h3 id="6-9-项目维护状态和历史热度不一致">6.9 项目维护状态和历史热度不一致</h3>
-<p>不能根据历史 Star 判断项目今天是否仍然值得采用。</p>
-<p>例如，Swarm 的价值主要是教学和理解 Agent handoff，不应该直接当作当前生产框架推荐。</p>
-<p>SuperAGI、Devika、GPT-Pilot、Claude Engineer 等项目，也应该进一步检查实际维护情况、依赖兼容性和运行路径。</p>
-<p>对于状态可能发生变化的项目，应以仓库当前 README、提交记录、Issue 和发布说明为依据。</p>
-<p>本篇没有把所有项目强行标记为「活跃」「停更」或「维护模式」，因为这些判断具有时间敏感性，且仅凭 2026-11-30 的 Star 快照无法得出结论。</p>
+<p>一个研究任务执行到一半，需要人工确认资料范围。用户两小时后同意继续。</p>
+<p>此时系统必须知道：</p>
+<ul><li>原任务是谁发起的；</li>
+<li>已完成哪些步骤；</li>
+<li>当前等待什么；</li>
+<li>恢复时应该从哪里继续；</li>
+<li>哪些工具已经执行，不能重复。</li></ul>
+<p>这已经不只是 Prompt 或 Tool Calling 的问题，而是有状态工作流问题。</p>
+<p>LangChain 与 LangGraph 的实际分工</p>
+<p>现代 LangChain 生态需要分层理解。</p>
+<p>LangChain 提供模型、工具、消息、中间件和较高层的 Agent 构建接口。</p>
+<p>LangGraph 提供显式状态、节点编排、执行持久化、中断和恢复等底层运行能力。</p>
+<p>Deep Agents 是在相关能力上构建的更高层 Harness，集成规划、文件、上下文等机制。</p>
+<p>当前官方资料明确将 LangChain Agent 描述为构建在 LangGraph 之上的 Agent 抽象。不能把这些能力全部混称为“LangChain 的一个大框架”。</p>
+<p>从循环到状态图</p>
+<p>普通 Agent 循环：</p>
+<pre><code>LLM → Tool → LLM → Tool → Final</code></pre>
+<p>状态图可以将任务组织成：</p>
+<pre><code>输入
+ ↓
+检索资料
+ ↓
+证据是否足够？
+ ├─ 否 → 扩展检索 → 重新评估
+ └─ 是
+      ↓
+生成报告
+      ↓
+校验报告
+ ├─ 未通过 → 修订
+ └─ 通过 → 结束</code></pre>
+<p>控制流的核心分岔是：</p>
+<ul><li>模型决定下一步操作，还是程序根据显式状态选择下一节点？</li>
+<li>两种方式都可以存在于图中。</li></ul>
+<p>例如，“是否继续搜索资料”可以由模型给出判断，但“未经审批不能执行删除操作”必须由程序规则决定。</p>
+<p>这意味着 LangGraph 的价值不是让所有逻辑都变成图，而是让需要显式管理的状态转移不再隐藏在 Prompt 和消息历史中。</p>
+<p>状态在哪里</p>
+<p>一个典型状态图至少包含：</p>
+<ul><li>当前消息；</li>
+<li>任务变量；</li>
+<li>节点输出；</li>
+<li>分支判定结果；</li>
+<li>中断与审批状态；</li>
+<li>Checkpoint 标识。</li></ul>
+<p>但是，Checkpoint 不等于外部世界快照。</p>
+<p>LangGraph 的 Checkpoint 用于保存图执行状态。官方文档指出，节点执行中的中断或重试可能导致该节点从函数开头重新执行。因此外部副作用仍然需要幂等保护。</p>
+<p>例如，一个节点执行：</p>
+<pre><code>向支付系统创建订单
+  ↓
+更新状态</code></pre>
+<p>如果订单已经创建，但状态保存前进程崩溃，恢复后重新执行该节点，可能重复创建订单。</p>
+<p>正确架构是让外部操作具备稳定的业务幂等键，或者在恢复时先检查订单是否存在。</p>
+<p>与 CrewAI、DSPy 的决定性区别</p>
+<p>LangGraph 的核心抽象是状态与执行拓扑。</p>
+<p>CrewAI 的 Crew 更强调 Agent、角色与任务协作，而 Flow 则引入更明确的业务过程和状态管理。因此不能把 CrewAI 简化为“只有角色对话、没有工作流”。</p>
+<p>DSPy 的核心抽象则是可优化的 LM 程序。它更关心如何通过评价数据和优化器改善模块行为，不主要负责业务执行持久化。</p>
+<p>三者的设计关注点不同：</p>
+<ul><li><strong>LangGraph：</strong>程序下一步如何运行，如何暂停和恢复？</li>
+<li><strong>CrewAI：</strong>任务怎样在执行角色与流程之间组织？</li>
+<li><strong>DSPy：</strong>模型程序的预测质量怎样被系统性优化？</li></ul>
+<p>为什么值得读，应该读什么</p>
+<p>优先阅读：</p>
+<ul><li>State 的定义与更新语义。</li>
+<li>节点和路由条件如何决定控制流。</li>
+<li>Checkpointer 的持久化边界。</li>
+<li>Interrupt 与 Resume。</li>
+<li>重试机制如何处理非幂等副作用。</li>
+<li>当任务只有两三个稳定步骤、无暂停恢复需求时，引入复杂状态图可能得不偿失。</li>
+<li>当执行跨越多个服务、持续较长时间，并且需要人工审批或可靠恢复时，显式图结构的价值会明显提高。</li></ul>
+<h3 id="4-3-OpenHands-编程-Agent-的核心不是写代码-而是维护真实工作空间中的闭环">4.3 OpenHands：编程 Agent 的核心不是写代码，而是维护真实工作空间中的闭环</h3>
+<p>解决的问题</p>
+<p>一个编程 Agent 接收到“修复登录 Bug”之后，仅仅生成一段看似合理的代码并不能证明任务成功。</p>
+<p>它必须操作真实仓库：</p>
+<ul><li>查找相关文件；</li>
+<li>理解依赖关系；</li>
+<li>修改源码；</li>
+<li>执行测试；</li>
+<li>分析失败；</li>
+<li>再次修改；</li>
+<li>生成可检查的代码差异。</li></ul>
+<p>因此，编程 Agent 的核心闭环是：</p>
+<p>Observe→Edit→Execute→Verify→Revise</p>
+<p>最重要的外部反馈来自编译器、测试、静态检查和实际程序行为，而不只是模型文本。</p>
+<p>当前架构应如何理解</p>
+<p>OpenHands 需要区分历史 V0 架构和正在采用的 V1 Software Agent SDK 架构。</p>
+<p>旧架构中，EventStream、AgentController、Runtime 与 Action/Observation 是理解系统的重要入口。</p>
+<p>V1 则明确将 Agent 核心、工具、Workspace 和 Agent Server 拆成较独立的部分，并使用类型化事件管理执行过程。官方文档已明确说明这是一次架构重构。</p>
+<p>因此，不能直接把旧版 EventStream 中每个类和事件路径都当成当前源码的唯一实现。</p>
+<p>但在概念层面，Action/Observation 仍是非常重要的教学模型。</p>
+<p>数据流与控制流</p>
+<p>一个典型软件任务可以拆为：</p>
+<pre><code>Issue 描述
+  ↓
+建立 Conversation
+  ↓
+读取工作空间与相关文件
+  ↓
+模型生成工具动作
+  ↓
+在 Workspace 执行动作
+  ↓
+生成事件与观察
+  ↓
+更新 Conversation 状态
+  ↓
+判断是否继续
+  ↓
+执行验证与生成 Diff</code></pre>
+<p>这里必须区分三种事实。</p>
+<p>Conversation 状态记录 Agent 看到了什么、做了什么和收到什么反馈。</p>
+<p>Workspace 状态记录磁盘上实际存在什么文件及其内容。</p>
+<p>Git 状态记录哪些内容发生变化、哪些修改已提交或可以形成补丁。</p>
+<p>它们并不完全等价。</p>
+<p>Agent 可以声称已修改文件，但工作空间实际上没有改变；测试记录可以显示通过，但测试运行时对应的代码版本未必是最终输出版本。</p>
+<p>因此，验收时应关联最终代码状态与验证结果。</p>
+<p>与 Aider、Cline、SWE-agent 的抽象分岔</p>
+<p>这几类项目不是简单的“谁代码能力更强”的比较。</p>
+<p>Aider 更强调终端交互与 Git 工作流，适合把人类开发者和 Agent 的修改过程连接到可审查的版本差异。</p>
+<p>Cline 更贴近 IDE 中的人机协作，人工能够在已有开发环境内查看和审批操作。</p>
+<p>SWE-agent 的研究价值在于 Agent-Computer Interface：通过专门为 Agent 设计的工具接口，使其更高效地进行软件工程任务。</p>
+<p>OpenHands 则适合研究完整执行系统如何将 Agent、工作空间、工具、事件和服务组织在一起。</p>
+<p>决定性区别不在于谁能执行 Shell，而在于：</p>
+<p>工具、工作空间和验证反馈，是作为人类开发流程的辅助能力，还是作为可独立运行的软件 Agent 系统的基础组成部分？</p>
+<p>失败如何处理</p>
+<p>要区分四类失败：</p>
+<ul><li><strong>模型失败：</strong>理解任务错误、选错文件、修改策略错误。</li>
+<li><strong>工具失败：</strong>命令异常、路径不存在、依赖安装失败。</li>
+<li><strong>环境失败：</strong>容器崩溃、磁盘耗尽、网络中断。</li>
+<li><strong>验收失败：</strong>命令都执行了，但测试不通过或修复不满足需求。</li>
+<li>它们需要不同处理策略。</li>
+<li>工具失败可以尝试修正参数；环境失败可能需要重建工作空间；验收失败则需要重新定位问题。</li></ul>
+<p>如果将所有失败都直接交给模型重新尝试，很容易在同一个错误附近消耗大量调用预算。</p>
+<p>为什么值得读，应该读什么</p>
+<p>建议关注：</p>
+<ul><li>Agent 与 Workspace 的职责边界；</li>
+<li>工具如何执行命令和修改文件；</li>
+<li>事件如何连接动作与反馈；</li>
+<li>会话持久化与工作空间持久化之间的差异；</li>
+<li>运行环境可以是本地、容器还是远程；</li>
+<li>测试与 Diff 怎样构成结果验证。</li></ul>
+<p>不要只研究成功案例。一个编程 Agent 在“测试失败、工具超时、工作空间部分损坏”时的处理方式，往往比演示时生成代码的效果更能体现工程质量。</p>
+<h3 id="4-4-Browser-use-外部环境的状态不可由模型独占维护">4.4 Browser-use：外部环境的状态不可由模型独占维护</h3>
+<p>解决的问题</p>
+<p>浏览器和代码库有一个重要区别：</p>
+<p>代码文件通常可以读取、比较和版本管理；网页则是一个不断变化的外部环境。</p>
+<p>点击按钮后可能发生：</p>
+<ul><li>页面跳转；</li>
+<li>局部组件更新；</li>
+<li>弹窗出现；</li>
+<li>登录状态变化；</li>
+<li>网络请求尚未结束；</li>
+<li>服务端事务完成但页面反馈延迟。</li></ul>
+<p>因此，浏览器 Agent 必须持续重新观察环境，而不能只依赖先前的页面描述。</p>
+<p>Browser-use 的架构机制</p>
+<p>从概念上看，Browser-use 可以抽象成：</p>
+<pre><code>任务目标
+  ↓
+连接浏览器会话
+  ↓
+获取页面与交互信息
+  ↓
+模型决定操作
+  ↓
+执行浏览器动作
+  ↓
+重新检查页面状态
+  ↓
+继续 / 恢复 / 结束</code></pre>
+<p>但阅读现行源码时要特别注意版本演进。</p>
+<p>Browser-use 当前的工程说明已采用以持久 Python REPL 和浏览器辅助接口为核心的执行机制，而不应把“模型每轮从 DOM 列表选择一个动作”描述为所有现行实现的固定结构。具体 API 和内部模块以检出的源码版本为准。</p>
+<p>这反映了一个重要架构选择：</p>
+<ul><li>是让模型逐次请求一个预定义浏览器动作，还是允许它通过受控代码组合浏览器操作？</li>
+<li>前者有利于每步审计，后者可以减少往返、表达复杂操作，但需要约束脚本能调用的接口与访问的页面。</li></ul>
+<p>浏览器 Agent 必须维护哪些状态</p>
+<p>至少有四种：</p>
+<p><strong>浏览器状态：</strong>标签页、Cookie、Session、当前 URL、页面结构。</p>
+<p><strong>执行状态：</strong>已完成哪些步骤，正在等待什么反馈。</p>
+<p><strong>模型上下文：</strong>已经观察到的信息和后续任务计划。</p>
+<p><strong>业务状态：</strong>服务器端订单、表单、账户资料是否真正改变。</p>
+<p>最危险的错误是把前三种状态当成第四种状态的可靠证明。</p>
+<p>例如，模型点击了“提交订单”，页面随后超时。</p>
+<p>模型不知道订单是否已创建。</p>
+<p>此时不能直接再次点击，而应该查询订单状态或寻找业务回执。</p>
+<p>与 Firecrawl、Skyvern 和 E2B 的区别</p>
+<p>Firecrawl 更适合获取和转换网页内容。如果任务只要求从公开页面提取文章、产品描述或结构化数据，通常不需要完整浏览器 Agent。</p>
+<p>Skyvern 更偏向围绕业务流程实施网页自动化。其适用性要根据目标网站、交互形式和运行条件验证。</p>
+<p>E2B 主要提供执行环境，不会仅因运行了浏览器程序，就自动拥有可靠的网页 Agent 决策机制。</p>
+<p>决定选择哪一类的核心问题是：</p>
+<p>任务需要网页内容，还是需要在网页中完成带状态的交互？</p>
+<p>只有前者，优先采用网页获取 API 或确定性抓取。</p>
+<p>需要复杂交互时，才考虑浏览器 Agent。</p>
+<p>为什么值得读</p>
+<p>Browser-use 让一个常被低估的问题变得具体：</p>
+<p>Agent 不能仅靠内部推理维持对外部环境的正确认识，必须不断重新验证真实状态。</p>
+<p>这也是浏览器 Agent 在可靠性、安全和成本方面通常比简单内容抓取更复杂的原因。</p>
+<h3 id="4-5-OpenClaw-从短时-Agent-循环到长期运行的个人服务">4.5 OpenClaw：从短时 Agent 循环到长期运行的个人服务</h3>
+<p>解决的问题</p>
+<p>一个脚本式 Agent 通常有明确的开始和结束：</p>
+<pre><code>启动
+  ↓
+接收任务
+  ↓
+调用模型和工具
+  ↓
+输出结果
+  ↓
+进程结束</code></pre>
+<p>个人 Agent 则可能需要：</p>
+<ul><li>在多个消息平台接收任务；</li>
+<li>维护用户与群组会话；</li>
+<li>按计划执行后台任务；</li>
+<li>调用文件、浏览器和外部 API；</li>
+<li>保存长期知识；</li>
+<li>在进程重启之后继续提供服务。</li></ul>
+<p>因此，长期个人 Agent 的复杂性有相当一部分来自服务运行时和权限管理，而不只是模型推理。</p>
+<p>核心架构</p>
+<p>可以把 OpenClaw 分为五个主要子系统。</p>
+<h2 id="一-Gateway-与-Channel">一、Gateway 与 Channel</h2>
+<p>负责消息接入、身份识别、会话路由和消息发送。</p>
+<h2 id="二-Session-与-Agent-Runtime">二、Session 与 Agent Runtime</h2>
+<p>负责维护对话状态、组织模型上下文以及执行当前任务。</p>
+<h2 id="三-Tools-与-Skills">三、Tools 与 Skills</h2>
+<p>负责给 Agent 提供可用能力。Skill 可组织可复用的操作说明与过程，但它不是天然的权限隔离机制。</p>
+<h2 id="四-Memory-与-Context">四、Memory 与 Context</h2>
+<p>负责保存和检索跨会话信息。OpenClaw 的记忆机制包含文件化信息及相应的检索能力，但具体存储格式和可用的记忆特性应以部署版本为准。</p>
+<h2 id="五-Scheduler-与后台任务">五、Scheduler 与后台任务</h2>
+<p>负责定时或事件驱动的执行。</p>
+<p>控制流与数据流</p>
+<p>一个用户消息进入系统后，通常需要：</p>
+<ul><li>确认消息属于哪个渠道和身份。</li>
+<li>确定会话与可访问资源的范围。</li>
+<li>读取当前任务状态与需要的记忆。</li>
+<li>构造模型上下文。</li>
+<li>根据权限调用工具。</li>
+<li>保存相关会话记录与任务结果。</li>
+<li>将结果发送到对应渠道。</li>
+<li>定时任务则可能绕过即时用户输入，直接触发任务执行。</li></ul>
+<p>这里引入了一个短时 Agent 不一定需要处理的问题：</p>
+<ul><li>系统收到一条消息，并不意味着发送消息的人有权让 Agent 执行所有可用工具。</li>
+<li>不同用户、渠道、群组和任务应有不同的权限和会话边界。</li></ul>
+<p>与 Hermes Agent、Letta 和 Paperclip 的区别</p>
+<p>Hermes Agent 同样面向长期使用，强调持久记忆、技能及后台运行。值得比较的是记忆和技能如何形成复用，以及更新机制如何受到限制，而不是只比较支持多少消息平台。</p>
+<p>Letta 更集中地研究有状态 Agent 和长期记忆如何组织。核心问题是信息如何保留、召回、修改与跨任务延续。</p>
+<p>Paperclip 主要解决多个执行 Agent 的组织治理，包括谁负责哪个任务、预算是多少、怎样跟踪执行。它可以管理已有执行器，但不等于一个个人消息 Gateway。</p>
+<p>因此：</p>
+<ul><li>想研究个人助手整体运行，优先 OpenClaw。</li>
+<li>想研究长期状态与记忆抽象，优先 Letta。</li>
+<li>想研究多个执行者的工作分配，优先 Paperclip。</li></ul>
+<p>必须正视的安全问题</p>
+<p>个人 Agent 可能同时访问文件、网络、浏览器、消息和外部服务。</p>
+<p>如果一个恶意网页包含指令，诱导 Agent 上传本地凭证，模型可能把网页内容错误当成任务命令。</p>
+<p>OpenClaw 官方安全文档明确强调不可信内容的 Prompt Injection 风险，以及宿主、工具策略、Sandbox 和认证所构成的实际边界。</p>
+<p>因此，部署个人 Agent 时不应默认给予宿主全部权限。</p>
+<p>至少应明确：</p>
+<ul><li>工作空间与文件访问范围；</li>
+<li>Shell 是否允许执行；</li>
+<li>网络是否限制目的地址；</li>
+<li>哪些工具需要人工批准；</li>
+<li>不同消息发送者能访问哪些会话；</li>
+<li>如何审计敏感操作；</li>
+<li>如何撤销凭证并停止正在运行的任务。</li></ul>
+<p>为什么值得读</p>
+<p>OpenClaw 使开发者能够理解 Agent 产品化之后的系统负担。</p>
+<p>一个能够回答问题的 Agent，和一个能够持续为用户执行任务的 Agent，复杂度差异可能主要来自运行时、身份、状态、故障恢复与安全。</p>
+<p>这也是为什么个人 Agent 的工程评价不能只看一次对话的表现。</p>
+<h2 id="5-选型决策-按照任务结构和工程约束选择项目">5. 选型决策：按照任务结构和工程约束选择项目</h2>
+<h3 id="5-1-第一步-先判断是否需要-Agent">5.1 第一步：先判断是否需要 Agent</h3>
+<p>可以按以下决策路径判断。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>条件</th><th>更合适的方案</th><th>原因</th></tr></thead><tbody>
+<tr><td>规则明确，可用传统程序完整描述</td><td>确定性程序</td><td>不需要引入模型不确定性</td></tr>
+<tr><td>需要语言理解，但步骤固定</td><td>LLM Workflow</td><td>易测试、易限额、易恢复</td></tr>
+<tr><td>必须根据工具反馈动态选择下一步</td><td>单 Agent</td><td>动态循环开始产生实际价值</td></tr>
+<tr><td>存在可独立验证的并行子任务</td><td>多 Agent 或并行 Workflow</td><td>可能降低关键路径时间</td></tr>
+<tr><td>多个执行者需要持续调度与治理</td><td>Agent 编排控制平面</td><td>任务、预算、审批成为独立问题</td></tr>
+<tr><td>需要跨渠道和长期异步服务</td><td>常驻 Agent 应用</td><td>需要 Gateway、Session 与 Scheduler</td></tr>
+</tbody></table></div>
+<p>这不是一个必须从左到右升级的成熟度阶梯。</p>
+<p>Workflow 并不比 Agent 落后。对于边界清晰、高风险、可验证的任务，Workflow 往往是更合适的工程选择。</p>
+<h3 id="5-2-按场景选择技术路线">5.2 按场景选择技术路线</h3>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>需求</th><th>优先考虑</th><th>何时不选</th></tr></thead><tbody>
+<tr><td>学习最小 Agent 循环</td><td><a href="https://github.com/huggingface/smolagents">smolagents</a></td><td>不把本地代码执行器当作安全沙箱</td></tr>
+<tr><td>构建通用工具调用应用</td><td><a href="https://github.com/langchain-ai/langchain">LangChain</a></td><td>只有简单固定调用时无需复杂编排</td></tr>
+<tr><td>构建长期、有状态 Workflow</td><td>LangGraph</td><td>不需要恢复和分支时可能增加复杂度</td></tr>
+<tr><td>优化提示与 LM 程序效果</td><td><a href="https://github.com/stanfordnlp/dspy">DSPy</a></td><td>缺少可评价的任务样本时难体现价值</td></tr>
+<tr><td>构建角色协作系统</td><td><a href="https://github.com/crewAIInc/crewAI">CrewAI</a></td><td>子任务无法拆分或职责没有实际区别</td></tr>
+<tr><td>TypeScript Agent 应用</td><td>Mastra、VoltAgent</td><td>已有成熟 Python 系统时不必为了框架迁移语言</td></tr>
+<tr><td>.NET 企业应用</td><td><a href="https://github.com/microsoft/semantic-kernel">Semantic Kernel</a></td><td>不应仅因企业定位而忽略目标场景的集成成本</td></tr>
+<tr><td>人机协作式代码修改</td><td>Aider、Cline、OpenCode</td><td>需要无人值守批量任务时应评估完整执行服务</td></tr>
+<tr><td>自主软件工程任务</td><td>OpenHands、SWE-agent</td><td>缺少测试或验收环境时自主性可能失控</td></tr>
+<tr><td>多执行者任务治理</td><td>Paperclip、Agent Orchestrator</td><td>只有一个短时 Agent 时通常不值得增加控制平面</td></tr>
+<tr><td>获取公开网页内容</td><td><a href="https://github.com/firecrawl/firecrawl">Firecrawl</a></td><td>需要交互式登录或复杂业务操作时能力不匹配</td></tr>
+<tr><td>操作动态网页</td><td>Browser-use、Skyvern</td><td>固定 API 可直接完成任务时不应增加浏览器不确定性</td></tr>
+<tr><td>隔离执行不可信代码</td><td>E2B 或受控自建沙箱</td><td>不能替代业务权限、认证与数据安全设计</td></tr>
+<tr><td>私有知识问答</td><td>PrivateGPT、LocalGPT 等</td><td>需要自主多轮研究时仅靠问答管线可能不足</td></tr>
+<tr><td>自主研究与报告</td><td>GPT-Researcher、STORM</td><td>没有证据审查机制时不应直接生产高风险结论</td></tr>
+<tr><td>长期记忆与上下文</td><td>Letta、Hindsight、OpenViking、Xerj</td><td>短任务且上下文可完整提供时不必额外引入</td></tr>
+<tr><td>个人常驻助手</td><td>OpenClaw、Hermes Agent</td><td>缺少持续服务需求或无法做好权限隔离时不选</td></tr>
+<tr><td>Trace 与评测</td><td><a href="https://github.com/Arize-ai/phoenix">Phoenix</a></td><td>不应将追踪系统误认为结果正确性验证器</td></tr>
+</tbody></table></div>
+<h3 id="5-3-第二步-比较抽象边界-而不是功能清单">5.3 第二步：比较抽象边界，而不是功能清单</h3>
+<p>选框架前，建议直接回答以下问题。</p>
+<p>谁拥有控制流？</p>
+<p>是程序写死流程，模型决定下一步，还是两者混合？</p>
+<p>如果必须严格执行审批、校验、回滚顺序，不能把全部控制交给模型。</p>
+<p>谁拥有状态？</p>
+<p>状态保存在内存、消息列表、数据库，还是持久化 Workflow 中？</p>
+<p>如果进程重启会丢失工作，是否符合业务要求？</p>
+<p>谁拥有副作用？</p>
+<p>真正执行删除、写文件、发送消息或提交订单的组件是什么？</p>
+<p>是否能够独立于模型拒绝不合法动作？</p>
+<p>谁验证结果？</p>
+<p>模型自己判断完成，还是有单元测试、业务状态查询、资料来源核查或人工验收？</p>
+<p>谁负责恢复？</p>
+<p>工具失败后，是直接重试、重新查询状态，还是重新执行整个任务？</p>
+<p>这些问题比“支持多少工具”“内置多少 Agent 模板”更接近选型本质。</p>
+<h3 id="5-4-第三步-建立可量化的选型门槛">5.4 第三步：建立可量化的选型门槛</h3>
+<p>项目是否适合生产使用，必须在自己的任务上测量。</p>
+<p>下面是一组建议的工程评估指标，不是行业统一标准，也不是任何项目的实测成绩。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>维度</th><th>测量方法</th><th>不合格的典型表现</th></tr></thead><tbody>
+<tr><td>任务成功率</td><td>按预定义外部验收条件统计成功任务数</td><td>只依赖模型自评</td></tr>
+<tr><td>P95 延迟</td><td>测量端到端请求与完成时间</td><td>尾部延迟超过业务容忍度</td></tr>
+<tr><td>单任务成本</td><td>统计模型、工具、基础设施及人工成本</td><td>只报告 Token 成本</td></tr>
+<tr><td>故障恢复率</td><td>注入网络断连、进程退出、工具超时</td><td>恢复后丢失状态或重复操作</td></tr>
+<tr><td>权限违规数</td><td>用越权请求和恶意输入进行测试</td><td>仅依靠 Prompt 拒绝</td></tr>
+<tr><td>证据可追溯性</td><td>检查输出能否关联输入、工具结果和最终状态</td><td>只有自然语言执行总结</td></tr>
+<tr><td>部署维护成本</td><td>记录安装、升级、排障和依赖兼容工作量</td><td>单次 Demo 可用但持续维护困难</td></tr>
+</tbody></table></div>
+<p>对于一组有限任务，可以定义：</p>
+<p>SuccessRate = N_verified_success / N_all_attempts</p>
+<p>失败、超时以及被安全策略正确阻止的越权请求，应分别统计。不能把这些全部合并成一个简单的成功率。</p>
+<p>还可以定义每个成功任务的实际成本：</p>
+<p>C_success = C_total / N_verified_success</p>
+<p>其中总成本应包含模型调用、工具服务、执行环境、重试，以及必要的人工复核。</p>
+<p>例如，方案 A 每次运行成本较低，但经常失败；方案 B 每次运行稍贵，却需要更少的重试。只比较单轮模型价格，会得出错误结论。</p>
+<h3 id="5-5-团队规模如何影响选择">5.5 团队规模如何影响选择</h3>
+<p>团队规模不是框架能力的硬门槛，但会影响谁承担维护成本。</p>
+<p>一到两名开发者的原型或内部工具</p>
+<p>优先选择较少的组件、较短的控制路径。</p>
+<p>可以从直接 Tool Calling、smolagents 或 LangChain 的高层 Agent 接口开始。</p>
+<p>除非有明确需求，不应一开始就部署多 Agent 管理平台、独立记忆服务和复杂分布式调度。</p>
+<p>三到五名开发者共同维护的业务系统</p>
+<p>任务开始涉及协作、故障恢复、版本管理和统一评测。</p>
+<p>更应考虑显式状态、持久化执行、结构化日志和共享测试集。</p>
+<p>LangGraph 等有状态编排系统可能带来价值，但前提是业务流程确实需要它们。</p>
+<p>更多团队、多个 Agent 产品或多个执行环境</p>
+<p>需要重视资源隔离、共享基础设施、统一 Trace、权限、预算和发布治理。</p>
+<p>此时 Paperclip 等控制平面或独立平台能力可能有实际意义。</p>
+<p>不过，规模只是提示信号。</p>
+<p>一个涉及资金交易的单人项目可能比一个大型内部摘要系统更需要严格的审计和审批。风险级别应优先于团队人数。</p>
+<h3 id="5-6-只能精读三个项目-应该选谁">5.6 只能精读三个项目，应该选谁</h3>
+<p>如果目标是理解整个 Agent 系统，而不是立刻适配某种技术栈，推荐：</p>
+<p><strong>第一：</strong>smolagents</p>
+<p>先看最小循环如何产生动作、执行工具和更新状态。</p>
+<p>这是理解其他项目的基础。</p>
+<p><strong>第二：</strong>OpenHands</p>
+<p>再研究工具如何进入真实执行环境，以及测试和外部状态如何成为反馈。</p>
+<p>这一步帮助理解 Agent 从“能调用工具”到“能完成任务”的实际差距。</p>
+<p><strong>第三：</strong>OpenClaw</p>
+<p>最后研究长期运行时如何组织消息、Session、技能、记忆、调度和权限。</p>
+<p>这一步帮助理解 Agent 从一个任务执行器变成持续服务的系统。</p>
+<p>但是，这个组合不是所有目标的最优解。</p>
+<p>如果主要面向企业应用和有状态 Workflow，建议将第三个项目换成 LangGraph。</p>
+<p>如果主要研究多 Agent 协作，可将第三个项目换成 CrewAI，并搭配 Paperclip 理解运行后治理。</p>
+<p>如果只能精读两个项目，我更建议选择 smolagents 与 OpenHands：前者解释动作生成机制，后者解释真实任务闭环。</p>
+<h2 id="6-坑与局限-区分项目问题与架构固有问题">6. 坑与局限：区分项目问题与架构固有问题</h2>
+<h3 id="6-1-项目特有的问题-不应误认为整个领域的问题">6.1 项目特有的问题，不应误认为整个领域的问题</h3>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>项目</th><th>需要特别核查或注意的事项</th><th>问题性质</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/openai/swarm">Swarm</a></td><td>官方 README 已明确说明由 OpenAI Agents SDK 接续，其主要价值是教学</td><td>项目定位与演进</td></tr>
+<tr><td><a href="https://github.com/huggingface/smolagents">smolagents</a></td><td>LocalPythonExecutor 不构成真正安全边界</td><td>具体执行器的安全限制</td></tr>
+<tr><td>LangChain / LangGraph</td><td>必须区分高层 Agent 接口、执行图和持久化状态</td><td>抽象边界与集成复杂性</td></tr>
+<tr><td><a href="https://github.com/OpenHands/OpenHands">OpenHands</a></td><td>V0 与 V1 结构不同，历史架构文章不能直接当成当前源码指南</td><td>架构演进与版本迁移</td></tr>
+<tr><td><a href="https://github.com/browser-use/browser-use">Browser-use</a></td><td>执行机制和接口持续演进，不能只依赖旧版 DOM 动作模型</td><td>API 与执行架构演进</td></tr>
+<tr><td><a href="https://github.com/openclaw/openclaw">OpenClaw</a></td><td>网关和工具访问可能涉及较广的宿主权限，需实际审查配置</td><td>部署和权限边界</td></tr>
+<tr><td><a href="https://github.com/paperclipai/paperclip">Paperclip</a></td><td>管理任务和成本不代表能保证底层 Agent 的执行正确性</td><td>控制平面与执行平面边界</td></tr>
+<tr><td>Hindsight / Letta / OpenViking</td><td>不同记忆抽象与检索策略可能产生迁移成本</td><td>数据模型与上下文兼容</td></tr>
+<tr><td>GPT-Pilot、Devika、Claude Engineer</td><td>不应仅根据历史 Star 推断当下可部署性；需检查最近提交、测试和依赖</td><td>当前维护状态待核查</td></tr>
+<tr><td>SuperAGI、Hive</td><td>应检查核心执行路径和维护记录后再评估生产使用</td><td>工程成熟度待核查</td></tr>
+</tbody></table></div>
+<p>其中，Swarm 的项目演进有明确的官方依据：原仓库 README 表示该教学项目已由 OpenAI Agents SDK 接续。它仍值得用于学习 handoff 概念，但不应作为新的生产系统默认首选。</p>
+<p>其他未完成独立维护审计的项目，不应直接标为“已停更”或“废弃”。</p>
+<h3 id="6-2-架构固有问题-换项目也无法自动解决">6.2 架构固有问题：换项目也无法自动解决</h3>
+<p><strong>问题一：</strong>Agent 的结果并不天然可验证。</p>
+<p>即使模型正确调用了工具，也不代表最终目标已完成。</p>
+<p>解决方法是建立独立的验收机制，并区分动作执行成功与业务成功。</p>
+<p><strong>问题二：</strong>多 Agent 会产生协调成本。</p>
+<p>如果把任务拆成 n 个执行者，可能增加消息传递、上下文复制、结果冲突和最终整合成本。</p>
+<p>因此，只有存在能够独立执行并独立验证的子任务时，多 Agent 才可能获得稳定优势。</p>
+<p><strong>问题三：</strong>长期记忆可能积累错误信息。</p>
+<p>记忆不是永远正确的数据库。</p>
+<p>用户偏好会变化，过去的推测可能被误存为事实，旧结论可能被新证据推翻。</p>
+<p>需要记录来源、时间和更新策略。</p>
+<p><strong>问题四：</strong>外部环境不可完全恢复。</p>
+<p>Checkpoint 可以恢复内部任务状态，但不能保证浏览器、文件、数据库和外部服务同步回到历史状态。</p>
+<p><strong>问题五：</strong>模型生成动作带来权限风险。</p>
+<p>代码执行、网页交互、API 调用与消息发送都可能产生副作用。</p>
+<p>安全边界必须在执行层实现，而不是仅依赖模型遵守提示。</p>
+<p><strong>问题六：</strong>可观测不等于可验证。</p>
+<p>Phoenix 等系统能够帮助记录模型调用、工具执行和任务轨迹，但完整 Trace 不等于任务正确完成。</p>
+<p>系统仍需要业务级验收。</p>
+<h3 id="6-3-Benchmark-阅读纪律">6.3 Benchmark 阅读纪律</h3>
+<p>Agent Benchmark 尤其容易出现不可比问题。</p>
+<p>即使两个项目在同一数据集上报告了成功率，也可能存在：</p>
+<ul><li>不同模型与模型配置；</li>
+<li>不同测试集版本；</li>
+<li>不同工具权限；</li>
+<li>不同执行环境；</li>
+<li>不同重试次数；</li>
+<li>不同时间和成本预算；</li>
+<li>人工干预程度不同；</li>
+<li>成功定义不同。</li></ul>
+<p>因此，优先比较自己任务上的复现实验。</p>
+<p>建议至少报告：</p>
+<p>(成功率,P95 延迟,单成功任务成本,违规次数)</p>
+<p>四个结果不能互相替代。</p>
+<p>对于高风险系统，还需要记录灾难性错误和恢复失败。不能通过平均成功率掩盖严重的尾部问题。</p>
 <h2 id="7-进阶-从项目地图理解-Agent-系统工程">7. 进阶：从项目地图理解 Agent 系统工程</h2>
-<h3 id="7-1-进阶-Agent-Harness-才是工程系统的核心之一">7.1 进阶：Agent Harness 才是工程系统的核心之一</h3>
-<p>初学者容易认为 Agent 的核心是 LLM。</p>
-<p>实际上，模型只是 Agent 系统中的决策组件之一。</p>
-<p>真正决定 Agent 能否可靠工作的，是围绕模型构建的 Harness。</p>
-<p>Harness 可以理解为模型外部的执行框架，负责管理：</p>
-<p>输入和上下文。</p>
-<p>工具定义与执行。</p>
-<p>状态管理。</p>
-<p>执行循环。</p>
-<p>权限和审批。</p>
-<p>错误处理。</p>
-<p>资源预算。</p>
-<p>终止条件。</p>
-<p>可以把 Agent 系统抽象为：</p>
-<p>Plain text 用户目标 ↓ ┌──────────────────┐ │   Agent Harness  │ │                  │ │  上下文管理       │ │  执行状态管理     │ │  工具调度         │ │  权限与预算       │ │  循环与终止控制   │ └────────┬─────────┘ ↓ LLM 推理 ↓ Action 决策 ↓ ┌────────┴─────────┐ ↓                  ↓ 工具执行            环境交互 ↓                  ↓ └────────┬─────────┘ ↓ Observation ↓ 更新 Harness 状态 ↓ 下一轮推理</p>
-<p>从这个角度看：</p>
-<p>smolagents 适合研究简洁的执行循环。</p>
-<p>OpenHands 适合研究软件工程场景下的 Harness。</p>
-<p>OpenCode、Cline 和 Aider 适合研究编程交互形态。</p>
-<p>OpenClaw 适合研究长期运行系统中的 Harness 扩展。</p>
-<p>Paperclip 则进一步把控制范围扩展到多个 Agent 的管理层。</p>
-<p>一个成熟的 Agent 系统并不一定需要复杂模型，但一定需要清晰的控制边界。</p>
-<h3 id="7-2-进阶-Agent-系统不是单体-而是可以组合的能力网络">7.2 进阶：Agent 系统不是单体，而是可以组合的能力网络</h3>
-<p>初学者容易把每个 GitHub 仓库理解成一个完整产品。</p>
-<p>实际上，真实 Agent 系统通常由多个不同职责的组件组合而成。</p>
-<p>例如，一个研究型 Agent 可以采用这样的架构：</p>
-<p>Plain text 用户研究任务 ↓ 研究 Agent ↓ 搜索与信息获取 ├── Firecrawl └── Xerj ↓ 上下文与记忆 ├── Hindsight └── OpenViking ↓ 模型推理与研究规划 ↓ 报告生成 ↓ Phoenix 追踪与评估 ↓ 最终研究报告</p>
-<p>这里的项目不是互相替代的关系。</p>
-<p>Firecrawl 解决数据获取，Xerj 解决搜索，记忆系统解决上下文管理，Agent 负责研究流程，Phoenix 负责观察和评估执行质量。</p>
-<p>类似地，一个编程 Agent 机队也可以分成：</p>
-<p>Plain text 用户任务 ↓ Paperclip 管理层 ↓ 任务分配与审批 ↓ 多个编程 Agent ├── OpenHands ├── OpenCode └── 其他执行器 ↓ 隔离执行环境 ↓ 测试与结果汇总</p>
-<p>这说明 Agent 生态正在形成一个重要趋势：</p>
-<p>从单个 Agent 应用，逐渐走向由执行器、环境、记忆、编排和观测系统组成的组合式架构。</p>
-<p>但这并不意味着组件越多越好。</p>
-<p>只有当不同组件解决了明确且独立的问题，组合才有价值。否则，系统只会增加集成成本和故障点。</p>
+<h3 id="7-1-进阶一-Agent-状态-记忆-环境状态与执行日志不是同一种东西">7.1 进阶一：Agent 状态、记忆、环境状态与执行日志不是同一种东西</h3>
+<p>这是理解长期 Agent 系统最重要的概念之一。</p>
+<p>很多开发者会把所有可持久化的信息都称为 Memory。</p>
+<p>但实际上至少需要区分四类数据。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>类型</th><th>解决的问题</th><th>示例</th></tr></thead><tbody>
+<tr><td>工作上下文</td><td>当前模型需要看到什么？</td><td>任务消息、最近工具结果</td></tr>
+<tr><td>任务执行状态</td><td>当前运行到哪一步？</td><td>当前节点、审批标志、重试计数</td></tr>
+<tr><td>长期记忆</td><td>未来任务可能需要知道什么？</td><td>用户偏好、项目约定、历史经验</td></tr>
+<tr><td>外部环境状态</td><td>真实世界已经发生了什么？</td><td>文件内容、订单状态、数据库记录</td></tr>
+</tbody></table></div>
+<p>另外，执行日志记录的是过程证据，不应与上述状态混同。</p>
+<p>例如：</p>
+<p>一个个人 Agent 为用户预订会议室。</p>
+<p>执行过程中：</p>
+<ul><li>查询空闲会议室。</li>
+<li>找到目标时间段。</li>
+<li>请求用户确认。</li>
+<li>用户确认后提交预订。</li>
+<li>保存预订结果。</li></ul>
+<p>这里分别存在：</p>
+<ul><li><strong>当前上下文：</strong>用户希望预订什么会议室。</li>
+<li><strong>任务状态：</strong>正在等待确认。</li>
+<li><strong>长期记忆：</strong>用户通常偏好某个办公地点。</li>
+<li><strong>环境状态：</strong>预订系统是否已经创建预约。</li>
+<li><strong>执行日志：</strong>何时提交、工具返回了什么。</li></ul>
+<p>如果进程重启，恢复任务状态并不意味着预订已经成功。</p>
+<p>如果把工具结果保存到长期记忆，也不意味着它永远有效。</p>
+<p>如果长期记忆中存有“用户喜欢上午开会”，也不能因此覆盖用户此次明确指定的下午时间。</p>
+<p>Checkpoint 的真正边界</p>
+<p>一个可靠的恢复机制应当区分：</p>
+<p>已经完成且可验证的步骤、需要重新执行的步骤、是否可能已经产生副作用但尚未确认的步骤。</p>
+<p>以提交订单为例：</p>
+<pre><code>准备订单
+   ↓
+保存幂等键
+   ↓
+调用创建订单 API
+   ↓
+记录返回结果
+   ↓
+核验订单状态</code></pre>
+<p>假设 API 已成功创建订单，但进程在保存结果前崩溃。</p>
+<p>恢复时若直接重新调用 API，可能重复下单。</p>
+<p>更合理的做法是：</p>
+<ul><li>为业务操作分配稳定的幂等标识。</li>
+<li>将操作意图持久化。</li>
+<li>使用该标识调用支持幂等的 API。</li>
+<li>恢复时先查询结果。</li>
+<li>只在确认未生效且可以安全重试时重新执行。</li></ul>
+<p>如果外部 API 不支持幂等，可能需要查询业务对象、执行对账，或者转交人工处理。</p>
+<p>这里不能简单承诺 Exactly Once。</p>
+<p>对于跨系统的外部副作用，工程上更现实的目标是通过幂等性、状态核验和补偿机制尽量实现有效一次执行。</p>
+<p>长期记忆也需要生命周期</p>
+<p>记忆系统可以抽象为：</p>
+<p>Capture→Normalize→Store→Retrieve→Validate→Update</p>
+<p>真正困难的部分不是 Store，而是：</p>
+<ul><li>什么信息值得记住？</li>
+<li>如何识别用户明确事实与模型推测？</li>
+<li>旧记忆何时失效？</li>
+<li>新旧事实冲突时如何处理？</li>
+<li>如何限制不同用户和 Agent 的访问范围？</li>
+<li>如何追踪记忆最初来自哪段证据？</li></ul>
+<p>Letta、Hindsight、OpenViking 与 Xerj 可以帮助研究不同的状态、记忆和检索设计，但引入这些组件本身不能自动解决上述问题。</p>
+<p>例如，基于向量相似度的检索可能召回语义相关但时间已过期的信息；全文检索可能准确找到某个标识符，却漏掉含义相同的表述。</p>
+<p>因此，记忆质量应通过跨会话任务准确率、过期信息识别、冲突处理和证据可追踪性评估，而不能只看是否成功检索出若干片段。</p>
+<h3 id="7-2-进阶二-Agent-成本与可靠性由整个任务链决定">7.2 进阶二：Agent 成本与可靠性由整个任务链决定</h3>
+<p>一个常见误区是认为只要单次 LLM 调用足够可靠，多轮 Agent 任务就会可靠。</p>
+<p>实际情况并非如此。</p>
+<p>假设一个任务需要依次完成五个关键步骤，并做一个简化假设：各步骤成功率相互独立且均为 95%。</p>
+<p>则整个任务一次性成功的概率为：</p>
+<p>P_success = 0.95⁵ ≈ 77.4%</p>
+<p>若增加到八个关键步骤：</p>
+<p>P_success = 0.95⁸ ≈ 66.3%</p>
+<p>这些数字只是教学算例，不代表任何具体 Agent 的实测成绩。</p>
+<p>现实中的步骤往往存在相关性，失败概率也不相同，不能直接套用独立同分布假设。</p>
+<p>但它说明一个重要原理：</p>
+<ul><li>任务链越长，就越需要中间验证、状态恢复和局部重试。</li>
+<li>增加模型推理轮数，并不必然增加最终成功率。</li></ul>
+<p>成本不仅是 Token</p>
+<p>可以把一次任务的总成本拆为：</p>
+<p>C_task = C_LLM + C_tools + C_environment + C_retry + C_human</p>
+<p>其中：</p>
+<ul><li><strong>C_LLM：</strong>模型调用成本。</li>
+<li><strong>C_tools：</strong>搜索、浏览器、数据库等工具成本。</li>
+<li><strong>C_environment：</strong>沙箱、容器与运行服务成本。</li>
+<li><strong>C_retry：</strong>失败后的额外执行成本。</li>
+<li><strong>C_human：</strong>审批、检查和返工成本。</li>
+<li>忽略后两项，很容易高估 Agent 的经济价值。</li></ul>
+<p>例如，一个编程 Agent 生成修改只花费少量模型调用，但如果每次都需要开发者花较长时间审查、重新运行测试和手动修复，实际收益可能很有限。</p>
+<p>延迟取决于关键路径</p>
+<p>Agent 延迟也不是简单的模型响应时间。</p>
+<p>串行任务近似满足：</p>
+<p>T_total = Σᵢ T_LLM,i + Σⱼ T_tool,j + T_queue + T_review</p>
+<p>并行执行时，总时延取决于关键路径，而不是所有子任务时延简单相加。</p>
+<p>因此，多 Agent 的主要潜在收益之一是降低可并行子任务的关键路径时间，而不是让每个模型调用都更聪明。</p>
+<p>例如：</p>
+<p>三个独立资料源可以并行检索，可能获得延迟收益。</p>
+<p>但如果任务必须先读代码、再修改、再测试，那么把这三个步骤分给三个 Agent 并不自动产生并行收益。</p>
+<p>它们依然有前后依赖。</p>
+<p>如何判断是否值得引入多 Agent</p>
+<p>设一个任务拆成多个子任务后，需要：</p>
+<ul><li>任务拆分成本；</li>
+<li>多个执行者的调用成本；</li>
+<li>结果汇总成本；</li>
+<li>冲突检测与修复成本。</li></ul>
+<p>多 Agent 只有在以下收益足够大时才值得引入：</p>
+<ul><li>能真实并行；</li>
+<li>专门化执行者明显提高正确率；</li>
+<li>子任务可以独立验证；</li>
+<li>失败能够局部隔离；</li>
+<li>分工减少了单个 Agent 的上下文负担。</li></ul>
+<p>如果只是让多个 Agent 轮流发表评论，再让一个 Agent 汇总，可能没有任何稳定收益。</p>
+<p>为 Agent 设置硬预算</p>
+<p>一个基本的生产 Agent 至少应考虑以下限制：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>限制</th><th>防止什么</th></tr></thead><tbody>
+<tr><td>最大模型调用数</td><td>无限推理和反复试错</td></tr>
+<tr><td>最大工具执行次数</td><td>工具调用失控</td></tr>
+<tr><td>最大 Token / 金额预算</td><td>消耗无法控制</td></tr>
+<tr><td>最大运行时间</td><td>任务长期挂起</td></tr>
+<tr><td>单工具超时</td><td>外部服务一直不响应</td></tr>
+<tr><td>最大重复错误次数</td><td>在同一失败路径中打转</td></tr>
+<tr><td>人工审批门槛</td><td>高风险副作用被自动执行</td></tr>
+</tbody></table></div>
+<p>更进一步，应该根据错误类别决定是否重试。</p>
+<p>例如：</p>
+<ul><li><strong>参数校验失败：</strong>修正参数后重试。</li>
+<li><strong>速率限制：</strong>遵循服务端退避策略。</li>
+<li><strong>身份认证失败：</strong>停止并请求重新授权。</li>
+<li><strong>外部操作状态不明：</strong>先查询真实状态。</li>
+<li><strong>连续相同错误：</strong>停止或切换处理方式。</li></ul>
+<p>这比简单地设置“最大十轮”更可靠。</p>
+<h3 id="7-3-进阶三-可观测性-评测和证据链是不同层次">7.3 进阶三：可观测性、评测和证据链是不同层次</h3>
+<p>真实 Agent 系统通常需要三种能力。</p>
+<p><strong>Trace：</strong>发生了什么？</p>
+<p>例如记录模型调用、工具参数、工具结果、时间与费用。</p>
+<p><strong>Evaluation：</strong>结果质量怎么样？</p>
+<p>例如判断回答是否符合资料、代码是否通过测试、研究报告是否存在错误引用。</p>
+<p><strong>Evidence Chain：</strong>每个关键结论依据什么？</p>
+<p>例如一份研究报告的最终数值来自哪份原始文件、哪一行记录、经过什么计算。</p>
+<p>Phoenix 可以帮助构建追踪和评测流程，其官方定位包含基于 OpenTelemetry 的运行追踪和评估能力。</p>
+<p>但即使拥有完整 Trace，也不能把“模型读到了某份材料”直接推断为“模型引用正确”。</p>
+<p>例如：</p>
+<p>Agent 从三个网页提取数据，计算某家公司收入增长率。</p>
+<p>应该检查：</p>
+<ul><li>网页是否是正确公司的正确时期。</li>
+<li>数字是否成功提取且单位一致。</li>
+<li>增长率是否由确定性代码计算。</li>
+<li>输出是否保留了计算输入与公式。</li>
+<li>最终文字是否忠实描述计算结果。</li>
+<li>其中第三步尤其值得从模型推理中移出来。</li>
+<li>对于可以明确公式化的问题，优先交给确定性程序计算，而不是让模型在自然语言推理中完成全部数值运算。</li></ul>
+<p>Agent 的合理分工不是让模型负责所有事情，而是让模型处理难以预先编码的决策，让程序负责可形式化的约束、计算与验证。</p>
 <h2 id="8-自测与速记">8. 自测与速记</h2>
 <h3 id="8-1-自测题">8.1 自测题</h3>
-<p>题目 1： 普通 LLM 应用与 Agent 的核心区别是什么？</p>
-<p>A. Agent 必须使用更大的模型。</p>
-<p>B. Agent 必须使用多个模型。</p>
-<p>C. Agent 具有目标驱动的执行循环，能够根据环境反馈继续行动。</p>
-<p>D. Agent 必须使用向量数据库。</p>
-<p>题目 2： 以下哪个项目的主要职责是网页抓取和数据获取，而不是完整 Agent 框架？</p>
-<p>A. CrewAI</p>
-<p>B. Firecrawl</p>
-<p>C. OpenHands</p>
-<p>D. smolagents</p>
-<p>题目 3： 你希望研究一个 Agent 如何读取代码、修改文件、执行测试，并根据错误反馈继续修复，应该优先选择哪个项目？</p>
-<p>A. OpenHands</p>
-<p>B. Phoenix</p>
-<p>C. PrivateGPT</p>
-<p>D. STORM</p>
-<p>题目 4： 一个个人 Agent 需要访问本地文件、执行 Shell 命令和调用外部 API。最重要的工程要求是什么？</p>
-<p>A. 使用更大的模型。</p>
-<p>B. 增加更多 Agent 角色。</p>
-<p>C. 通过最小权限、隔离和审批机制控制执行能力。</p>
-<p>D. 增加 Prompt 长度。</p>
-<p>题目 5： 你正在设计一个系统，已经有一个 Agent 可以完成任务，但希望管理多个 Agent 的任务分配、审批和预算。Paperclip 最适合放在哪个位置？</p>
-<p>A. 模型推理层。</p>
-<p>B. Agent 机队管理与编排层。</p>
-<p>C. 网页数据获取层。</p>
-<p>D. 向量检索层。</p>
+<p><strong>题目一：</strong>什么时候应该放弃 Agent，改用 Workflow？</p>
+<p>某系统每天收到标准格式的客户报表，依次提取字段、执行固定公式、生成中文解释并发送给指定人员。</p>
+<p>你会使用多 Agent、单 Agent、LLM Workflow，还是确定性程序？哪些步骤可以不使用模型？</p>
+<p><strong>题目二：</strong>Checkpoint 为什么不能保证外部操作只执行一次？</p>
+<p>一个 LangGraph 任务执行“创建订单”节点，API 已经成功，但进程在保存状态前崩溃。</p>
+<p>恢复后可能发生什么？应如何设计才能避免重复订单？</p>
+<p><strong>题目三：</strong>CodeAgent 和 Tool Calling 的真正区别是什么？</p>
+<p>在一个需要搜索、筛选、计算和汇总的任务中，CodeAgent 可能减少模型调用。为什么它仍可能不适合处理高风险的财务操作？</p>
+<p><strong>题目四：</strong>Firecrawl、Browser-use 和 E2B 如何选择？</p>
+<p>你需要：</p>
+<ul><li>获取一个公开网页的正文；</li>
+<li>登录网站并修改一项账户设置；</li>
+<li>在隔离环境中运行模型生成的 Python。</li></ul>
+<p>这三项分别应该优先考虑什么？为什么不能简单选择同一个 Agent 框架完成全部问题？</p>
+<p><strong>题目五：</strong>为什么两个 Agent 并行可能比一个 Agent 串行更慢？</p>
+<p>给出至少三个机制层面的原因，并说明什么条件下并行才值得引入。</p>
 <h3 id="8-2-参考答案">8.2 参考答案</h3>
-<p>题目</p>
-<p>答案</p>
-<p>解释</p>
-<p>1</p>
-<p>C</p>
-<p>Agent 的关键在于执行循环，而不是模型大小或数量</p>
-<p>2</p>
-<p>B</p>
-<p>Firecrawl 是网页数据获取 API</p>
-<p>3</p>
-<p>A</p>
-<p>OpenHands 面向自主软件工程任务</p>
-<p>4</p>
-<p>C</p>
-<p>权限控制和执行隔离是 Agent 安全基础</p>
-<p>5</p>
-<p>B</p>
-<p>Paperclip 负责管理 Agent 机队，而非代替执行器</p>
-<h3 id="8-3-速记表">8.3 速记表</h3>
-<div class="table-scroll" role="region" aria-label="数据表" tabindex="0"><table><thead><tr><th>概念</th><th>一句话记忆</th><th>代表项目</th></tr></thead><tbody><tr><td>Agent 循环</td><td>感知 → 推理 → 行动 → 观察</td><td>smolagents</td></tr><tr><td>Agent 框架</td><td>组织模型、工具、状态与控制流</td><td>LangChain</td></tr><tr><td>Harness</td><td>控制 Agent 如何执行和停止</td><td>OpenHands</td></tr><tr><td>编程 Agent</td><td>编辑代码并通过测试验证</td><td>Aider、OpenHands</td></tr><tr><td>浏览器 Agent</td><td>观察网页并执行交互</td><td>Browser-use</td></tr><tr><td>RAG</td><td>检索外部知识再生成回答</td><td>LlamaIndex、Haystack</td></tr><tr><td>自主研究</td><td>搜索、阅读、补充问题、综合证据</td><td>GPT-Researcher</td></tr><tr><td>结构化知识生成</td><td>多视角研究并组织长文</td><td>STORM</td></tr><tr><td>长期记忆</td><td>保存和检索跨会话信息</td><td>Letta、Hindsight</td></tr><tr><td>上下文基础设施</td><td>组织 Agent 所需的长期上下文</td><td>OpenViking</td></tr><tr><td>多 Agent 编排</td><td>分配任务并协调多个执行者</td><td>CrewAI、MetaGPT</td></tr><tr><td>Agent 管理</td><td>管理任务、审批和预算</td><td>Paperclip</td></tr><tr><td>执行沙箱</td><td>隔离运行不可信代码</td><td>E2B</td></tr><tr><td>数据获取</td><td>抓取网页并转换成可用内容</td><td>Firecrawl</td></tr><tr><td>可观测性</td><td>追踪、检查和评估 Agent 执行</td><td>Phoenix</td></tr><tr><td>个人 Agent</td><td>长期运行、连接渠道和工具</td><td>OpenClaw</td></tr></tbody></table></div>
-<p>先看用途，再看技术层；先懂循环，再读框架；先看执行，再看记忆；先验证结果，再谈自主；先限制权限，再扩大能力。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>题目</th><th>判断要点</th></tr></thead><tbody>
+<tr><td>一</td><td>优先固定 Workflow；字段解析若可规则化则不必调用 LLM，语言解释可用单次模型调用，计算应由程序完成。</td></tr>
+<tr><td>二</td><td>节点可能重放；应持久化操作标识，使用幂等 API，并在恢复时核查外部真实状态。</td></tr>
+<tr><td>三</td><td>CodeAgent 可以在代码中组合操作，但扩大了执行能力；高风险操作更需要显式工具契约、权限与独立审批。</td></tr>
+<tr><td>四</td><td>内容获取优先 Firecrawl；动态交互考虑 Browser-use；代码隔离考虑 E2B，分别解决不同技术层的问题。</td></tr>
+<tr><td>五</td><td>额外启动和调用成本、重复上下文、结果协调、任务依赖、共享资源争用；只有独立子任务足够多、并行收益超过开销时才有价值。</td></tr>
+</tbody></table></div>
+<h3 id="8-3-一张速记表">8.3 一张速记表</h3>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>需要理解的问题</th><th>核心概念</th><th>代表项目</th></tr></thead><tbody>
+<tr><td>Agent 如何行动？</td><td>决策—动作—观察循环</td><td><a href="https://github.com/huggingface/smolagents">smolagents</a></td></tr>
+<tr><td>Agent 如何持久运行？</td><td>显式状态与 Checkpoint</td><td>LangGraph</td></tr>
+<tr><td>Agent 如何使用真实工具？</td><td>Harness 与执行环境</td><td><a href="https://github.com/OpenHands/OpenHands">OpenHands</a></td></tr>
+<tr><td>Agent 如何处理代码？</td><td>编辑—测试闭环</td><td>SWE-agent、Aider</td></tr>
+<tr><td>Agent 如何操作网页？</td><td>环境感知与交互验证</td><td><a href="https://github.com/browser-use/browser-use">Browser-use</a></td></tr>
+<tr><td>Agent 如何获取数据？</td><td>数据抓取与工具接口</td><td><a href="https://github.com/firecrawl/firecrawl">Firecrawl</a></td></tr>
+<tr><td>Agent 如何回答知识问题？</td><td>RAG 与证据组织</td><td>LlamaIndex、Haystack</td></tr>
+<tr><td>Agent 如何自主研究？</td><td>多轮检索与证据综合</td><td>GPT-Researcher、STORM</td></tr>
+<tr><td>Agent 如何保留经验？</td><td>长期记忆与上下文管理</td><td>Letta、Hindsight、OpenViking</td></tr>
+<tr><td>Agent 如何组织团队？</td><td>角色、任务与执行协作</td><td>CrewAI、MetaGPT</td></tr>
+<tr><td>多个 Agent 如何被治理？</td><td>任务控制、审批与预算</td><td><a href="https://github.com/paperclipai/paperclip">Paperclip</a></td></tr>
+<tr><td>Agent 如何安全运行代码？</td><td>沙箱与能力限制</td><td><a href="https://github.com/e2b-dev/e2b">E2B</a></td></tr>
+<tr><td>Agent 如何长期服务用户？</td><td>Gateway、Session、Scheduler</td><td><a href="https://github.com/openclaw/openclaw">OpenClaw</a></td></tr>
+<tr><td>如何观察运行过程？</td><td>Trace、Evaluation</td><td><a href="https://github.com/Arize-ai/phoenix">Phoenix</a></td></tr>
+<tr><td>如何优化 LM 程序？</td><td>模块化与数据驱动优化</td><td><a href="https://github.com/stanfordnlp/dspy">DSPy</a></td></tr>
+</tbody></table></div>
+<p>可以用六句话建立记忆：</p>
+<ul><li>先看任务，不先看 Star。</li>
+<li>先定控制流，再选框架。</li>
+<li>先定义状态，再谈长期记忆。</li>
+<li>先建立验证，再增加自主执行。</li>
+<li>先限制权限，再扩大工具能力。</li>
+<li>先证明确有收益，再引入多 Agent。</li></ul>
 <h2 id="9-与前后篇的衔接">9. 与前后篇的衔接</h2>
-<p>本篇建立了 52 个热门 Agent 项目的全局地图，并引入两个重要的分析维度：用途分组和技术栈层次。</p>
-<p>接下来的五篇将沿着具体技术问题展开。</p>
-<p>第 2 篇首先研究 Agent 框架：模型如何调用工具、如何管理执行状态、如何组织多 Agent 协作，以及 LangChain、DSPy、CrewAI、smolagents 等项目之间究竟有什么区别。</p>
-<p>理解这些基础机制之后，再进入编程 Agent、浏览器自动化、研究与知识、个人 Agent 与记忆，便能把每个项目放回完整系统中理解，而不只是记住它提供了哪些 API。</p>
-<h2 id="资料来源">资料来源</h2><ul><li>清单来源：<a href="https://github.com/kyrolabs/awesome-agents">kyrolabs/awesome-agents</a>；Star 为 2026-11-30 快照。</li><li>Claude 原始对话：<a href="https://claude.ai/chat/9cce492e">9cce492e</a></li><li><a href="https://chatgpt.com/c/6b1c81da-4fb8-83ea-89e3-1c6970c32090">GPT 重写 session</a></li></ul>
+<p>本篇建立了一张由用途分组、技术职责和交付形态组成的 Agent 项目地图。</p>
+<p><strong>最核心的结论是：</strong>Agent 不是一个特定框架或产品类别，而是一种让模型参与动态决策，并由外部程序负责状态、执行、约束和验证的软件系统组织方式。</p>
+<p>下一篇《Agent 框架》将进一步拆解这一系统的内部机制：从最小 Agent Loop 开始，研究 Tool Calling、CodeAgent、状态管理、Workflow、多 Agent 协作和执行控制，并围绕 LangChain、LangGraph、smolagents、CrewAI、AutoGen、DSPy 等项目解释不同的抽象选择。</p>
+<p>在此基础上，再进入编程、浏览器、研究和个人 Agent 场景，便能分清哪些问题来自模型能力，哪些来自执行环境，哪些来自系统架构。</p>
+<h2 id="资料来源">资料来源</h2><ul><li>清单来源：<a href="https://github.com/kyrolabs/awesome-agents">kyrolabs/awesome-agents</a>；Star 为 2026-11-30 快照。</li><li>Claude 原始对话（总览）：<a href="https://claude.ai/chat/9cce492e">9cce492e</a></li><li><a href="https://chatgpt.com/c/6b1ee6db-5d90-83e9-9941-a57b99e7845e">GPT-6 High 重刷 session</a></li></ul>
     </div>
+    <footer class="post-footer">
       <nav class="post-nav">
         <a class="next" href="/note/post/awesome-agents-02-frameworks/">
             <span class="next-text nav-default">AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆</span>
@@ -819,11 +1172,11 @@
     </footer>
   </article>
         </div>
-        
 
-  
 
-  
+
+
+
 
       </div>
     </main>
@@ -842,15 +1195,15 @@
   </span>
   <span class="division">|</span>
   <span class="theme-info">
-    Theme - 
+    Theme -
     <a class="theme-link" href="https://github.com/olOwOlo/hugo-theme-even">Even</a>
   </span>
 
-  
+
 
   <span class="copyright-year">
-    &copy; 
-    2020 - 
+    &copy;
+    2020 -
     2023
     <span class="heart">
       <i class="iconfont icon-heart"></i>

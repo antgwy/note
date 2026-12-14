@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
 
 
-<meta name="author" content="wtyang" /><meta name="description" content="第 2 篇：Agent 框架篇——从单 Agent 循环到多 Agent 编排" /><meta name="keywords" content="Hugo, theme, even" />
+<meta name="author" content="wtyang" /><meta name="description" content="本篇定位：理解 Agent Framework 的底层执行机制、控制流、状态与记忆，并建立面向真实工程约束的选型方法。" /><meta name="keywords" content="Hugo, theme, even" />
 
 
 
@@ -43,19 +43,19 @@
 
 
 <meta property="og:title" content="AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆" />
-<meta property="og:description" content="第 2 篇：Agent 框架篇——从单 Agent 循环到多 Agent 编排" />
+<meta property="og:description" content="本篇定位：理解 Agent Framework 的底层执行机制、控制流、状态与记忆，并建立面向真实工程约束的选型方法。" />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://antgwy.top/note/post/awesome-agents-02-frameworks/" /><meta property="article:section" content="post" />
 <meta property="article:published_time" content="2026-11-30T03:58:00+08:00" />
 <meta property="article:modified_time" content="2026-11-30T03:58:00+08:00" />
 
 <meta itemprop="name" content="AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆">
-<meta itemprop="description" content=""><meta itemprop="datePublished" content="2026-11-30T03:58:00+08:00" />
+<meta itemprop="description" content="本篇定位：理解 Agent Framework 的底层执行机制、控制流、状态与记忆，并建立面向真实工程约束的选型方法。"><meta itemprop="datePublished" content="2026-11-30T03:58:00+08:00" />
 <meta itemprop="dateModified" content="2026-11-30T03:58:00+08:00" />
-<meta itemprop="wordCount" content="2056">
+<meta itemprop="wordCount" content="31364">
 <meta itemprop="keywords" content="acwing," /><meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆"/>
-<meta name="twitter:description" content=""/>
+<meta name="twitter:description" content="本篇定位：理解 Agent Framework 的底层执行机制、控制流、状态与记忆，并建立面向真实工程约束的选型方法。"/>
 
 <!--[if lte IE 9]>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/classlist/1.1.20170427/classList.min.js"></script>
@@ -120,675 +120,1109 @@
       <div class="content-wrapper">
         <div id="content" class="content">
           <article class="post">
-    
+
     <header class="post-header">
       <h1 class="post-title">AI Agent 学习笔记（二）：Agent 框架篇——循环、工具与记忆</h1>
 
       <div class="post-meta">
         <span class="post-time"><i class="fa fa-calendar-alt" aria-hidden="true"></i> 2026-11-30 </span>
-        
-        
+
+
       </div>
     </header>
 
     <div class="post-toc" id="post-toc">
   <h2 class="post-toc-title">Contents</h2>
-  <div class="post-toc-content"><nav id="TableOfContents"><ul><li><a href="#1-开篇-Agent-框架究竟解决什么问题">1. 开篇：Agent 框架究竟解决什么问题</a></li><li><a href="#2-概念框架-理解-Agent-框架的共同结构">2. 概念框架：理解 Agent 框架的共同结构</a></li><li><a href="#3-项目全景-15-个项目的核心抽象">3. 项目全景：15 个项目的核心抽象</a></li><li><a href="#4-重点项目深挖-五种值得理解的设计">4. 重点项目深挖：五种值得理解的设计</a></li><li><a href="#5-选型决策-不同场景应该选择谁">5. 选型决策：不同场景应该选择谁</a></li><li><a href="#6-坑与局限-框架解决不了的问题">6. 坑与局限：框架解决不了的问题</a></li><li><a href="#7-进阶-从框架使用者转向-Agent-系统设计者">7. 进阶：从框架使用者转向 Agent 系统设计者</a></li><li><a href="#8-自测与速记">8. 自测与速记</a></li><li><a href="#9-与前后篇的衔接">9. 与前后篇的衔接</a></li></ul></nav></div>
+  <div class="post-toc-content"><nav id="TableOfContents"><ul><li><a href="#1-开篇-Agent-框架究竟解决什么问题">1. 开篇：Agent 框架究竟解决什么问题</a></li><li><a href="#2-概念框架-Agent-Framework-的共同结构">2. 概念框架：Agent Framework 的共同结构</a></li><li><a href="#3-项目全景-15-个项目的核心抽象">3. 项目全景：15 个项目的核心抽象</a></li><li><a href="#4-重点项目深挖-五种值得理解的设计">4. 重点项目深挖：五种值得理解的设计</a></li><li><a href="#5-选型决策-先决定谁控制流程-再决定使用哪个框架">5. 选型决策：先决定谁控制流程，再决定使用哪个框架</a></li><li><a href="#6-坑与局限-区分项目实现问题与架构固有代价">6. 坑与局限：区分项目实现问题与架构固有代价</a></li><li><a href="#7-进阶-从使用框架到设计可靠的-Agent-Runtime">7. 进阶：从使用框架到设计可靠的 Agent Runtime</a></li><li><a href="#8-自测与速记">8. 自测与速记</a></li><li><a href="#9-与前后篇的衔接">9. 与前后篇的衔接</a></li><li><a href="#资料来源">资料来源</a></li></ul></nav></div>
 </div>
     <div class="post-content">
-<p>第 2 篇：Agent 框架篇——从单 Agent 循环到多 Agent 编排</p>
+<p><strong>本篇定位：</strong>理解 Agent Framework 的底层执行机制、控制流、状态与记忆，并建立面向真实工程约束的选型方法。</p>
+<p><strong>覆盖范围：</strong>15 个项目，GitHub Star 数统一采用 2026-11-30 快照。项目架构及维护状态以截至 2026-12-13 可核查的公开资料为依据。</p>
+<p><strong>核心观点：</strong>Agent 框架之间最重要的区别，不是它们能不能调用工具，而是谁决定下一步行动、状态由谁管理、失败后如何恢复，以及模型的自主性被限制在哪里。</p>
 <h2 id="1-开篇-Agent-框架究竟解决什么问题">1. 开篇：Agent 框架究竟解决什么问题</h2>
-<p>在第 1 篇中，我们从整个 Agent 生态出发，认识了不同类型的项目。本篇进一步进入其中最容易让初学者困惑的一组：Agent 框架（Agent Frameworks）。</p>
-<p>一个最简单的 Agent，其实不需要任何框架。你只需要调用大模型，读取它返回的工具调用请求，执行对应工具，再把执行结果交还给模型，如此循环，直到模型给出最终答案。</p>
-<p>但当应用逐渐复杂，这个循环很快就会遇到问题：</p>
-<p>工具越来越多，如何定义参数、处理异常、控制重试？</p>
-<p>对话越来越长，如何管理上下文、保存状态、恢复执行？</p>
-<p>一个 Agent 无法独立完成任务，如何让多个 Agent 分工协作？</p>
-<p>模型输出不稳定，如何测试、评估和优化？</p>
-<p>任务可能执行几分钟甚至几小时，如何实现中断恢复、人工审批和运行追踪？</p>
-<p>Agent 框架就是为这些工程问题提供不同层次的解决方案。</p>
-<p>本篇覆盖 awesome-agents 清单中 15 个相关项目。需要特别注意：它们并不都属于同一种软件。有些是完整的 Agent 开发框架，有些专注于多 Agent 编排，有些解决记忆管理，还有些实际上属于训练基础设施或数据层。把它们全部理解成「创建 Agent 的 Python 库」，会直接导致选型错误。</p>
-<p>本篇在六篇系列中的位置是：</p>
-<p>第 1 篇：建立 Agent 项目的整体生态地图。</p>
-<p>第 2 篇：理解 Agent 框架如何组织模型、工具、状态和协作。</p>
-<p>后续篇章：进一步研究编程型 Agent、运行环境、记忆与评测等专题。</p>
-<p>读完本篇，应该能够回答三个问题：</p>
-<p>不同 Agent 框架的核心抽象是什么？ 为什么有的使用 Graph，有的使用 Crew，有的使用对话，有的甚至不直接负责 Agent 编排？</p>
-<p>一个 Agent 框架内部究竟如何工作？ 单 Agent 的执行循环与多 Agent 的外层调度有什么关系？</p>
-<p>实际开发应该选择哪个框架？ 如果只能精读三个项目，应该读谁，为什么？</p>
-<p>本篇的核心判断是：Agent 框架之间最重要的区别，不是它们能否调用工具，而是它们如何组织执行过程、管理状态，以及把控制权交给谁。</p>
-<h2 id="2-概念框架-理解-Agent-框架的共同结构">2. 概念框架：理解 Agent 框架的共同结构</h2>
-<h3 id="2-1-先理解一个最简单的-Agent">2.1 先理解一个最简单的 Agent</h3>
-<p>假设你要求一个 AI 助手：</p>
-<p>「查询上海明天的天气，根据天气情况推荐是否适合户外活动。」</p>
-<p>普通聊天模型只能根据训练知识回答，无法可靠获取实时天气。Agent 则可以获得一个天气查询工具，并自行决定何时调用。</p>
-<p>它的基本过程如下：</p>
-<p>用户提出问题。</p>
-<p>系统准备系统提示词、对话历史和可用工具说明。</p>
-<p>模型分析问题，决定是否需要调用工具。</p>
-<p>如果需要调用工具，模型返回结构化的工具调用请求。</p>
-<p>Agent 执行工具，将结果交给模型。</p>
-<p>模型根据工具结果继续推理，或者直接给出答案。</p>
-<p>系统保存必要状态，并将最终结果返回用户。</p>
-<p>这个过程可以循环多次。</p>
-<p>因此，Agent 并不是一个「会思考的模型」这么简单，而是一个由模型、工具、控制逻辑和状态管理共同组成的运行系统。</p>
-<p>最值得记住的直觉是：</p>
-<p>LLM 负责提出下一步行动，Agent Runtime 负责决定这一步如何安全、可靠地发生。</p>
-<p>模型可以提出调用工具的请求，但真正执行工具的是外部程序。模型说「我已经查到了」，不代表工具真的执行成功；模型说「任务完成」，也不代表所有必要步骤都已完成。</p>
-<p>这也是为什么生产环境中的 Agent 不能只依赖模型输出。</p>
-<h3 id="2-2-单-Agent-的共同执行循环">2.2 单 Agent 的共同执行循环</h3>
-<p>尽管不同框架使用了不同术语，它们大多数都围绕同一条执行链构建：</p>
-<figure class="agent-diagram"><svg width="100%" viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agent 循环" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><text x="380.0" y="28" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">Agent 循环</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">框架的共同心脏</text><circle cx="380.0" cy="218" r="118" fill="none" stroke="#b58900" stroke-width="1.4" stroke-dasharray="5 4"/><rect x="285.0" y="74.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="98.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">组装上下文</text><text x="380.0" y="116.0" text-anchor="middle" font-size="11.5" fill="#666">提示+历史+检索</text><rect x="403.0" y="192.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="498.0" y="216.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">推理</text><text x="498.0" y="234.0" text-anchor="middle" font-size="11.5" fill="#666">回答或工具调用</text><rect x="285.0" y="310.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="334.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">执行工具</text><text x="380.0" y="352.0" text-anchor="middle" font-size="11.5" fill="#666">API/代码/检索</text><rect x="167.0" y="192.00000000000003" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="262.0" y="216.00000000000003" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">回写记忆</text><text x="262.0" y="234.00000000000003" text-anchor="middle" font-size="11.5" fill="#666">状态与长期记忆</text><line x1="380.0" y1="100.0" x2="498.0" y2="218.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="498.0" y1="218.0" x2="380.0" y2="336.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="380.0" y1="336.0" x2="262.0" y2="218.00000000000003" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="262.0" y1="218.00000000000003" x2="380.0" y2="100.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/></svg></figure>
-<p>各环节的职责如下。</p>
-<p>第一步：输入与会话管理（Input / Session）</p>
-<p>系统接收用户输入，并确定当前会话身份、任务目标和运行配置。</p>
-<p>这里需要区分三个概念：</p>
-<p>Input：本次用户提交的内容。</p>
-<p>Session：一次持续交互的会话。</p>
-<p>State：Agent 为完成任务而维护的运行状态。</p>
-<p>三者并不等价。用户可以在同一个 Session 中发起多个任务，一个任务也可能在多次模型调用之间持续维护自己的 State。</p>
-<p>第二步：上下文组装（Context Assembly）</p>
-<p>模型不会自动知道整个应用的状态。系统需要把当前任务所需的信息组织成上下文，包括：</p>
-<p>System Prompt：模型的角色、规则和限制。</p>
-<p>Conversation History：历史对话。</p>
-<p>Tool Definitions：可调用工具及其参数 Schema。</p>
-<p>Retrieved Context：从知识库中检索的相关资料。</p>
-<p>Memory：需要长期保留的用户信息或任务信息。</p>
-<p>Current State：当前执行进度和中间结果。</p>
-<p>上下文组装决定模型能看到什么，也直接影响 Token 消耗、响应质量和隐私边界。</p>
-<p>LangChain 的 Prompt、Runnable 和相关上下文处理机制，LlamaIndex 的检索与数据接入，Letta 的分层记忆，都是围绕这一环节提供能力，但它们解决的问题并不相同。</p>
-<p>第三步：模型调用与决策（Model Call / Decision）</p>
-<p>模型接收上下文后，通常有两类结果：</p>
-<p>Final Answer：任务已经完成，返回最终答案。</p>
-<p>Tool Call：需要执行某个工具，继续完成任务。</p>
-<p>需要注意，工具调用不是模型直接执行代码，而是模型输出一条结构化请求，由 Agent Runtime 解释和处理。</p>
-<p>第四步：守卫与审批（Guardrails / Approval）</p>
-<p>不是所有模型提出的行动都应该立即执行。</p>
+<p>在上一篇《52 个高 Star Agent 项目总览与选型地图》中，我们已经认识了 Agent 生态的主要类别。本篇进入其中最容易产生概念混淆、也最影响工程架构的一组：Agent Frameworks。</p>
+<p>一个最简单的 Agent 并不需要框架。</p>
+<p>假设用户提出：</p>
+<p>「查询一家公司的最新财报，计算营收同比增长率，再判断管理层指引是否支持当前估值。」</p>
+<p>一个基础程序就能完成：</p>
+<ul><li>把用户请求和工具定义发送给模型。</li>
+<li>模型选择搜索或财报查询工具。</li>
+<li>程序执行工具，获得财报数据。</li>
+<li>模型请求计算同比增长率。</li>
+<li>程序执行计算，并把结果交还模型。</li>
+<li>模型生成结论，程序返回答案。</li></ul>
+<p>这就是最基本的 Agent Loop。</p>
+<p>但当任务变成「每周分析 20 家公司、保存历史结果、处理 API 故障、允许人工审批投资报告，并在进程重启后继续」，问题就不再只是调用大模型。</p>
+<p>我们需要回答：</p>
+<ul><li>模型能自主决定哪些操作，哪些必须由代码控制？</li>
+<li>某一步失败后，是重试当前工具、重跑整个步骤，还是恢复到上一个状态？</li></ul>
+<p>如果多个 Agent 协作，消息、任务结果和控制权如何传递？</p>
+<p>历史数据应该进入上下文、长期记忆，还是业务数据库？</p>
+<p>如果程序运行完成，但结论错误，应该修改 Prompt、改进检索，还是优化工作流？</p>
+<p>Agent Framework 解决的是这些问题中的一部分，而不是全部。</p>
+<h3 id="1-1-框架不是一个统一的软件类别">1.1 框架不是一个统一的软件类别</h3>
+<p>本篇的 15 个项目并不处于同一架构层次。</p>
+<p>LangChain、CrewAI、Agno 等主要面向 Agent 构建与编排；LlamaIndex、Haystack 对数据访问和检索有更强的侧重；Letta 把持久化 Agent 和长期记忆放在中心；DSPy 研究如何优化可组合的模型程序；ColossalAI 则主要属于模型训练与推理基础设施。</p>
+<p>因此，不能因为它们同在一个 GitHub 清单中，就假设它们互为替代品。</p>
+<p>更合理的学习方法，是先理解 Agent 系统包含哪些独立的职责，再判断每个项目选择了哪一部分作为主要抽象。</p>
+<h3 id="1-2-本篇在六篇系列中的位置">1.2 本篇在六篇系列中的位置</h3>
+<p>第一篇建立生态地图；本篇深入框架的执行模型与工程边界。接下来的编程 Agent 篇，将研究 Agent 如何修改代码、运行测试并根据反馈修复；浏览器自动化、研究、知识与其他专题则进一步讨论具体执行环境、外部信息和复杂任务。</p>
+<p>读完本篇，应该能够独立回答三个问题：</p>
+<p><strong>问题一：</strong> LangGraph 的 State Graph、CrewAI 的 Crew、AutoGen 的消息机制、DSPy 的 Signature 和 Letta 的 Memory，为什么不是同一种抽象？</p>
+<p><strong>问题二：</strong> 当一个 Agent 执行到一半崩溃、工具已产生外部副作用、长期记忆发生错误写入时，框架究竟能保证什么，不能保证什么？</p>
+<p><strong>问题三：</strong> 面对一个新业务，如何判断应该手写 SDK、使用工作流框架、拆分多个 Agent，还是加入记忆与优化组件？</p>
+<h2 id="2-概念框架-Agent-Framework-的共同结构">2. 概念框架：Agent Framework 的共同结构</h2>
+<h3 id="2-1-从普通函数调用理解-Agent">2.1 从普通函数调用理解 Agent</h3>
+<p>传统程序中，控制流通常由开发者预先决定：</p>
+<pre><code>data = fetch_data()
+result = calculate(data)
+report = render(result)</code></pre>
+<p>程序执行哪一个函数、按什么顺序执行，都是明确的。</p>
+<p><strong>Agent 引入了一个变化：</strong>允许模型参与决定下一步调用什么工具，以及是否继续执行。</p>
 <p>例如：</p>
-<p>查询天气可以自动执行。</p>
-<p>读取公开网页通常可以自动执行。</p>
-<p>删除文件可能需要额外确认。</p>
-<p>发送邮件、转账、修改生产数据库等操作需要权限控制和人工审批。</p>
-<p>这一层负责参数校验、权限判断、策略检查、人工介入和异常拦截。</p>
-<p>它是从 Demo 走向生产环境的重要分界线。</p>
-<p>第五步：工具执行（Tool Execution）</p>
-<p>Agent Runtime 根据模型提出的工具调用请求，找到对应工具并执行。</p>
-<p>工具可以是普通函数、HTTP API、数据库查询、浏览器操作、代码执行环境或外部业务系统。</p>
-<p>smolagents 在这一层提供了一个非常有代表性的不同设计：它允许模型直接生成 Python 代码，把多个操作组合成一次代码行动，而不只是逐个调用预先声明的工具。</p>
-<p>这种方式表达能力更强，但也扩大了代码执行的安全风险。</p>
-<p>第六步：观察结果回填（Observation）</p>
-<p>工具执行结束后，系统将返回结果整理成模型可以理解的内容，再次交给模型。</p>
-<p>例如，天气工具返回：</p>
-<p>地点：上海。</p>
-<p>天气：小雨。</p>
-<p>温度：12℃。</p>
-<p>风力：3 级。</p>
-<p>Agent 可以根据这些结果继续分析，而不是凭空猜测。</p>
-<p>工具失败时，也应将错误信息作为受控观察结果交给模型，或者由系统按照预定策略重试。</p>
-<p>第七步：输出校验与持久化（Validation / Persistence）</p>
-<p>模型给出的最终结果仍然需要校验。</p>
-<p>可能需要检查：</p>
-<p>输出是否符合 JSON Schema。</p>
-<p>是否包含必要字段。</p>
-<p>是否完成所有指定步骤。</p>
-<p>是否引用了实际检索到的证据。</p>
-<p>是否违反安全策略。</p>
-<p>任务状态是否已经达到终止条件。</p>
-<p>与此同时，系统需要保存会话、执行状态、工具调用记录和必要的中间结果，以便追踪、调试和恢复。</p>
-<p>这里要特别区分：对话历史、执行状态、长期记忆和运行日志不是同一种数据。 把它们全部塞进一个越来越长的 Chat History，通常会导致上下文膨胀和状态混乱。</p>
-<h3 id="2-3-框架真正的区别-外层编排">2.3 框架真正的区别：外层编排</h3>
-<p>单 Agent 循环解释了大部分框架的内部工作方式，但不足以解释它们之间的差异。</p>
-<p>真正决定框架设计风格的，是外层如何安排任务、状态和控制权。</p>
-<p>可以将主流设计归纳为四类。</p>
-<figure class="agent-diagram"><svg width="100%" viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Letta/MemGPT 三层记忆" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><rect x="150.0" y="8" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="30" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">核心记忆（常驻上下文）</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">persona / human 块，Agent 可自编辑</text><line x1="380.0" y1="62" x2="380.0" y2="84" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="88" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="110" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">召回记忆（可检索）</text><text x="380.0" y="130" text-anchor="middle" font-size="12.5" fill="#666">全部历史对话，按需搜索取回</text><line x1="380.0" y1="142" x2="380.0" y2="164" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="168" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="190" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">归档记忆（向量库）</text><text x="380.0" y="210" text-anchor="middle" font-size="12.5" fill="#666">长期知识，语义检索</text></svg></figure>
-<p>类型一：图与工作流（Graph / Workflow）</p>
-<p>将执行过程表示为节点和边：</p>
-<p>节点代表模型调用、工具执行、条件判断或人工审批。</p>
-<p>边代表执行顺序和条件分支。</p>
-<p>State 代表节点之间共享和传递的运行状态。</p>
-<p>Checkpoint 代表可保存和恢复的执行位置。</p>
-<p>这种方式强调显式控制流。</p>
-<p>例如，任务可以按照「检索资料→判断资料是否足够→不足则继续检索→足够则生成答案→人工审核」执行。</p>
-<p>LangGraph 是这一类的代表。Mastra 也提供工作流抽象。</p>
-<p>类型二：团队与角色（Crew / Team）</p>
-<p>将复杂任务分解为多个角色，每个角色拥有不同目标、职责和工具。</p>
-<p>例如，一个研究团队可以包含：</p>
-<p>Researcher：负责收集资料。</p>
-<p>Analyst：负责分析资料。</p>
-<p>Writer：负责组织报告。</p>
-<p>系统再按照预定流程让它们协作。</p>
-<p>CrewAI 是典型代表。它的主要抽象不是图节点，而是 Agent 角色、Task 和 Crew。</p>
-<p>这种设计容易理解，适合快速搭建角色分工明确的工作流，但角色定义本身并不能保证输出质量。</p>
-<p>类型三：群聊与消息路由（Group Chat / Message Routing）</p>
-<p>多个 Agent 通过消息进行协作，由管理器或路由机制决定下一位发言者。</p>
-<p>例如，规划 Agent 提出方案，执行 Agent 尝试实现，审查 Agent 评价结果，管理器根据讨论情况决定是否继续。</p>
-<p>AutoGen 和 AgentScope 都体现了消息驱动的多 Agent 思路。</p>
-<p>这种方式适合探索开放式协作，但必须控制对话轮数、终止条件和消息成本，否则很容易出现无效讨论。</p>
-<p>类型四：交接与控制权转移（Handoff）</p>
-<p>当前 Agent 判断某项任务应该由另一个 Agent 处理，于是将控制权交给目标 Agent。</p>
-<p>例如，通用助手识别到用户需要查询订单，就把任务交给订单 Agent；订单 Agent 完成查询后，再将结果交回主流程。</p>
-<p>Swarm 是最容易理解这种模式的教学项目。</p>
-<p>Handoff 与普通函数调用不同：它不仅可能传递参数，还涉及后续由哪个 Agent 负责决策和响应。</p>
-<h3 id="2-4-三个不能简单归入上述四类的设计">2.4 三个不能简单归入上述四类的设计</h3>
-<p>还有三个项目值得单独理解，因为它们改变的不是外层调度方式，而是 Agent 系统的其他核心部分。</p>
-<p>DSPy：离线优化回路。</p>
-<p>DSPy 不以「如何调度多个 Agent」为核心，而是把模型程序表示成可优化的模块和签名，再通过评测指标、训练样例和优化器寻找更好的提示词及示例配置。</p>
-<p>Letta：记忆管理回路。</p>
-<p>Letta 将上下文管理提升为 Agent Runtime 的核心能力，强调长期记忆、可编辑记忆和上下文窗口管理。它不仅回答「本轮给模型什么信息」，还要回答「什么信息应该长期保留」。</p>
-<p>smolagents：代码即行动。</p>
-<p>smolagents 的 CodeAgent 允许模型生成代码作为行动计划。代码本身可以包含循环、条件判断和多个工具操作，因此执行方式不同于传统的单个 Tool Call。</p>
-<p>理解这三个例外，就能避免把所有 Agent 框架都强行套入多 Agent 编排模型。</p>
+<pre><code>while not finished:
+    response = model(context, tools)
+
+
+    if response.requests_tools:
+        results = execute_authorized_tools(response)
+        context = append_observations(context, results)
+    else:
+        finished = validate_completion(response)</code></pre>
+<p>这段伪代码省略了大量实现细节，却揭示了 Agent 的核心。</p>
+<p>模型提供的是一个不完全可靠的行动决策器；Runtime 则必须围绕这个决策器处理执行、状态、权限和终止条件。</p>
+<p>这里需要区分三个经常混用的概念：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>概念</th><th>职责</th><th>典型内容</th></tr></thead><tbody>
+<tr><td>Model</td><td>根据上下文预测或提出下一步行动</td><td>文本、结构化输出、工具调用意图</td></tr>
+<tr><td>Agent</td><td>在任务目标和约束下持续选择行动</td><td>模型、工具、提示词、工作记忆、策略</td></tr>
+<tr><td>Runtime</td><td>让行动真正发生并处理运行生命周期</td><td>工具调度、状态、错误、审批、持久化</td></tr>
+</tbody></table></div>
+<p>Agent 可以通过 Runtime 运行，但具体 API 不一定将它们划分为三个独立对象。</p>
+<p>尤其要记住：</p>
+<ul><li>模型提出 Tool Call，不等于工具已经执行；工具返回成功，也不等于用户目标已经实现。</li>
+<li>工具执行成功属于操作层的事实；任务完成属于业务层的判断。</li></ul>
+<h3 id="2-2-Agent-的共同执行循环">2.2 Agent 的共同执行循环</h3>
+<figure class="agent-diagram"><svg width="100%" viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agent 循环" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><text x="380.0" y="28" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">Agent 循环</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">会话、权限与执行反馈</text><circle cx="380.0" cy="218" r="118" fill="none" stroke="#b58900" stroke-width="1.4" stroke-dasharray="5 4"/><rect x="285.0" y="74.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="98.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">组装上下文</text><text x="380.0" y="116.0" text-anchor="middle" font-size="11.5" fill="#666">提示+历史+检索</text><rect x="403.0" y="192.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="498.0" y="216.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">推理</text><text x="498.0" y="234.0" text-anchor="middle" font-size="11.5" fill="#666">回答或工具调用</text><rect x="285.0" y="310.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="334.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">执行工具</text><text x="380.0" y="352.0" text-anchor="middle" font-size="11.5" fill="#666">授权后调用工具</text><rect x="167.0" y="192.00000000000003" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="262.0" y="216.00000000000003" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">回写状态</text><text x="262.0" y="234.00000000000003" text-anchor="middle" font-size="11.5" fill="#666">状态与长期记忆</text><line x1="380.0" y1="100.0" x2="498.0" y2="218.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="498.0" y1="218.0" x2="380.0" y2="336.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="380.0" y1="336.0" x2="262.0" y2="218.00000000000003" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="262.0" y1="218.00000000000003" x2="380.0" y2="100.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/></svg></figure>
+<p>可以把一次运行分解成八个环节。</p>
+<p><strong>第一环：</strong>输入和身份识别</p>
+<p>用户输入、会话、任务运行实例需要分别建模。</p>
+<p>例如，同一位用户可能在两个浏览器窗口中运行不同任务。这两个任务共享用户身份，却不能共享未经隔离的临时变量。</p>
+<p>至少区分：</p>
+<ul><li><strong>user_id：</strong>业务用户身份。</li>
+<li><strong>session_id：</strong>交互会话身份。</li>
+<li><strong>run_id：</strong>一次执行的唯一标识。</li></ul>
+<p><strong>thread_id：</strong>某些框架用于关联持续状态或检查点的执行线索。</p>
+<p>这些是通用设计概念，不代表所有框架都使用相同字段名。</p>
+<p>如果仅使用 session_id 作为全部状态的主键，并发请求就可能相互覆盖。</p>
+<p><strong>第二环：</strong>上下文组装</p>
+<p>模型只能基于实际提供给它的上下文工作。</p>
+<p>上下文可能包含系统规则、当前问题、近期消息、工具描述、检索文档、长期记忆和任务阶段信息。</p>
+<p>但是：</p>
+<p>存在于数据库中的信息，不等于已经被模型看到的信息。</p>
+<p>因此，Context Assembly 本质上是一个受预算约束的信息选择过程。</p>
+<p>当可用信息超过上下文预算时，需要在相关性、时效性、可信度、Token 成本之间做取舍。</p>
+<p>简单地把所有历史消息塞进去，不仅昂贵，还可能增加注意力分散、指令冲突和隐私暴露风险。</p>
+<p><strong>第三环：</strong>模型决策</p>
+<p>一次模型调用可能产生最终文本、结构化数据、一个工具请求，或者多个可并行执行的工具请求。</p>
+<p>Runtime 必须明确：</p>
+<ul><li>是否允许并行工具调用？</li>
+<li>多个结果以什么顺序回填？</li>
+<li>某个工具失败，其他结果是否仍然有效？</li>
+<li>模型声称完成任务，是否需要外部条件确认？</li></ul>
+<p>这些问题不能简单交给下一轮模型自行处理。</p>
+<p><strong>第四环：</strong>守卫与审批</p>
+<p>模型输出的工具名称和参数，应视为待验证请求，而不是可信命令。</p>
+<p>工具执行前至少应检查参数 Schema、用户权限、资源归属、操作风险和是否需要审批。</p>
+<p>这里的安全检查必须在模型之外发生。Prompt 中声明「禁止删除数据库」，不能代替数据库权限控制。</p>
+<p>此外，工具返回的数据也不能自动提升为系统指令。网页、文档和外部 API 内容都属于低信任输入。</p>
+<p><strong>第五环：</strong>工具执行</p>
+<p>传统 Tool Calling 的接口是：</p>
+<p>工具名 + 结构化参数 → Runtime 调用函数</p>
+<p>而 smolagents 的 CodeAgent 采用另一种形式：</p>
+<p>模型生成代码 → 代码执行器运行程序 → 返回执行结果</p>
+<p>后者允许一个代码片段表达循环、分支和多个函数调用，但也把更多控制逻辑交给了模型生成的程序。</p>
+<p>两者的根本差别，是行动计划在哪里解释执行，以及安全边界落在哪里。</p>
+<p><strong>第六环：</strong>观察回填</p>
+<p>工具返回内容应当被转换成清晰的观察结果，包括成功或失败状态、有效数据、错误类型，以及必要的来源信息。</p>
+<p><strong>一个非常重要的工程原则是：</strong>不要把所有失败都交给模型「再试一次」。</p>
+<p>例如：</p>
+<ul><li><strong>JSON 参数错误：</strong>可能适合修复参数后重试。</li>
+<li><strong>网络超时：</strong>可能适合有限次数的指数退避。</li>
+<li><strong>权限不足：</strong>通常需要终止或重新授权。</li>
+<li><strong>请求已经成功但响应丢失：</strong>不能盲目重复有副作用的操作。</li>
+<li>错误分类是 Runtime 的职责，而不是单纯的提示词设计。</li></ul>
+<p><strong>第七环：</strong>输出校验</p>
+<p>输出符合 JSON Schema，只能说明格式正确，不能证明事实正确。</p>
+<p>对于财报分析任务：</p>
+<ul><li>Schema 校验检查数字字段是否存在。</li>
+<li>计算校验检查同比增长率是否算对。</li>
+<li>证据校验检查原始财报中是否存在引用数字。</li>
+<li>完成校验检查指定公司的分析是否全部完成。</li></ul>
+<p>这四种检查解决的是不同问题。</p>
+<p><strong>第八环：</strong>持久化与追踪</p>
+<p>状态持久化不应该被理解成循环结束后的单次保存。</p>
+<p>如果任务需要中断恢复，关键状态必须在适当的执行边界写入持久化存储；如果需要审批，则必须在暂停前保存足够的恢复信息。</p>
+<p>同时记录 Trace、模型调用、工具结果和错误事件，才能在失败后解释系统的实际行为。</p>
+<h3 id="2-3-外层编排-决定控制权如何流动">2.3 外层编排：决定控制权如何流动</h3>
+<p>单 Agent Loop 是很多框架的共性，但不是完整的分类方法。</p>
+<p>真正的区别主要出现在外层。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>编排思路</th><th>基本控制单位</th><th>下一步由谁决定</th><th>主要风险</th></tr></thead><tbody>
+<tr><td>Graph / Workflow</td><td>节点、边、共享状态</td><td>确定性规则或条件路由，部分节点可使用模型</td><td>状态与恢复逻辑复杂</td></tr>
+<tr><td>Crew / Team</td><td>角色、任务、团队</td><td>预设流程或管理 Agent</td><td>角色重复、输出传播失真</td></tr>
+<tr><td>Message / Event</td><td>消息、事件、订阅或路由</td><td>路由器、调度器、管理者或消息规则</td><td>消息膨胀、终止困难</td></tr>
+<tr><td>Handoff</td><td>当前 Agent 与目标 Agent</td><td>当前 Agent 提交交接，由 Runtime 执行</td><td>控制权、上下文和权限交接不完整</td></tr>
+</tbody></table></div>
+<p>这四类不是互斥的软件类型。</p>
+<p>例如，Graph 的一个节点可以运行一个 Crew；消息路由器可以根据事件触发 Graph；Handoff 也可以表示为一种特殊的工作流转移。</p>
+<p>因此，更准确的说法是：</p>
+<p>Graph、Crew、Message、Handoff 是四种观察协作系统的视角，而不是四种严格互斥的实现。</p>
+<p>其中有三个决定性问题。</p>
+<p><strong>其一：</strong>谁持有控制权？</p>
+<p>在显式 Graph 中，开发者一般能明确限制执行路径；在开放式群聊中，执行路径可能更依赖模型与路由策略。</p>
+<p>前者通常更可预测，后者通常更灵活。但如果任务完全开放、无法预先列举下一步行动，过于固定的 Graph 反而会增加设计负担。</p>
+<p><strong>其二：</strong>参与者共享什么？</p>
+<p>多个 Agent 共享一份长对话、共享结构化 State、共享数据库，或者只传递任务结果，系统性质完全不同。</p>
+<p>共享完整对话最容易实现，却可能造成 Token 膨胀和权限边界模糊。</p>
+<p>传递结构化结果更容易校验，但要求开发者提前设计数据契约。</p>
+<p><strong>其三：</strong>完成条件由谁判断？</p>
+<p>「模型说已经完成」与「业务验收条件成立」必须分开。</p>
+<p>一个报告 Agent 可以声称已经生成报告，但程序仍需检查文件是否存在、数据是否完整、审批是否通过。</p>
+<h3 id="2-4-三种不能仅靠外层编排解释的设计">2.4 三种不能仅靠外层编排解释的设计</h3>
+<p><strong>DSPy：</strong>优化模型程序，而不是主要定义工作流运行时。</p>
+<p>它把模型任务描述为 Signature，组合为 Module，并通过 Metric 和 Optimizer 寻找更好的程序参数。某些模块也能执行 ReAct 式工具循环，但 DSPy 的独特价值在于优化机制。</p>
+<p><strong>Letta：</strong>把跨会话持久性与记忆管理变成核心能力。</p>
+<p>它不只是保存历史消息，而是研究如何选择、编辑、检索和整理长期信息。不同代际的 Letta 实现还采用了不同的记忆表示。</p>
+<p><strong>smolagents：</strong>让代码成为一种行动表示。</p>
+<p>模型不必在每一步都返回独立的 JSON 工具调用，而可以用程序表达中间计算和多工具组合。</p>
+<p>它们与 Graph 或 Crew 不是简单替代关系。一个系统完全可以用 LangGraph 组织执行、用 Letta 管理部分长期记忆、用 DSPy 优化关键模型模块。</p>
+<h3 id="2-5-这个概念框架解释不了什么">2.5 这个概念框架解释不了什么</h3>
+<p>上述模型适合理解「模型参与决策、Runtime 执行行动」的 Agent，但存在三个边界。</p>
+<p>第一，固定的 Pipeline 并不一定是 Agent。Haystack 的纯检索管道即使包含模型调用，也可能始终由确定性程序控制流程。</p>
+<p>第二，拥有工具循环不代表拥有业务级自主权。一个 Agent 可以动态选择读取工具，却被严格禁止修改任何外部数据。</p>
+<p>第三，框架抽象不能证明系统可靠。Graph 有 Checkpoint，不代表支付不会重复；Crew 有 Reviewer，不代表审查独立；Letta 有 Memory，不代表记忆正确。</p>
+<p>还需要单独研究执行语义、评测协议、数据可信度和权限模型，才能判断 Agent 是否具备生产可用性。</p>
 <h2 id="3-项目全景-15-个项目的核心抽象">3. 项目全景：15 个项目的核心抽象</h2>
-<p>下面的 Star 数统一采用 awesome-agents 项目清单提供的 2026-11-30 快照，不是实时 GitHub 数值。Star 只能说明项目获得过多少关注，不能直接代表当前维护质量、生产成熟度或技术优劣。</p>
-<div class="table-scroll" role="region" aria-label="数据表" tabindex="0"><table><thead><tr><th>项目</th><th>Star（2026-11-30 快照）</th><th>一句话定位</th><th>核心架构 / 抽象</th><th>适合谁</th></tr></thead><tbody><tr><td>LangChain</td><td>150,149</td><td>通用 LLM 应用与 Agent 开发生态</td><td>Runnable、Tool、Agent、Middleware；LangGraph 提供 State Graph</td><td>希望掌握主流 Agent 开发抽象、快速接入模型和工具的开发者</td></tr><tr><td>AutoGen</td><td>61,970</td><td>对话驱动的多 Agent 协作框架</td><td>Agent 对话、消息传递、Group Chat</td><td>研究多 Agent 通信与协作机制的人；新项目需优先评估继任框架</td></tr><tr><td>CrewAI</td><td>61,364</td><td>以角色和任务组织团队式 Agent 工作流</td><td>Agent、Task、Crew、Process</td><td>想快速搭建研究、写作、分析等分工明确的多 Agent 应用</td></tr><tr><td>LlamaIndex</td><td>53,071</td><td>以数据接入、索引和检索为基础的 LLM 应用框架</td><td>Document、Index、Retriever、Query Engine、Workflow</td><td>文档问答、知识库、RAG 和数据驱动 Agent 开发者</td></tr><tr><td>Agno</td><td>43,335</td><td>强调轻量 Agent 构建和运行管理的平台化框架</td><td>Agent、Team、Workflow、Session、Memory</td><td>希望快速实例化 Agent、组织团队并接入运行管理能力的开发者</td></tr><tr><td>ColossalAI</td><td>41,427</td><td>大模型训练和推理基础设施，不是通用 Agent 框架</td><td>分布式训练、并行策略、模型推理与优化</td><td>研究模型训练、分布式推理和算力优化的工程师</td></tr><tr><td>DSPy</td><td>39,302</td><td>将 LLM 程序转化为可评测、可优化的声明式程序</td><td>Signature、Module、Metric、Optimizer</td><td>有数据集和质量指标，希望系统优化提示词与模型调用流程的开发者</td></tr><tr><td>AgentScope</td><td>36,894</td><td>消息驱动的多 Agent 开发与部署框架</td><td>Agent、Message、Pipeline、Manager、分布式运行</td><td>研究多 Agent 通信、分布式协作和可视化调试的人</td></tr><tr><td>smolagents</td><td>30,586</td><td>以极简 Runtime 和代码行动为特色的 Agent 库</td><td>CodeAgent、ToolCallingAgent、Tool</td><td>希望理解 Agent 最小实现、探索代码执行式 Agent 的开发者</td></tr><tr><td>Mastra</td><td>29,898</td><td>TypeScript 生态中的 Agent 与工作流框架</td><td>Agent、Workflow、Step、Tool、Memory</td><td>使用 TypeScript、Node.js 构建 AI 应用的全栈开发者</td></tr><tr><td>Semantic Kernel</td><td>28,816</td><td>面向企业应用的模型能力集成 SDK</td><td>Kernel、Plugin、Function、Process</td><td>已有 .NET、Java 或 Python 企业系统，需要集成 AI 能力的团队</td></tr><tr><td>Haystack</td><td>27,131</td><td>面向检索、问答和 Agent 的管道式框架</td><td>Component、Pipeline、Document Store</td><td>希望把 RAG 和数据处理流程组织成可组合组件的开发者</td></tr><tr><td>Letta</td><td>25,586</td><td>以持久化状态和分层记忆为核心的 Agent Runtime</td><td>Agent State、Memory Blocks、Recall、Archival、Sleep-time</td><td>研究长期运行、跨会话记忆和持久化 Agent 的开发者</td></tr><tr><td>Swarm</td><td>22,187</td><td>极简的交接式多 Agent 教学框架</td><td>Agent、Function、Handoff</td><td>想用最少概念理解 Agent 交接和控制权转移的人</td></tr><tr><td>VoltAgent</td><td>11,022</td><td>TypeScript Agent 框架，强调运行追踪和可观测性</td><td>Agent、Tool、Workflow、Tracing</td><td>希望在 TS 项目中构建并观察 Agent 执行过程的开发者</td></tr></tbody></table></div>
-<p>这张表最重要的信息不是排名，而是抽象层级不同。</p>
-<p>可以把它们分成五个学习方向：</p>
-<p>学习方向</p>
-<p>代表项目</p>
-<p>核心问题</p>
-<p>通用 Agent 开发与编排</p>
-<p>LangChain、Agno、Mastra、VoltAgent</p>
-<p>如何构建、运行和控制 Agent？</p>
-<p>多 Agent 协作</p>
-<p>CrewAI、AutoGen、AgentScope、Swarm</p>
-<p>多个 Agent 如何分工、通信和交接？</p>
-<p>数据与检索</p>
-<p>LlamaIndex、Haystack</p>
-<p>如何把外部知识接入模型？</p>
-<p>记忆与长期状态</p>
-<p>Letta</p>
-<p>如何让 Agent 跨轮次、跨会话维持连续性？</p>
-<p>模型程序优化与基础设施</p>
-<p>DSPy、ColossalAI</p>
-<p>如何优化 LLM 程序？如何训练和运行模型？</p>
-<p>其中 ColossalAI 是一个需要明确排除的跨界项目。它在 Agent 生态清单中出现，不代表它提供与 LangChain 同级的 Agent 编排能力。其主要研究方向是分布式训练、推理和模型优化。学习 Agent 应用开发时可以跳过，学习底层模型基础设施时再研究。</p>
-<p>同样，DSPy 虽然与 Agent 开发高度相关，但它更接近 LLM 程序的声明式表达与优化系统，而不是一个以工具循环和多 Agent 调度为核心的通用 Runtime。</p>
+<p>以下 Star 数均为用户提供的 2026-11-30 快照，不代表实时 GitHub 数值。表中「适合谁」指主要学习或技术采用方向，不构成对项目当前维护质量的排名。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>项目</th><th>Star（快照）</th><th>一句话定位</th><th>核心架构 / 抽象</th><th>适合谁</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/langchain-ai/langchain">LangChain</a></td><td>150,149</td><td>通用模型应用与 Agent 开发层</td><td>create_agent、Tool、Middleware；底层 LangGraph</td><td>Python Agent 开发及状态化编排学习者</td></tr>
+<tr><td><a href="https://github.com/microsoft/autogen">AutoGen（微软）</a></td><td>61,970</td><td>消息驱动的多 Agent 协作框架</td><td>Core Runtime、AgentChat、Event / Message</td><td>研究多 Agent 通信与历史架构者</td></tr>
+<tr><td><a href="https://github.com/crewAIInc/crewAI">CrewAI</a></td><td>61,364</td><td>任务团队与显式业务流程的结合</td><td>Agent、Task、Crew、Process、Flow</td><td>多角色业务自动化开发者</td></tr>
+<tr><td><a href="https://github.com/run-llama/llama_index">LlamaIndex</a></td><td>53,071</td><td>数据驱动的 LLM 应用与 Agent 框架</td><td>Document、Node、Index、Retriever、Workflow</td><td>RAG、文档和知识系统开发者</td></tr>
+<tr><td><a href="https://github.com/agno-agi/agno">Agno</a></td><td>43,335</td><td>Agent、Team 与 Workflow 的一体化开发框架</td><td>Agent、Team、Workflow、Session、Storage</td><td>希望快速组合应用能力的团队</td></tr>
+<tr><td><a href="https://github.com/hpcaitech/ColossalAI">ColossalAI</a></td><td>41,427</td><td>分布式模型训练与推理基础设施</td><td>并行策略、训练、模型优化、推理</td><td>模型基础设施工程师；跨界项目</td></tr>
+<tr><td><a href="https://github.com/stanfordnlp/dspy">DSPy</a></td><td>39,302</td><td>声明式 LLM 程序及其优化系统</td><td>Signature、Module、Metric、Optimizer</td><td>有可评测任务和实验流程的开发者</td></tr>
+<tr><td><a href="https://github.com/agentscope-ai/agentscope">AgentScope</a></td><td>36,894</td><td>多 Agent 消息、工具和协作框架</td><td>Agent、Msg、Toolkit、Memory、Pipeline</td><td>研究消息控制和多 Agent 交互者</td></tr>
+<tr><td><a href="https://github.com/huggingface/smolagents">smolagents</a></td><td>30,586</td><td>以代码行动为特色的轻量 Agent 库</td><td>CodeAgent、ToolCallingAgent、Executor</td><td>学习 Agent Loop 与安全代码执行者</td></tr>
+<tr><td><a href="https://github.com/mastra-ai/mastra">Mastra</a></td><td>29,898</td><td>TypeScript Agent 与持久化 Workflow 框架</td><td>Agent、Step、Workflow、Memory、Storage</td><td>Node.js / TypeScript 应用团队</td></tr>
+<tr><td><a href="https://github.com/microsoft/semantic-kernel">Semantic Kernel（微软）</a></td><td>28,816</td><td>企业应用中的 AI 能力集成与插件框架</td><td>Kernel、Plugin、Function、Process</td><td>既有 .NET / Java / Python 系统维护者</td></tr>
+<tr><td><a href="https://github.com/deepset-ai/haystack">Haystack</a></td><td>27,131</td><td>组件化检索、数据处理与 Agent Pipeline</td><td>Component、Pipeline、Document Store、Agent</td><td>重视检索管道可组合性的团队</td></tr>
+<tr><td><a href="https://github.com/letta-ai/letta">Letta</a></td><td>25,586</td><td>持久化 Agent 与长期记忆系统</td><td>Agent State、Memory Blocks、MemFS、Dreaming</td><td>长期运行、跨会话 Agent 开发者</td></tr>
+<tr><td><a href="https://github.com/openai/swarm">Swarm（OpenAI）</a></td><td>22,187</td><td>极简 Handoff 教学项目</td><td>Agent、Function、Handoff、Client</td><td>学习交接和控制权转移机制者</td></tr>
+<tr><td><a href="https://github.com/VoltAgent/voltagent">VoltAgent</a></td><td>11,022</td><td>TypeScript Agent、Workflow 与可观测性框架</td><td>Agent、Tool、Workflow、Hooks、Tracing</td><td>重视 TS 集成和运行可观测性的团队</td></tr>
+</tbody></table></div>
+<p>这张表应当沿三个维度阅读，而不是按 Star 排名阅读。</p>
+<p><strong>第一维：</strong>控制流。 LangGraph、CrewAI Flow、Mastra Workflow、Haystack Pipeline 都可以显式控制执行，但入口抽象和运行时语义不同。</p>
+<p><strong>第二维：</strong>信息表示。 LlamaIndex 重点研究外部数据如何被接入、索引和检索；Letta 重点研究 Agent 如何维护长期信息；两者都涉及存储，却不是相同职责。</p>
+<p><strong>第三维：</strong>质量保证。 DSPy 提供优化模型程序的机制，VoltAgent 更侧重开发与观测工具，二者无法互相替代。</p>
+<h3 id="3-1-必须单独标注的项目状态">3.1 必须单独标注的项目状态</h3>
+<p>这部分属于会影响实际选型的事实，而不是技术抽象本身。</p>
+<p><strong>LangChain：</strong>1.0 以 create_agent 为标准 Agent 入口，底层使用 LangGraph Runtime，并引入 Middleware；部分历史功能迁入 langchain-classic。因此旧式 Chain / AgentExecutor 教程不能直接当作当前推荐架构。</p>
+<p><strong>AutoGen：</strong>其 GitHub 仓库已于 2026-11-20 由所有者归档为只读。README 推荐新项目采用 Microsoft Agent Framework。旧框架适合作架构研究，不应作为没有迁移计划的新项目默认依赖。</p>
+<p><strong>Semantic Kernel：</strong>README 已明确指向 Microsoft Agent Framework，后者在 2026 年 4 月达到 1.0。但不能由此推断 Semantic Kernel 的所有功能已经停止维护，或已有部署必须立即弃用。应分别核查具体语言 SDK、补丁和迁移支持。</p>
+<p><strong>Swarm：</strong>官方明确将其作为教学资源，并将 OpenAI Agents SDK 作为生产方向。Swarm 的极简性是教学优点，不是生产能力证明。</p>
+<p><strong>Letta：</strong>传统 Core / Recall / Archival 模型仍有学习价值，但不能代表当前全部实现。新版 Agent SDK 已转向 Git 支持的 MemFS 与 Dreaming；官方文档还将旧 V1 SDK 标记为迁移方向之外的接口。</p>
+<p>ColossalAI 需要明确排除在通用 Agent Framework 的直接竞争名单之外。 它的主要价值是分布式训练、推理与模型优化。让它和 LangChain 比较 Agent 工作流易用性，本身就是架构层次错误。</p>
 <h2 id="4-重点项目深挖-五种值得理解的设计">4. 重点项目深挖：五种值得理解的设计</h2>
-<p>本节不追求把所有项目的 API 都介绍一遍，而是挑选五个能够代表不同设计思想的项目。</p>
-<h3 id="4-1-LangChain-LangGraph-从组件组合到显式状态图">4.1 LangChain / LangGraph：从组件组合到显式状态图</h3>
-<p>核心抽象：Runnable、Agent、Middleware、State、Node、Edge、Checkpoint</p>
-<p>LangChain 值得精读，不只是因为它的 Star 数在本组最高，更因为它提供了一套理解现代 LLM 应用的通用词汇。</p>
-<p>早期 LangChain 的设计重点是 Chain：把多个操作连接起来，形成一条数据处理链。例如：</p>
-<p>输入问题 → 检索文档 → 拼接上下文 → 调用模型 → 返回答案</p>
-<p>Runnable 抽象进一步统一了不同组件的调用方式，使 Prompt、Model、Retriever 和其他处理组件能够组合。</p>
-<p>但 Agent 并不总是一条固定链。模型可能调用工具、反复检索、遇到错误后重试，甚至在执行到一半时等待人工审批。这种动态控制流很难仅靠线性 Chain 表达。</p>
-<p>LangGraph 因此采用 Graph 思想。</p>
-<p>其核心由三个部分组成：</p>
-<p>State：共享运行状态。</p>
-<p>State 保存任务当前需要的信息，例如用户问题、检索结果、执行次数、工具输出和最终答案。它不是简单的聊天记录，而是工作流在执行过程中的数据载体。</p>
-<p>Node：执行节点。</p>
-<p>Node 是执行一个操作的函数，可以调用模型、执行工具、进行条件判断，或者处理人工审批。</p>
-<p>Edge：执行边。</p>
-<p>Edge 决定节点执行结束后去哪里。普通边表示固定转移，Conditional Edge 根据 State 决定下一步。</p>
-<p>例如，一个研究 Agent 可以被表示为：</p>
-<p>开始 → 检索 → 评估资料充分性 →（不足：再次检索；足够：撰写）→ 校验 → 结束</p>
-<p>Checkpoint：执行检查点。</p>
-<p>当工作流运行到某个节点时，可以保存状态。之后发生中断，系统可以基于保存的状态继续执行，而不必从头开始。</p>
-<p>这对于长任务、人工审批和可恢复执行非常重要。</p>
-<p>Middleware：模型调用周围的控制钩子。</p>
-<p>在 LangChain 1.0 的设计中，Middleware 是重要抽象。开发者可以在 Agent 执行过程的不同位置插入逻辑，例如：</p>
-<p>模型调用前修改上下文。</p>
-<p>模型调用后检查输出。</p>
-<p>工具执行前进行权限判断。</p>
-<p>工具执行后处理返回结果。</p>
-<p>控制模型重试、限制迭代次数。</p>
-<p>需要理解一个重要变化：LangChain 1.0 不再等同于过去那个包罗万象的组件集合。其新设计更加聚焦 Agent 核心循环，create_agent 提供更高层的创建接口，而 LangGraph 负责更底层、更可控的状态化编排。历史功能的一部分迁移到了 langchain-classic。 langchain.com +1</p>
-<p>与同类的决定性区别：</p>
-<p>LangChain/LangGraph 的重点是将 Agent 的行为和状态显式表达出来，而不是先定义一群角色再让它们协作。</p>
-<p>与 CrewAI 相比，它更适合需要精确控制分支、状态和异常恢复的复杂流程；与 AutoGen 相比，它不要求整个系统围绕多 Agent 对话组织。</p>
-<p>为什么值得读：</p>
-<p>因为它能帮助你理解现代 Agent 工程中最重要的一组概念：状态、节点、条件路由、检查点、中间件和持久化执行。</p>
-<p>即使未来不使用 LangGraph，这些概念仍然适用于自己实现 Agent Runtime。</p>
-<h3 id="4-2-CrewAI-把复杂任务组织成一个团队">4.2 CrewAI：把复杂任务组织成一个团队</h3>
-<p>核心抽象：Agent、Task、Crew、Process</p>
-<p>CrewAI 的设计从一个容易理解的问题出发：</p>
-<p>「如果一个复杂任务需要不同专业人员协作，能不能把 AI Agent 也组织成一个团队？」</p>
-<p>假设要生成一份市场研究报告，可以定义三个 Agent：</p>
-<p>Researcher：负责收集市场信息。</p>
-<p>Analyst：负责分析竞争格局。</p>
-<p>Writer：负责撰写报告。</p>
-<p>然后将任务定义为：</p>
-<p>Researcher 收集资料。</p>
-<p>Analyst 接收资料并进行分析。</p>
-<p>Writer 根据前两步的结果完成报告。</p>
-<p>CrewAI 将这套设计拆成几个核心概念。</p>
-<p>Agent：角色。</p>
-<p>一个 Agent 通常具有 Role、Goal、Backstory 等属性。</p>
-<p>Role 定义它是谁，Goal 定义它需要完成什么，Backstory 提供角色背景和行为倾向。</p>
-<p>需要注意，这些角色描述主要影响模型行为，并不会自动赋予模型真实的专业能力。一个被命名为 Analyst 的 Agent，并不一定真的比普通 Agent 更擅长分析。</p>
-<p>Task：任务。</p>
-<p>Task 定义具体工作内容，可以指定负责 Agent、预期输出和依赖关系。</p>
-<p>Task 的输出可以作为后续 Task 的输入，使多个步骤形成可组合的工作流。</p>
-<p>Crew：团队。</p>
-<p>Crew 将多个 Agent 和 Task 组织起来，负责协调任务执行。</p>
-<p>Process：流程。</p>
-<p>Process 决定任务如何组织。常见思路包括顺序执行和层级协调。</p>
-<p>顺序执行适合任务依赖关系清晰的情况；层级式执行则可以引入管理者角色，负责分配和协调工作。</p>
-<p>与同类的决定性区别：</p>
-<p>CrewAI 的入口是团队和角色，而 LangGraph 的入口是 State 和执行图。</p>
-<p>如果你希望快速表达「谁负责搜索、谁负责分析、谁负责写作」，CrewAI 更直观。</p>
-<p>如果你希望明确控制「什么条件下进入哪个节点、失败后如何恢复、人工审批后从哪里继续」，LangGraph 更适合。</p>
-<p>为什么值得读：</p>
-<p>CrewAI 能帮助初学者建立多 Agent 分工的直觉，并让你理解角色、任务、上下文传递和团队调度之间的关系。</p>
-<p>不过，实际项目中不应该为了使用多 Agent 而人为创造角色。只有当任务确实存在可分离的职责、不同工具权限或独立验证需求时，拆分才有价值。</p>
-<h3 id="4-3-DSPy-不要只优化提示词-而要优化整个模型程序">4.3 DSPy：不要只优化提示词，而要优化整个模型程序</h3>
-<p>核心抽象：Signature、Module、Metric、Optimizer</p>
-<p>DSPy 与前两个项目的思路明显不同。</p>
-<p>传统 LLM 开发往往是：</p>
-<p>写一段 Prompt。</p>
-<p>调用模型。</p>
-<p>观察输出。</p>
-<p>修改 Prompt。</p>
-<p>再运行测试。</p>
-<p>这种方式有一个问题：提示词优化高度依赖人工经验，难以形成可重复的工程过程。</p>
-<p>DSPy 的核心思想是：开发者应该描述模型程序需要完成什么，而不是把所有提示词细节都手工写死。</p>
-<p>它主要依靠四个抽象。</p>
-<p>Signature：输入和输出的声明。</p>
-<p>Signature 用来描述一个任务需要什么输入、产生什么输出。</p>
+<p>本节精读五种设计，但只有三种进入最终的必读名单。</p>
+<p>选择依据不是项目功能最多，而是它是否揭示了一种足够独立、可以迁移到其他技术栈的工程思想。</p>
+<h3 id="4-1-LangChain-LangGraph-把不确定的模型决策放进可控制的执行图">4.1 LangChain / LangGraph：把不确定的模型决策放进可控制的执行图</h3>
+<p><strong>核心抽象：</strong>Agent、Middleware、State、Node、Edge、Checkpoint。</p>
+<h4 id="4-1-1-为什么线性-Chain-不够">4.1.1 为什么线性 Chain 不够</h4>
+<p>早期 LLM 应用大量使用固定链：</p>
+<ul><li>输入问题 → 检索 → Prompt → 模型 → 输出。</li>
+<li>当所有步骤顺序固定时，这种抽象很自然。</li></ul>
+<p>但 Agent 不一定知道下一步要做什么。</p>
+<p>例如，一个财报研究任务可能需要：</p>
+<ul><li><strong>检索成功且数据完整：</strong>直接分析。</li>
+<li><strong>缺少现金流数据：</strong>追加检索。</li>
+<li><strong>找到两个互相冲突的数字：</strong>进行核对。</li>
+<li><strong>数据齐全但涉及高风险结论：</strong>请求人工审核。</li>
+<li><strong>审核拒绝：</strong>回到分析阶段修改。</li>
+<li><strong>工具失败：</strong>恢复后重试或终止。</li></ul>
+<p>线性 Chain 可以通过嵌套条件和循环勉强实现，但执行路径逐渐变得隐含在程序内部，难以检查、暂停和恢复。</p>
+<p><strong>LangGraph 的思路是：</strong>把执行路径变成程序的显式组成部分。</p>
+<h4 id="4-1-2-从三个层次理解架构">4.1.2 从三个层次理解架构</h4>
+<p>第一层是 LangChain 的 Agent 接口。</p>
+<p>开发者定义模型、工具和 Middleware，再用 create_agent 构建常见的模型—工具循环。</p>
+<p>第二层是 LangGraph 的执行图。</p>
+<p>一个图大致包含：</p>
+<ul><li><strong>State：</strong>运行中的共享数据。</li>
+<li><strong>Node：</strong>读取 State 并执行操作。</li>
+<li><strong>Edge：</strong>决定下一个节点。</li>
+<li><strong>Reducer：</strong>定义并行或连续更新如何合并到 State。</li>
+<li><strong>Checkpointer：</strong>按执行边界保存状态。</li>
+<li><strong>Store：</strong>可用于跨 Thread 保存和检索较长期的数据。</li>
+<li>第三层是应用自己的业务数据与执行环境。</li></ul>
+<p>例如，订单数据库、财报缓存、审批系统、任务队列，以及权限服务。</p>
+<p>LangGraph 不会自动把第三层变成可信系统。它提供编排能力，但业务一致性仍由应用负责。</p>
+<h4 id="4-1-3-数据流-控制流和状态分别在哪里">4.1.3 数据流、控制流和状态分别在哪里</h4>
+<p>考虑一个研究工作流：</p>
+<p>假设 State 有以下字段：</p>
+<pre><code>ResearchState = {
+    "task_id": "...",
+    "question": "...",
+    "sources": [],
+    "financial_data": {},
+    "retry_count": 0,
+    "draft": None,
+    "approval_status": "pending",
+}</code></pre>
+<p>检索节点读取 question，返回 sources 的更新；分析节点读取 sources 和 financial_data，返回 draft；审批节点根据外部确认结果更新 approval_status。</p>
+<p>Node 应当尽量返回自己负责的更新，而不是毫无约束地修改全部共享数据。</p>
+<p>尤其是在并行执行时，不同节点可能同时写入同一字段。此时必须定义合并规则。</p>
+<p>例如，两个检索节点同时生成文档列表，可以使用合适的聚合逻辑合并；但如果两个节点分别写入 approval_status，不能简单地把冲突当成列表拼接。</p>
+<p>Reducer 解决的是状态更新语义，而不是自动解决业务冲突。</p>
+<p>控制流则由 Edge 和条件路由决定。</p>
+<p>模型可以在某个节点内部决定检索关键词，但是否允许继续检索、何时结束，完全可以由确定性代码控制。</p>
+<p>这种做法把模型的开放式决策限制在特定节点中，形成「局部自主、全局受控」的结构。</p>
+<h4 id="4-1-4-Checkpoint-究竟保证什么">4.1.4 Checkpoint 究竟保证什么</h4>
+<p>这是 LangGraph 最容易被误解的部分。</p>
+<p>Checkpoint 不是每执行一行 Python 就保存一次程序现场。</p>
+<p>LangGraph 的状态检查点主要发生在执行图的 Super-step 边界。恢复运行时，某些节点或任务可能重新执行。</p>
+<p>并行节点执行时，框架也有记录已完成任务写入的机制，用于避免恢复时不必要地重跑成功节点。但这不意味着所有外部副作用都会得到恰好一次的执行保证。</p>
+<p><strong>官方故障恢复文档明确强调：</strong>节点重试具有至少一次执行的特征，外部副作用必须由应用设计幂等机制。</p>
+<p>假设一个节点内部执行：</p>
+<pre><code>send_email(report)
+return {"email_sent": True}</code></pre>
+<p>如果邮件已经发送，但程序在返回状态之前崩溃，Checkpoint 可能没有记录 email_sent=True。</p>
+<p>恢复时重新执行节点，就可能发送第二封邮件。</p>
+<p>正确做法是建立可持久化的操作标识，并让外部系统支持去重或状态查询。</p>
+<p>即使设置了 interrupt() 等待人工审批，也不能假设恢复时一定从该函数的下一行继续。</p>
+<p>LangGraph 的中断与恢复可能涉及节点重新执行。因此，审批之前的副作用、非确定性操作和费用较高的调用，都必须谨慎安排执行边界。</p>
+<h4 id="4-1-5-Middleware-与-Graph-的区别">4.1.5 Middleware 与 Graph 的区别</h4>
+<p>Middleware 适合处理横切关注点：</p>
+<ul><li>模型调用前压缩上下文。</li>
+<li>根据用户身份筛选工具。</li>
+<li>工具调用前执行统一权限检查。</li>
+<li>收集 Token 消耗和延迟。</li>
+<li>应用通用重试或调用限制。</li></ul>
+<p>Graph 则适合表达业务流程：</p>
+<ul><li>必须先检索再分析。</li>
+<li>数据缺失时回到检索。</li>
+<li>审批拒绝时重新生成草稿。</li>
+<li>达到预算上限时终止。</li>
+<li>不能因为 Middleware 可以修改运行行为，就把全部业务流程都塞进钩子。</li>
+<li>否则控制流会分散在多个隐式拦截器中，失去 Graph 的可理解性。</li></ul>
+<h4 id="4-1-6-与-CrewAI-Mastra-的决定性差异">4.1.6 与 CrewAI、Mastra 的决定性差异</h4>
+<p>LangGraph 的主要设计出发点是：以状态和执行边界组织动态流程。</p>
+<p>CrewAI 的突出概念是角色、Task 与 Crew，但其 Flow 也能提供显式控制；Mastra 则在 TypeScript 生态中提供类似的工作流与持久化能力。</p>
+<p>因此，不能说只有 LangGraph 有条件分支、持久化或人工审批。</p>
+<p>差别更多在于：</p>
+<ul><li>开发者是否希望直接管理状态图及其更新语义。</li>
+<li>业务逻辑主要体现为节点，还是 Agent / Task / Crew。</li>
+<li>项目采用 Python 还是 TypeScript。</li>
+<li>既有模型、工具和存储设施如何集成。</li></ul>
+<p>如果任务是高度动态、需要细粒度状态控制的 Python Agent，LangGraph 的底层抽象值得优先考虑。</p>
+<p>如果只是固定的三步文档处理流程，直接使用函数或简单 Pipeline 可能更容易维护。</p>
+<h4 id="4-1-7-为什么值得精读">4.1.7 为什么值得精读</h4>
+<p>它训练的是一种通用工程能力：</p>
+<p>如何在不确定的模型行为之外，建立确定的运行结构。</p>
+<p>源码和文档阅读顺序建议为：</p>
+<ul><li>从 create_agent 观察标准 Agent Loop 和 Middleware。</li>
+<li>阅读 LangGraph 的 StateGraph、节点返回值、条件边与 Reducer。</li>
+<li>阅读 Checkpoint、Thread、Interrupt 和持久化机制。</li>
+<li>阅读并行执行和失败恢复文档。</li>
+<li>最后研究工具调用的幂等性和人工审批。</li>
+<li>不要从复杂的多 Agent 示例开始，否则容易记住 API，却没有理解执行语义。</li></ul>
+<h3 id="4-2-CrewAI-从角色协作到-Flow-first-业务编排">4.2 CrewAI：从角色协作到 Flow-first 业务编排</h3>
+<p><strong>核心抽象：</strong>Agent、Task、Crew、Process、Flow、State。</p>
+<h4 id="4-2-1-Crew-的直觉为什么有效">4.2.1 Crew 的直觉为什么有效</h4>
+<p>CrewAI 从人类团队分工出发：</p>
+<p>一个研究项目由 Researcher 收集信息，Analyst 分析数据，Writer 编写报告。</p>
+<p>与直接编写状态节点相比，这种表达方式非常符合业务人员对工作的理解。</p>
+<p>其核心实体分别回答：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>抽象</th><th>解决的问题</th></tr></thead><tbody>
+<tr><td>Agent</td><td>谁负责行动，使用什么模型和工具？</td></tr>
+<tr><td>Task</td><td>需要完成什么，输出应该是什么？</td></tr>
+<tr><td>Crew</td><td>哪些 Agent 和 Task 组成一个工作单元？</td></tr>
+<tr><td>Process</td><td>任务按什么方式组织和分配？</td></tr>
+<tr><td>Flow</td><td>业务流程如何连接这些工作单元并管理状态？</td></tr>
+</tbody></table></div>
+<p>Agent 的 role、goal、backstory 主要影响模型的任务理解和行为倾向。</p>
+<p>它们不是安全边界，也不构成专业能力的证明。</p>
+<h4 id="4-2-2-Crew-不是整个生产架构">4.2.2 Crew 不是整个生产架构</h4>
+<p>只理解 Crew 的角色分工，会漏掉 CrewAI 当前重要的设计演进。</p>
+<p>其官方生产架构文档明确推荐 Flow-first：先用 Flow 定义业务执行与状态，再在必要的步骤中调用 Crew。</p>
+<p>这意味着当前 CrewAI 更适合被理解为两个层次：</p>
+<p><strong>外层 Flow：</strong> 负责业务生命周期、状态传递、分支、持久化和人工反馈。</p>
+<p><strong>内层 Crew：</strong> 负责一个相对完整的协作任务，例如资料研究、报告生成或方案评审。</p>
+<p>假设制作财报研究报告：</p>
+<p>具体数据流可以是：</p>
+<ul><li>Flow 接收公司代码和研究时间范围。</li>
+<li>Flow 校验参数，并创建任务状态。</li>
+<li>调用 Research Crew 收集财报信息。</li>
+<li>Crew 内部执行检索 Task 和分析 Task。</li>
+<li>返回结构化 ResearchResult。</li>
+<li>Flow 根据结果决定是否重新检索。</li>
+<li>Flow 调用报告生成步骤。</li>
+<li>人工审核后由确定性代码保存结果。</li></ul>
+<p>这样，Crew 不需要承担全部的业务流程控制责任。</p>
+<h4 id="4-2-3-状态和失败处理在哪里">4.2.3 状态和失败处理在哪里</h4>
+<p>CrewAI 的 Task 可以定义上下文依赖、预期输出、结构化结果与 Guardrail。</p>
+<p>例如，Researcher 的输出不应是一段难以解析的长文本，而应是具有稳定字段的结果：</p>
+<pre><code>ResearchResult = {
+    "company": "...",
+    "period": "...",
+    "revenue": 0,
+    "sources": [],
+    "unresolved_questions": [],
+}</code></pre>
+<p>后续 Analyst 只依赖必要字段，而不是完整复制 Researcher 的思考历史。</p>
+<p>Flow 则管理跨步骤 State，并可配合持久化机制支持暂停或恢复。</p>
+<p>但需要区分三个层级：</p>
+<p><strong>Task Guardrail：</strong>判断单个 Task 输出能否被接受。</p>
+<p><strong>Flow 控制：</strong>决定业务下一步是否继续。</p>
+<p><strong>外部持久化与幂等层：</strong>处理数据库、文件和 API 的真实副作用。</p>
+<p>Guardrail 的判断本身可能由代码或模型实现。若使用模型评估，仍然存在误判风险。</p>
+<p>即使 Flow 支持持久化，也不能据此推断被调用的每个外部系统天然具备事务性。</p>
+<h4 id="4-2-4-Sequential-与-Hierarchical-的差别">4.2.4 Sequential 与 Hierarchical 的差别</h4>
+<p>Sequential Process 按较明确的任务顺序执行。</p>
+<p>它适合依赖关系稳定的任务。例如，分析报告必须建立在检索结果之上。</p>
+<p>Hierarchical Process 则把部分任务分配与协调工作交给管理 Agent。</p>
+<p>管理者可以根据任务和团队配置决定委派方式，但这会增加模型调用与路由不确定性。</p>
+<p>什么时候值得引入管理 Agent？</p>
+<p>当任务的拆分方式确实需要动态决策，并且不同专业 Agent 的工具权限或能力存在实质差异时。</p>
+<p>什么时候不值得？</p>
+<p>如果任务始终是搜索、分析、写作三个步骤，管理 Agent 只是重复一遍开发者已经知道的流程，那么新增它通常只会增加成本和故障路径。</p>
+<h4 id="4-2-5-与-AutoGen-的决定性区别">4.2.5 与 AutoGen 的决定性区别</h4>
+<p>CrewAI 的自然表达是：</p>
+<p>「完成这个 Task，需要哪个 Agent？」</p>
+<p>AutoGen 的消息驱动架构更容易表达：</p>
+<p>「某个 Agent 产生了一条消息，接下来由哪个参与者处理？」</p>
+<p>前者以任务产物和团队组织为中心；后者强调消息交互和运行时通信。</p>
+<p>但它们都可能实现顺序执行、管理者协调和 Agent 间信息传递。</p>
+<p>真正应比较的是：</p>
+<p>协作的基本契约是任务输出，还是消息协议？</p>
+<p>如果系统具有稳定的中间成果和明确验收条件，以任务为中心通常更直观。</p>
+<p>如果研究目标是动态参与者、异步消息、事件驱动的交互机制，消息抽象更值得研究。</p>
+<h4 id="4-2-6-为什么值得读-重点读什么">4.2.6 为什么值得读、重点读什么</h4>
+<p>CrewAI 值得读，因为它揭示了一个容易忽视的问题：复杂任务并不总需要更复杂的 Agent，很多时候需要的是更清晰的工作分解。</p>
+<p>建议重点阅读 Task 输出如何传递、Crew 如何组织 Process，以及 Flow 如何承担控制与持久化责任。</p>
+<p>不过，CrewAI 是重要的补充精读对象，而不是本文默认前三名之一。它与 LangGraph 在业务编排方面已有明显重叠；当学习名额非常有限时，保留另一种完全不同的抽象更有价值。</p>
+<h3 id="4-3-DSPy-把提示词从手工文本变成可优化的程序参数">4.3 DSPy：把提示词从手工文本变成可优化的程序参数</h3>
+<p><strong>核心抽象：</strong>Signature、Module、Metric、Optimizer。</p>
+<h4 id="4-3-1-DSPy-真正改变了什么">4.3.1 DSPy 真正改变了什么</h4>
+<p>传统 LLM 开发经常出现这样的流程：</p>
+<ul><li>开发者写 Prompt → 人工检查结果 → 修改 Prompt → 再次测试。</li>
+<li>问题是，修改 Prompt 并不等于系统性优化。</li></ul>
+<p>一次调整可能改善几个例子，却让另外一类输入退化。开发者如果没有明确的评测协议，就很难判断新版本是否真正更好。</p>
+<p><strong>DSPy 采用程序化的思路：</strong>先定义任务接口和模型程序，再通过指标和数据优化程序。</p>
+<p>这类似普通软件工程中的分离：</p>
+<ul><li>程序结构由开发者定义。</li>
+<li>可调参数通过实验优化。</li>
+<li>验证集用于比较候选方案。</li>
+<li>测试集用于检验未见样本上的效果。</li></ul>
+<p>不过，DSPy 优化的是模型程序，不一定是神经网络权重。</p>
+<h4 id="4-3-2-Signature-与-Prompt-的区别">4.3.2 Signature 与 Prompt 的区别</h4>
 <p>例如：</p>
-<p>question -&gt; answer</p>
-<p>这意味着模块接收 question，返回 answer。</p>
-<p>更复杂的 Signature 可以包含多个输入输出字段，也可以提供字段描述来约束模型的任务理解。</p>
-<p>Module：可组合的模型程序。</p>
-<p>Module 表示一个具有特定功能的模型调用单元。不同 Module 可以组合起来形成更复杂的程序。</p>
-<p>例如，先检索资料，再生成答案，再对答案进行检查。</p>
-<p>DSPy 不要求开发者直接把整个程序写成一段固定 Prompt，而是将任务结构表示成程序。</p>
-<p>Metric：质量评价函数。</p>
-<p>Optimizer 需要知道什么结果算好。</p>
-<p>例如，问答任务可以使用答案准确率、语义匹配或基于规则的评分函数。</p>
-<p>没有 Metric，就无法明确告诉优化器应该优化什么。</p>
-<p>Optimizer：自动优化。</p>
-<p>DSPy Optimizer 会利用训练样例、评价指标和可用的优化策略，寻找更合适的提示词、示例或模块配置。</p>
-<p>可以将过程理解为：</p>
-<p>需要注意，DSPy 的优化不意味着模型权重一定发生变化。很多优化发生在提示词、Few-shot 示例和程序配置层面。</p>
-<p>与同类的决定性区别：</p>
-<p>LangChain 主要解决应用运行时的编排问题；DSPy 主要解决 LLM 程序的声明式表达和质量优化问题。</p>
-<p>因此，两者不是简单的替代关系。一个应用可以使用 LangGraph 组织运行流程，同时使用 DSPy 优化其中某个需要稳定质量的模型模块。</p>
-<p>为什么值得读：</p>
-<p>DSPy 能让开发者从「不断改 Prompt」转向「定义任务、建立指标、运行实验、比较结果」。</p>
-<p>它代表了一种重要的工程思维：提示词不是不可变的手工文本，而是可以通过数据和指标优化的程序参数。</p>
-<h3 id="4-4-Letta-让-Agent-拥有长期记忆">4.4 Letta：让 Agent 拥有长期记忆</h3>
-<p>核心抽象：Agent State、Memory Blocks、Recall Memory、Archival Memory、Sleep-time Agent</p>
-<p>普通 Agent 的上下文往往依赖当前对话历史。对话越长，Token 消耗越高；一旦历史被截断，Agent 就可能忘记之前的重要信息。</p>
-<p>Letta（前身 MemGPT）研究的是一个更根本的问题：</p>
-<p>如果 Agent 需要持续工作几个月，甚至跨越多次独立会话，它应该如何保存自己的经验和状态？</p>
-<p>Letta 的思路类似操作系统的虚拟内存管理：上下文窗口容量有限，但 Agent 可以通过不同层次的存储机制管理更大量的信息。</p>
-<p>这里需要区分三个主要记忆概念。</p>
-<p>第一层：Core Memory（核心记忆）。</p>
-<p>Core Memory 由结构化 Memory Blocks 组成，会被直接放入 Agent 的上下文中。</p>
-<p>典型内容包括：</p>
-<p>Persona：Agent 自身的身份、行为约束和工作方式。</p>
-<p>Human：与用户有关的稳定信息。</p>
-<p>它们的特点是始终可见，不需要额外执行检索才能被模型读取。</p>
-<p>Memory Block 还可以设置标签、内容限制和访问权限。开发者可以读取、修改或管理这些内容。</p>
-<p>第二层：Recall Memory（回忆记忆）。</p>
-<p>Recall Memory 保存历史交互经验。</p>
-<p>当 Agent 需要回忆之前讨论过什么，可以查询历史消息，而不是把所有历史消息永久塞入当前上下文。</p>
-<p>它解决的是「过去发生过什么」的问题。</p>
-<p>第三层：Archival Memory（归档记忆）。</p>
-<p>Archival Memory 是面向长期信息的外部存储，支持语义检索。</p>
-<p>例如，用户曾经讨论过一个长期项目，Agent 可以将其中重要的知识写入归档记忆，未来根据语义查询重新获取。</p>
-<p>它解决的是「长期保存的知识在哪里」的问题。</p>
-<p>三者可以概括为：</p>
-<p>记忆类型</p>
-<p>主要内容</p>
-<p>是否始终进入上下文</p>
-<p>主要用途</p>
-<p>Core Memory</p>
-<p>身份、稳定偏好、重要规则</p>
-<p>是</p>
-<p>保持持续性和行为一致性</p>
-<p>Recall Memory</p>
-<p>历史消息和交互记录</p>
-<p>否，按需查询</p>
-<p>回忆过去的对话</p>
-<p>Archival Memory</p>
-<p>长期知识和归档信息</p>
-<p>否，按需检索</p>
-<p>跨会话查找重要事实</p>
-<p>Letta 的另一个重要设计是 Sleep-time Agent。</p>
-<p>在普通交互中，主 Agent 需要同时处理用户任务和记忆管理，容易增加延迟，也可能因为记忆操作影响正常任务。</p>
-<p>Sleep-time 设计将部分记忆整理工作交给后台 Agent：主 Agent 继续与用户交互，后台 Agent 则分析近期经验、整理信息并更新记忆。</p>
-<p>这种设计将「执行任务」与「整理长期记忆」部分分离。 Letta +2</p>
-<p>与同类的决定性区别：</p>
-<p>LangGraph 主要管理任务执行状态，Letta 则把 Agent 的长期记忆和身份连续性作为核心设计。</p>
-<p>这两者不能混为一谈：</p>
-<p>State 回答「任务目前执行到哪里了」。</p>
-<p>Memory 回答「Agent 长期应该保留什么信息」。</p>
-<p>一个 Agent 可以具有完善的 State，却没有长期记忆；也可以有长期记忆，却不具备复杂的图工作流。</p>
-<p>为什么值得读：</p>
-<p>Letta 是理解长期运行 Agent 的重要案例。它让初学者认识到，记忆不是简单地把对话历史保存进数据库，而是一个包含信息筛选、写入、检索、更新和审计的完整系统。</p>
-<h3 id="4-5-smolagents-把代码本身作为行动">4.5 smolagents：把代码本身作为行动</h3>
-<p>核心抽象：CodeAgent、ToolCallingAgent、Tool</p>
-<p>传统 Tool Calling 通常采用这样的方式：</p>
-<p>模型请求调用工具 A，执行 A；模型读取结果，再请求调用工具 B，执行 B。</p>
-<p>如果任务包含大量连续操作，就可能产生很多轮模型调用。</p>
-<p>smolagents 提供了另一种思路：让模型直接编写 Python 代码，把多个操作组合成一次行动。</p>
-<p>例如，用户要求：</p>
-<p>「读取三个网页，提取价格，计算平均值并比较差异。」</p>
-<p>传统 Agent 可能需要多次调用网页读取工具和计算工具。</p>
-<p>CodeAgent 则可以生成一段 Python 程序，在一次代码执行中完成循环、提取和计算。</p>
-<p>其主要优势是：</p>
-<p>可以用循环处理多个对象。</p>
-<p>可以用条件分支表达复杂逻辑。</p>
-<p>可以组合多个工具。</p>
-<p>减少一些逐步 Tool Calling 带来的模型往返。</p>
-<p>smolagents 同时提供 ToolCallingAgent，支持更传统的工具调用方式。</p>
-<p>与同类的决定性区别：</p>
-<p>传统 Tool Calling 是模型提出一个个结构化工具调用请求；CodeAgent 则将代码视为行动计划，由执行环境运行代码。</p>
-<p>这不只是 API 风格不同，而是把部分控制流从模型的多轮决策转移到了程序执行环境。</p>
-<p>为什么值得读：</p>
-<p>smolagents 的实现相对轻量，适合初学者阅读 Agent Runtime 的基本结构。它能够帮助你理解模型输出、代码执行、工具封装和执行反馈之间的关系。</p>
-<p>但必须强调：模型生成的代码不能直接在宿主机上以无限权限执行。生产环境必须采用隔离的执行环境，限制文件系统、网络、进程、资源和凭证访问。代码执行安全将在后续运行环境篇进一步讨论。</p>
-<h2 id="5-选型决策-不同场景应该选择谁">5. 选型决策：不同场景应该选择谁</h2>
-<h3 id="5-1-按实际任务选择">5.1 按实际任务选择</h3>
-<div class="table-scroll" role="region" aria-label="数据表" tabindex="0"><table><thead><tr><th>你的需求</th><th>优先考虑</th><th>选择理由</th></tr></thead><tbody><tr><td>第一次开发一个简单 Agent</td><td>smolagents、Agno</td><td>上手直接，可以先理解最小执行循环</td></tr><tr><td>构建通用 Agent 应用</td><td>LangChain</td><td>模型、工具和应用集成生态较广</td></tr><tr><td>需要复杂状态机和条件分支</td><td>LangGraph</td><td>State、Node、Edge 和 Checkpoint 提供明确控制</td></tr><tr><td>角色分工明确的多 Agent 工作流</td><td>CrewAI</td><td>Agent、Task、Crew 的概念直观</td></tr><tr><td>研究多 Agent 消息通信</td><td>AgentScope</td><td>消息驱动和分布式协作是重点</td></tr><tr><td>学习多 Agent Handoff</td><td>Swarm</td><td>概念少，适合教学和理解控制权转移</td></tr><tr><td>构建文档问答与知识库</td><td>LlamaIndex、Haystack</td><td>数据接入、索引、检索和 Pipeline 是核心能力</td></tr><tr><td>长期记忆和跨会话 Agent</td><td>Letta</td><td>具有专门的记忆层级和持久化状态</td></tr><tr><td>优化已有 LLM 程序的质量</td><td>DSPy</td><td>Signature、Metric 和 Optimizer 形成可评测优化闭环</td></tr><tr><td>TypeScript / Node.js 应用</td><td>Mastra、VoltAgent</td><td>面向 TS 生态设计</td></tr><tr><td>企业 .NET 存量系统</td><td>优先评估 Microsoft Agent Framework</td><td>微软已将 Semantic Kernel 和 AutoGen 的发展整合到新框架方向</td></tr><tr><td>大模型训练与分布式推理</td><td>ColossalAI</td><td>属于模型基础设施，而不是 Agent 应用框架</td></tr><tr><td>其中有几个选择需要特别说明。</td><td>LlamaIndex 与 Haystack 如何选？</td><td>两者都适合 RAG，但不要仅根据是否支持 Agent 来决定。</td></tr><tr><td>LangChain 与 CrewAI 如何选？</td><td>如果任务本身是一个有明确执行条件的工作流，优先考虑 LangGraph。</td><td>如果任务本身就是多个角色之间的分工协作，可以考虑 CrewAI。</td></tr></tbody></table></div>
-<p>这里不应仅比较项目宣传的性能数字。真实延迟通常由模型 API、工具执行、网络等待和上下文长度共同决定。框架自身的微基准不能代表完整业务的端到端性能。</p>
-<h3 id="5-2-哪些场景明确不应该使用-Agent-框架">5.2 哪些场景明确不应该使用 Agent 框架</h3>
-<p>框架不是所有 LLM 应用的必需品。</p>
-<p>以下情况应该谨慎甚至明确避免引入复杂框架：</p>
-<p>场景一：单次模型调用。</p>
-<p>如果只是输入一段文本，调用模型，再返回结果，直接使用模型 SDK 即可。</p>
-<p>引入 LangChain 或其他完整框架，可能只会增加依赖、配置和调试成本。</p>
-<p>场景二：固定且简单的数据处理流程。</p>
-<p>如果流程始终是：</p>
-<p>读取文件 → 调用模型 → 保存结果</p>
-<p>没有循环、条件分支、动态工具选择和复杂状态，普通函数组合就足够。</p>
-<p>场景三：对确定性和审计要求极高的业务。</p>
-<p>例如资金操作、核心数据库修改、权限变更。</p>
-<p>不要把关键业务决策全部交给 Agent 自主规划。应该由确定性代码定义操作范围、权限和审批条件，模型只负责有限的辅助工作。</p>
-<p>场景四：没有必要的多 Agent 协作。</p>
-<p>如果一个 Agent 已经能完成任务，增加多个角色可能只是增加 Token 消耗、通信开销和错误传播路径。</p>
-<p>场景五：没有评测数据却想自动优化模型。</p>
-<p>此时直接引入 DSPy 并不能解决根本问题。先建立测试样例和评价指标，比先研究优化器更重要。</p>
-<h3 id="5-3-如果只能精读三个项目">5.3 如果只能精读三个项目</h3>
-<p>推荐学习组合</p>
-<p>我的选择是：</p>
-<p>LangChain / LangGraph：理解 Agent 工程的通用抽象。</p>
-<p>Letta：理解长期记忆和持久化 Agent。</p>
-<p>DSPy：理解 LLM 程序的声明式优化。</p>
-<p>这三个项目的价值在于互补，而不是功能覆盖最广。</p>
-<p>阅读顺序</p>
-<p>项目</p>
-<p>要回答的问题</p>
-<p>重点阅读内容</p>
-<p>第一</p>
-<p>LangChain / LangGraph</p>
-<p>Agent 如何运行和控制？</p>
-<p>Agent Loop、Middleware、State、Node、Edge、Checkpoint</p>
-<p>第二</p>
-<p>Letta</p>
-<p>Agent 如何跨会话记住信息？</p>
-<p>Memory Blocks、Recall、Archival、Sleep-time</p>
-<p>第三</p>
-<p>DSPy</p>
-<p>Agent 中的模型程序如何优化？</p>
-<p>Signature、Module、Metric、Optimizer</p>
-<p>在正式精读之前，可以先花少量时间阅读 Swarm 和 smolagents。</p>
-<p>Swarm 帮助理解 Handoff，smolagents 帮助理解最小 Agent Runtime。它们分别从控制权转移和代码行动两个角度建立直觉。</p>
-<p>如果时间只允许读三个项目，没必要把 AutoGen、CrewAI、AgentScope、Agno 等全部逐个读完源码。先掌握这三个不同维度的核心思想，再根据实际开发任务补充其他框架。</p>
-<h2 id="6-坑与局限-框架解决不了的问题">6. 坑与局限：框架解决不了的问题</h2>
-<p>Agent 框架能减少重复工程工作，但也会引入新的复杂性。以下问题在实际开发中尤其值得警惕。</p>
-<h3 id="6-1-框架迭代太快-教程不等于当前-API">6.1 框架迭代太快，教程不等于当前 API</h3>
-<p>典型项目：LangChain、AutoGen、Semantic Kernel。</p>
-<p>LangChain 经历过明显的 API 和抽象调整。早期教程中常见的 Chain、AgentExecutor、旧式 Agent 创建方式，不一定适用于当前版本。</p>
-<p>LangChain 1.0 将核心包收敛到 Agent 开发，把部分旧功能迁移至 langchain-classic。新开发应优先阅读 1.0 文档，不要直接复制早期教程。 langchain.com +1</p>
-<p>微软的情况也需要注意：AutoGen 与 Semantic Kernel 正在向 Microsoft Agent Framework 整合。微软于 2025 年宣布新框架方向，并在 2026 年 2 月公布 Release Candidate 及迁移指引。旧项目的知识仍有学习价值，但新项目不应不加评估地继续采用旧框架。具体维护状态、正式版本及迁移兼容性应以各仓库和官方文档最新声明为准。 Microsoft Agent Framework +1</p>
-<p>建议：</p>
-<p>新项目先检查官方文档的版本和迁移说明。</p>
-<p>锁定依赖版本，不要在生产环境随意升级。</p>
-<p>将业务逻辑与框架 API 分离。</p>
-<p>不要把框架内部 State 或序列化对象当成自己的永久业务数据格式。</p>
-<h3 id="6-2-多-Agent-的-Token-成本可能失控">6.2 多 Agent 的 Token 成本可能失控</h3>
-<p>典型项目：CrewAI、AutoGen、AgentScope、Agno。</p>
-<p>假设一个任务由三个 Agent 完成，每个 Agent 都要调用模型五次，那么一次用户请求可能触发十五次模型调用。</p>
-<p>更麻烦的是，每个 Agent 可能还会读取前序 Agent 的输出。随着上下文不断传递，后续调用的输入 Token 可能越来越多。</p>
-<p>成本不只是 Agent 数量乘以单次调用价格，还包括：</p>
-<p>各 Agent 的系统提示词。</p>
-<p>重复传递的对话历史。</p>
-<p>工具返回的大段文本。</p>
-<p>多轮讨论和反复修订。</p>
-<p>失败重试和循环调用。</p>
-<p>尤其在 AutoGen 式群聊中，如果没有明确的终止条件，多个 Agent 可能反复讨论同一个问题。</p>
-<p>解决方法：</p>
-<p>设置最大模型调用次数。</p>
-<p>设置最大执行轮数和总 Token 预算。</p>
-<p>只传递结构化的必要结果，不传递全部对话。</p>
-<p>对可以并行执行的独立任务设置明确的并发上限。</p>
-<p>为每个任务设计可验证的完成条件。</p>
-<p>多 Agent 的价值应该通过任务质量或执行效率证明，而不是通过 Agent 数量证明。</p>
-<h3 id="6-3-角色设计不等于真正的专业分工">6.3 角色设计不等于真正的专业分工</h3>
-<p>典型项目：CrewAI、Agno。</p>
-<p>给 Agent 起名为 Researcher、Analyst、Reviewer，并不代表它们真的具有不同的专业能力。</p>
-<p>如果三个 Agent 使用相同模型、相似提示词、相同资料，而且没有独立验证机制，那么它们可能只是用不同身份重复生成相似答案。</p>
-<p>更合理的分工应该体现在：</p>
-<p>不同的工具权限。</p>
-<p>不同的数据访问范围。</p>
-<p>不同的任务目标。</p>
-<p>不同的输出 Schema。</p>
-<p>独立的质量检查标准。</p>
-<p>例如，Reviewer 不应该只是重新读一遍报告后回答「看起来不错」，而应该按照预先定义的检查清单验证数据来源、计算结果和结论一致性。</p>
-<h3 id="6-4-记忆不是事实数据库">6.4 记忆不是事实数据库</h3>
-<p>典型项目：Letta。</p>
-<p>Letta 的记忆系统很强大，但也存在一个容易被忽视的问题：Agent 可以把错误的信息写入长期记忆。</p>
-<p>例如，用户在某次对话中随口提出一个假设，Agent 却把它当成稳定偏好保存。之后每次调用，错误信息都可能进入 Core Memory，影响后续判断。</p>
-<p>长期记忆一旦错误地形成，错误就不再局限于单次对话，而可能持续污染后续任务。</p>
-<p>建议：</p>
-<p>区分事实、推测、临时意图和长期偏好。</p>
-<p>为重要记忆记录来源和时间。</p>
-<p>对高影响信息设置人工确认。</p>
-<p>定期审计 Memory Blocks。</p>
-<p>对记忆更新保留历史版本和回滚能力。</p>
-<p>不要把模型生成的总结当成未经验证的用户事实。</p>
-<p>另外，Core Memory、Recall Memory 和 Archival Memory 的语义与数据结构并不完全相同。迁移 Letta 数据时，不能只把它们当成三个普通文本字段。</p>
-<h3 id="6-5-代码执行必须有真正的沙箱">6.5 代码执行必须有真正的沙箱</h3>
-<p>典型项目：smolagents。</p>
-<p>CodeAgent 可以直接生成 Python 代码，确实提高了行动表达能力，但也扩大了攻击面。</p>
-<p>如果代码可以访问宿主机文件系统、环境变量、网络和进程，就可能产生严重后果。</p>
-<p>例如，模型可能：</p>
-<p>读取不应该访问的本地文件。</p>
-<p>将环境变量中的 API Key 发送到外部。</p>
-<p>无限循环消耗计算资源。</p>
-<p>执行危险的系统命令。</p>
-<p>下载并运行未经审查的代码。</p>
-<p>仅仅在 Python 函数外面加一个 try/except，或者限制可导入模块，并不能构成可靠的安全沙箱。</p>
-<p>真正的隔离需要考虑操作系统权限、容器或虚拟机边界、网络策略、文件系统隔离、资源限制和执行超时。</p>
-<p>如果工具涉及真实业务系统，还必须额外设置独立权限和审批。</p>
-<h3 id="6-6-状态和记忆格式可能造成框架锁定">6.6 状态和记忆格式可能造成框架锁定</h3>
-<p>典型项目：LangGraph、Letta、AutoGen。</p>
-<p>框架运行时产生的 State、Checkpoint、消息记录和记忆对象，可能包含框架自己的内部结构。</p>
-<p>一旦业务系统直接依赖这些数据格式，未来迁移就不仅是替换 Python 包，而可能需要：</p>
-<p>转换历史状态。</p>
-<p>迁移消息结构。</p>
-<p>重建任务执行进度。</p>
-<p>转换记忆索引。</p>
-<p>处理无法恢复的历史 Checkpoint。</p>
-<p>解决思路是建立自己的业务数据模型。</p>
-<p>例如，将任务状态设计为独立的 JSON Schema，将 Agent 的工具调用结果保存为业务层结构化事件，而不是把所有东西都交给框架内部对象管理。</p>
-<h3 id="6-7-DSPy-的优势依赖评测质量">6.7 DSPy 的优势依赖评测质量</h3>
-<p>典型项目：DSPy。</p>
-<p>DSPy 优化器需要目标函数。如果 Metric 本身不能反映真实业务质量，优化器可能把程序优化到一个「指标很高，但实际效果很差」的方向。</p>
-<p>例如，问答系统只使用关键词匹配作为指标，优化后模型可能更擅长重复问题中的关键词，却没有真正提高事实准确性。</p>
-<p>此外还要防止训练集与测试集泄漏。</p>
-<p>合理做法是：</p>
-<p>建立有代表性的训练样例。</p>
-<p>使用独立验证集比较优化效果。</p>
-<p>使用独立测试集检查泛化能力。</p>
-<p>对重要任务进行人工抽检。</p>
-<p>记录优化前后的配置和结果。</p>
-<p>DSPy 可以减少提示词优化中的人工试错，但不能替代高质量数据和正确的评价设计。</p>
-<h3 id="6-8-其他项目的边界问题">6.8 其他项目的边界问题</h3>
-<p>项目</p>
-<p>容易忽略的局限</p>
-<p>实际建议</p>
-<p>LlamaIndex</p>
-<p>检索效果取决于文档切分、索引、Embedding 和召回策略，不是接入框架就自动得到高质量 RAG</p>
-<p>单独评测召回率、排序质量和答案忠实度</p>
-<p>Haystack</p>
-<p>Pipeline 组件化并不意味着所有节点都适合并行或无状态执行</p>
-<p>明确组件输入输出及共享资源的生命周期</p>
-<p>AgentScope</p>
-<p>分布式消息传递会带来网络、超时、重复消息和故障恢复问题</p>
-<p>明确消息 ID、幂等性和失败处理</p>
-<p>Mastra</p>
-<p>TypeScript 类型系统不能保证模型返回的内容一定符合预期</p>
-<p>对模型输出和外部输入进行运行时 Schema 校验</p>
-<p>VoltAgent</p>
-<p>可观测性能够展示调用过程，但不能自动判断业务结论是否正确</p>
-<p>将运行追踪与质量评测分开</p>
-<p>Agno</p>
-<p>框架性能宣传或微基准不能代表真实业务端到端延迟</p>
-<p>使用真实模型、工具和并发负载测试</p>
-<p>Semantic Kernel</p>
-<p>旧项目迁移到 Microsoft Agent Framework 可能涉及 API 和运行模型差异</p>
-<p>先做小规模迁移验证，不要假设完全兼容</p>
-<p>AutoGen</p>
-<p>多 Agent 对话容易增加轮数和上下文成本</p>
-<p>为消息路由、轮数和终止条件设置硬限制</p>
-<p>Swarm</p>
-<p>官方明确定位为实验性、教学性框架</p>
-<p>学习原理可以，生产项目应考虑 Agents SDK</p>
-<p>ColossalAI</p>
-<p>与通用 Agent Runtime 的职责不同</p>
-<p>不要因为它出现在 Agent 清单中就将其作为 Agent 框架选型</p>
-<p>其中 Swarm 的官方 README 已明确说明，它是实验性、教学性项目，生产场景应迁移到 OpenAI Agents SDK。 GitHub +1</p>
-<h2 id="7-进阶-从框架使用者转向-Agent-系统设计者">7. 进阶：从框架使用者转向 Agent 系统设计者</h2>
-<h3 id="7-1-进阶-区分-Agent-State-Memory-与-Observability">7.1 进阶：区分 Agent State、Memory 与 Observability</h3>
-<p>初学者容易把所有运行数据统称为「上下文」或「记忆」。实际上，生产级 Agent 至少应该区分三个数据层。</p>
-<p>Agent State：执行状态。</p>
-<p>记录当前任务进行到哪里，例如：</p>
-<p>当前任务 ID。</p>
-<p>当前执行节点。</p>
-<p>已完成的工具调用。</p>
-<p>中间计算结果。</p>
-<p>下一步执行条件。</p>
-<p>是否等待人工审批。</p>
-<p>State 的主要目标是让任务能够继续执行和恢复。</p>
-<p>Memory：长期知识。</p>
-<p>记录未来可能再次使用的信息，例如：</p>
-<p>用户稳定偏好。</p>
-<p>项目背景。</p>
-<p>历史决策。</p>
-<p>已验证的知识。</p>
-<p>长期任务的经验。</p>
-<p>Memory 的主要目标是让未来的 Agent 调用获得必要的历史信息。</p>
-<p>Observability：运行观测数据。</p>
-<p>记录系统究竟发生了什么，例如：</p>
-<p>模型调用时间。</p>
-<p>Token 输入和输出。</p>
-<p>工具调用参数。</p>
-<p>工具执行结果。</p>
-<p>节点耗时。</p>
-<p>错误与重试。</p>
-<p>最终任务状态。</p>
-<p>Observability 的主要目标是让开发者可以调试、分析和评估系统。</p>
-<p>三者的关系：</p>
-<p>数据层</p>
-<p>关注的问题</p>
-<p>典型技术</p>
-<p>State</p>
-<p>任务进行到哪里？</p>
-<p>LangGraph Checkpoint、数据库</p>
-<p>Memory</p>
-<p>Agent 长期应该知道什么？</p>
-<p>Letta Memory、向量数据库</p>
-<p>Observability</p>
-<p>系统实际执行了什么？</p>
-<p>Trace、Log、Metrics</p>
-<p>举个例子：</p>
-<p>用户要求 Agent 制作一份行业研究报告。</p>
-<p>Agent 已经完成资料搜索，但还没有撰写。这是 State。</p>
-<p>Agent 记得用户长期要求报告使用中文、优先引用一手资料。这是 Memory。</p>
-<p>系统记录了本次调用消耗多少 Token、搜索工具执行多久、哪个节点发生了异常。这是 Observability。</p>
-<p>如果将三者混在一起，系统很快就会出现数据冗余、上下文污染和恢复困难。</p>
-<h3 id="7-2-进阶-Agent-的自主性应该由风险决定">7.2 进阶：Agent 的自主性应该由风险决定</h3>
-<p>并不是自主性越强，Agent 就越先进。</p>
-<p>实际设计时，可以将行动划分为三个等级。</p>
-<p>等级</p>
-<p>行动类型</p>
-<p>执行方式</p>
-<p>示例</p>
-<p>L1：低风险</p>
-<p>读取、搜索、整理</p>
-<p>可自动执行</p>
-<p>搜索网页、查询公开文档</p>
-<p>L2：中风险</p>
-<p>生成、修改、准备操作</p>
-<p>执行前后需要校验</p>
-<p>修改草稿、生成代码补丁</p>
-<p>L3：高风险</p>
-<p>不可逆或产生外部影响的操作</p>
-<p>必须受权限与人工审批约束</p>
-<p>删除数据、发送正式邮件、修改生产配置</p>
-<p>这三个等级不是某个框架规定的固定标准，而是一种工程设计方法。</p>
-<p>在 LangGraph 中，可以把人工审批设计为一个明确的节点；在 CrewAI 中，可以通过任务和工具权限限制执行范围；在 smolagents 中，可以限制代码执行环境和可调用工具。</p>
-<p>关键是不要把安全完全寄托在 System Prompt 上。</p>
-<p>例如，Prompt 写着「不要删除用户文件」，并不意味着生成的代码一定不会执行删除操作。</p>
-<p>真正的权限控制必须在 Runtime、工具层和执行环境中落实。</p>
-<p>一个成熟的 Agent 系统应该遵循：</p>
-<p>模型负责提出行动建议，系统负责执行授权判断。</p>
-<p>对于高风险操作，模型可以负责准备参数、生成计划和解释影响，但最终执行必须经过确定性规则和必要的人工确认。</p>
+<pre><code>class ExtractMetrics(dspy.Signature):
+    document: str = dspy.InputField()
+    revenue: float = dspy.OutputField()
+    period: str = dspy.OutputField()</code></pre>
+<p>这定义了一个从财报文档提取营收和期间的接口。</p>
+<p>Signature 描述输入、输出及任务语义；DSPy 的模型适配与模块负责将其转换为实际模型调用。</p>
+<p>与完全手写 Prompt 的不同在于，开发者不必把指令、示例和输出格式的全部实现细节固定在一段字符串中。</p>
+<p>但是，Signature 不会自动解决语义正确性。</p>
+<p>模型完全可能返回一个符合字段类型、但与原文不一致的营收数字。</p>
+<p>因此：</p>
+<p>声明式接口解决的是程序组织问题，不是事实可信度问题。</p>
+<h4 id="4-3-3-Module-如何组成程序">4.3.3 Module 如何组成程序</h4>
+<p>DSPy Module 可以封装不同类型的模型调用。</p>
+<p>例如：</p>
+<p><strong>Predict：</strong>执行基于 Signature 的预测。</p>
+<p><strong>ChainOfThought：</strong>允许模型在生成最终字段前使用推理过程。</p>
+<p><strong>ReAct：</strong>把模型决策与工具使用组织成多步骤过程。</p>
+<p>开发者也可以使用普通 Python 代码组合 Module。</p>
+<p>假设构建一个财报问答程序：</p>
+<pre><code>class FinancialQA(dspy.Module):
+    def __init__(self):
+        self.extract = dspy.Predict(ExtractMetrics)
+        self.answer = dspy.ChainOfThought(
+            "question, metrics -&gt; answer"
+        )
+
+
+    def forward(self, document, question):
+        metrics = self.extract(document=document)
+        return self.answer(
+            question=question,
+            metrics=metrics
+        )</code></pre>
+<p>这是一段示意代码。</p>
+<p><strong>它说明：</strong>模型程序可以分成数据提取和答案生成两个模块，各自具有可检查的输入输出。</p>
+<p>在真实系统中，metrics 通常还需要显式的数据结构、数值校验以及证据来源字段。</p>
+<h4 id="4-3-4-Optimizer-的优化循环">4.3.4 Optimizer 的优化循环</h4>
+<p>DSPy 的优化过程可以抽象为：</p>
+<p>给定一组模型程序参数 θ，例如模块指令、Few-shot 示例配置，可以定义：</p>
+<p>θ* = arg max（θ ∈ Θ） (1/N) Σᵢ₌₁ᴺ M(Pθ(xᵢ), yᵢ)</p>
+<p>其中：</p>
+<ul><li><strong>Pθ：</strong>使用参数 θ 的模型程序。</li>
+<li><strong>xᵢ：</strong>评测输入。</li>
+<li><strong>yᵢ：</strong>参考结果或评价所需数据。</li>
+<li><strong>M：</strong>质量评价函数。</li>
+<li><strong>Θ：</strong>候选程序配置空间。</li></ul>
+<p>这个公式表达的是总体优化目标。实际 Optimizer 不一定穷举所有配置，也不一定直接执行这条公式。</p>
+<p>不同优化方法可能采用示例选择、指令候选生成、模型反馈和迭代搜索等机制。</p>
+<p>例如 GEPA 会利用训练样例产生候选改进，并通过验证过程选择程序；具体优化算法与目标，应以选择的 Optimizer 为准。</p>
+<h4 id="4-3-5-一个更真实的-Metric">4.3.5 一个更真实的 Metric</h4>
+<p>假设程序需要从财报中提取数字，并回答同比增长率。</p>
+<p>仅使用字符串匹配作为指标是不够的。</p>
+<p>合理的评价至少可以分为：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>维度</th><th>检查什么</th><th>失败表现</th></tr></thead><tbody>
+<tr><td>字段完整性</td><td>必填字段是否存在</td><td>缺少期间或营收</td></tr>
+<tr><td>数值正确性</td><td>提取值是否与财报一致</td><td>将百万误读为十亿</td></tr>
+<tr><td>计算正确性</td><td>增长率公式是否正确</td><td>分母或符号错误</td></tr>
+<tr><td>证据忠实度</td><td>结论是否有原始依据</td><td>编造管理层指引</td></tr>
+<tr><td>成本与延迟</td><td>是否超出运行预算</td><td>为微小质量提升增加大量调用</td></tr>
+</tbody></table></div>
+<p>其中部分指标可以用确定性程序评估，部分需要人工标注或辅助判定器。</p>
+<p>如果多个指标冲突，应明确采用加权目标、约束优化，还是分层筛选。</p>
+<p>例如可以先要求数值正确率达到预先设定的验收标准，再在满足条件的方案中比较 Token 成本。</p>
+<p>这通常比把所有维度粗暴相加更符合高风险业务需求。</p>
+<h4 id="4-3-6-DSPy-与-LangGraph-的决定性区别">4.3.6 DSPy 与 LangGraph 的决定性区别</h4>
+<p>LangGraph 的核心问题是：</p>
+<p>「当前 State 下，下一个节点是什么？」</p>
+<p>DSPy 的核心问题是：</p>
+<p>「给定任务和评价标准，怎样配置模型程序才能表现更好？」</p>
+<p>一个系统可以由 LangGraph 控制检索—提取—审核流程，再让 DSPy 优化其中的财报信息提取模块。</p>
+<p>但存在边界：</p>
+<ul><li>动态工具接口变化频繁，优化结果可能很快失效。</li>
+<li>没有稳定任务分布和质量指标，搜索容易过拟合。</li>
+<li>外部检索和真实工具存在噪声，会提高实验成本。</li>
+<li>生产场景的安全要求不能通过优化 Metric 自动得到保证。</li>
+<li>DSPy 不是通用运行编排系统的直接替代品，即使它自身能够构建 ReAct Agent。</li></ul>
+<h4 id="4-3-7-为什么值得精读">4.3.7 为什么值得精读</h4>
+<p>DSPy 值得读，因为它提供了与大部分 Agent 框架不同的视角：</p>
+<p>把模型调用当成可实验、可评估、可优化的软件组件，而不是一次性 Prompt 魔法。</p>
+<p>阅读时重点关注：</p>
+<ul><li>Signature 如何描述任务。</li>
+<li>Module 如何组合多个模型调用。</li>
+<li>Optimizer 究竟修改什么。</li>
+<li>compile 产生什么优化产物。</li>
+<li>Metric 如何影响搜索方向。</li>
+<li>如何区分训练、验证和最终测试，防止数据泄漏。</li></ul>
+<p>应先构建一个有基线和独立测试集的小任务，再研究高级优化器。否则很容易只学会调用 compile，却无法判断结果是否有效。</p>
+<h3 id="4-4-Letta-长期记忆不是保存聊天记录-而是持续维护-Agent-的信息状态">4.4 Letta：长期记忆不是保存聊天记录，而是持续维护 Agent 的信息状态</h3>
+<p><strong>核心抽象：</strong>Agent State、Memory Blocks、Recall、Archival、MemFS、Dreaming。</p>
+<h4 id="4-4-1-从上下文窗口的限制开始">4.4.1 从上下文窗口的限制开始</h4>
+<p>模型的上下文窗口是有限的。</p>
+<p>一个长期工作的 Agent 可能需要处理数月对话、多个项目和大量文档。</p>
+<p>如果每次调用都完整传入全部历史，上下文长度和成本会不断增加，最终超出容量或产生信息干扰。</p>
+<p>最简单的处理方式是截断历史。</p>
+<p>但截断会丢失重要信息。</p>
+<p>第二种方式是对历史做摘要。</p>
+<p>摘要虽然更省 Token，却可能丢失数字、时间、否定词或任务约束。</p>
+<p>Letta 的核心思路，是把「应该记住什么、如何保存、何时读取」变成 Agent 的一项主动能力。</p>
+<h4 id="4-4-2-传统记忆模型-Core-Recall-Archival">4.4.2 传统记忆模型：Core、Recall、Archival</h4>
+<p>Letta 的早期 MemGPT 思路使用了类似计算机存储层次的模型。</p>
+<figure class="agent-diagram"><svg width="100%" viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Letta/MemGPT 三层记忆" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><rect x="150.0" y="8" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="30" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">核心记忆（常驻上下文）</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">persona / human 块，Agent 可自编辑</text><line x1="380.0" y1="62" x2="380.0" y2="84" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="88" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="110" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">召回记忆（可检索）</text><text x="380.0" y="130" text-anchor="middle" font-size="12.5" fill="#666">全部历史对话，按需搜索取回</text><line x1="380.0" y1="142" x2="380.0" y2="164" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="168" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="190" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">归档记忆（向量库）</text><text x="380.0" y="210" text-anchor="middle" font-size="12.5" fill="#666">长期知识，语义检索</text></svg></figure>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>记忆层</th><th>主要保存内容</th><th>进入上下文的方式</th><th>核心代价</th></tr></thead><tbody>
+<tr><td>Core Memory</td><td>身份、稳定规则、重要偏好</td><td>附加的 Memory Blocks 直接进入上下文</td><td>占用固定上下文预算</td></tr>
+<tr><td>Recall Memory</td><td>历史交互记录</td><td>按需查找或检索</td><td>检索开销与历史噪声</td></tr>
+<tr><td>Archival Memory</td><td>长期信息和归档资料</td><td>按需查询外部存储</td><td>召回不足或相关性偏差</td></tr>
+</tbody></table></div>
+<p>例如：</p>
+<ul><li>用户反复确认「研究报告应使用中文」，可以成为 Core Memory 的候选信息。</li>
+<li>一周前用户曾问过什么问题，适合保留在 Recall 中。</li>
+<li>一份详细的行业研究资料，可能适合保存在可检索的长期存储中。</li></ul>
+<p>但需要注意，Core Memory 不等于不可变的系统指令；具体 Memory Block 的读写能力取决于配置。</p>
+<p><strong>传统记忆分层的核心价值是区分：</strong>始终需要看到的信息、可以按需回忆的历史、需要长期检索的知识。</p>
+<h4 id="4-4-3-新的方向-MemFS-与-Dreaming">4.4.3 新的方向：MemFS 与 Dreaming</h4>
+<p>如果只停留在 Core / Recall / Archival 三层，就无法完整理解当前 Letta。</p>
+<p><strong>新版体系进一步采用 MemFS：</strong>由 Git 支持、Agent 可以读取和编辑的记忆文件系统。</p>
+<p>Agent 能通过文件操作维护自己的上下文仓库，而不再只依赖少量结构化文本块。</p>
+<p>MemFS 的关键变化不是把文本换成 Markdown 文件，而是为记忆提供更明确的组织与修改方式：</p>
+<ul><li>记忆可以分散到不同文件。</li>
+<li>Agent 能够有选择地阅读相关文件。</li>
+<li>修改历史可以被版本化和审查。</li>
+<li>不同记忆维护任务可以通过工作树等机制处理并发修改。</li>
+<li>主 Agent 与负责整理记忆的子 Agent 可以分离部分工作。</li></ul>
+<p>Dreaming 则体现了一种异步记忆整理思路：由专门过程从近期活动中提取长期有价值的信息，对现有记忆进行整理、合并或修订。</p>
+<p>当前 Letta 文档将 MemFS 和 Dreaming 作为新版 Agent SDK 的重要特性，同时保留了旧 V1 SDK 的 Memory Blocks 等概念；不同 SDK 的功能覆盖不完全相同。</p>
+<p>因此，学习 Letta 时应当区分经典记忆模型与较新的文件化记忆实现，而不是将它们混成一套固定 API。</p>
+<h4 id="4-4-4-记忆写入的完整数据流">4.4.4 记忆写入的完整数据流</h4>
+<p>假设用户说：</p>
+<p>「今后生成研究报告时，优先引用一手资料。」</p>
+<p>一个合理的记忆系统不应立即把这句话无条件写入所有项目的全局规则。</p>
+<p>更稳健的处理过程是：</p>
+<ul><li>需要明确五件事。</li>
+<li><strong>第一：</strong>判断信息类型。</li>
+<li>它是用户明确要求、临时任务约束、事实陈述，还是模型推测？</li>
+<li>不同类型应该有不同的存储策略。</li>
+<li><strong>第二：</strong>限定适用范围。</li>
+<li>「研究报告优先一手资料」不一定适用于小说写作、翻译或日常聊天。</li>
+<li><strong>第三：</strong>保留来源。</li>
+<li>至少应保存信息来自哪次会话、何时产生、是否由用户明确确认。</li>
+<li><strong>第四：</strong>处理冲突。</li></ul>
+<p>如果用户后来要求「本次只参考公司新闻稿」，系统需要区分临时覆盖与长期偏好变更。</p>
+<p><strong>第五：</strong>允许修订与删除。</p>
+<p>记忆应该是可治理的信息资产，而不是只能不断追加的摘要。</p>
+<h4 id="4-4-5-Letta-的失败模式为什么特殊">4.4.5 Letta 的失败模式为什么特殊</h4>
+<p>普通 Agent 的错误可能只影响本次任务。</p>
+<p>长期记忆系统的错误可能跨会话持续存在。</p>
+<p>假设某次研究中，模型错误地把一个假设当成事实写入记忆。</p>
+<p>未来主 Agent 反复读取这个事实，可能在没有重新验证的情况下不断引用它。</p>
+<p>如果记忆整理过程又将多个历史引用视为独立证据，错误甚至可能得到进一步强化。</p>
+<p>这种现象可以理解为记忆污染的反馈回路：</p>
+<ul><li>错误提取 → 持久写入 → 重复读取 → 被误当成可信事实 → 再次写入。</li>
+<li>版本管理可以帮助恢复修改历史，但不能自动识别内容真假。</li>
+<li>Dreaming 可以改善记忆整理，也会引入新的模型判断与写入风险。</li>
+<li>对于重要记忆，应考虑来源追踪、结构化置信状态、人工确认、差异审查以及回滚机制。</li></ul>
+<h4 id="4-4-6-与-LangGraph-LlamaIndex-的区别">4.4.6 与 LangGraph、LlamaIndex 的区别</h4>
+<p>LangGraph Checkpoint 主要回答：这次执行运行到哪里？</p>
+<p>Letta Memory 主要回答：跨越多次执行后，Agent 应当保留什么信息？</p>
+<p>LlamaIndex 则常用于回答：外部文档中的相关信息如何被检索出来？</p>
+<p>这三个问题可以在同一系统中同时存在。</p>
+<p>例如，一个研究 Agent：</p>
+<ul><li>用 LangGraph 保存本次报告任务的执行进度。</li>
+<li>用 Letta 维护长期的研究习惯和项目背景。</li>
+<li>用 LlamaIndex 检索公司公告和财报。</li></ul>
+<p>但这种组合不意味着需要三个框架。</p>
+<p>如果只是普通文档问答，并不需要 Agent 主动修改长期记忆，数据库加检索系统就可能足够。</p>
+<h4 id="4-4-7-为什么值得精读">4.4.7 为什么值得精读</h4>
+<p>Letta 值得精读，因为它把记忆管理提升到系统设计层面。</p>
+<p>推荐阅读顺序：</p>
+<ul><li>经典 MemGPT 的分层上下文思想。</li>
+<li>Memory Blocks 与跨会话状态的关系。</li>
+<li>Recall、Archival 的检索边界。</li>
+<li>MemFS 的文件组织和版本化机制。</li>
+<li>Dreaming 的整理流程、写入权限和冲突处理。</li>
+<li>记忆错误时如何审计、回滚及重新验证。</li>
+<li>读完后真正应该掌握的，不是几个记忆 API，而是长期信息的生命周期设计。</li></ul>
+<h3 id="4-5-smolagents-让模型通过程序表达行动-但必须重建执行边界">4.5 smolagents：让模型通过程序表达行动，但必须重建执行边界</h3>
+<p><strong>核心抽象：</strong>CodeAgent、ToolCallingAgent、Executor、Tool。</p>
+<h4 id="4-5-1-Tool-Calling-的一个隐含代价">4.5.1 Tool Calling 的一个隐含代价</h4>
+<p>假设需要抓取五个网页，提取价格并计算平均值。</p>
+<p>传统的逐步 Tool Calling 可能是：</p>
+<p>模型请求读取网页 A → 获得结果 → 请求网页 B → 获得结果 → 重复 → 请求计算 → 生成答案。</p>
+<p>如果每个操作都需要模型重新决策，会增加模型调用次数与等待时间。</p>
+<p>CodeAgent 则允许模型表达：</p>
+<pre><code>prices = []
+
+
+for url in urls:
+    page = fetch_page(url)
+    prices.append(extract_price(page))
+
+
+average = sum(prices) / len(prices)</code></pre>
+<p>代码可以把循环和计算交给确定性执行器。</p>
+<p>因此，smolagents 的核心思路不是简单地「支持 Python 工具」，而是把代码作为模型生成的行动语言。</p>
+<h4 id="4-5-2-控制流发生了什么变化">4.5.2 控制流发生了什么变化</h4>
+<p>传统 ToolCallingAgent 的一轮行动：</p>
+<p>模型 → 结构化 Tool Call → Runtime → 单个或一组工具结果 → 模型。</p>
+<p>CodeAgent 的一轮行动：</p>
+<ul><li>模型 → 代码文本 → 执行器 → 多个程序操作 → 执行结果 → 模型。</li>
+<li>差异在于控制流的归属。</li>
+<li>在 Tool Calling 中，通常由 Runtime 调度每次明确的工具请求。</li>
+<li>在 CodeAgent 中，模型生成的程序可以自行控制代码内部的循环、分支、变量与中间计算。</li></ul>
+<p>这减少了某些模型决策往返，但不保证任何任务都更快。</p>
+<p>如果任务只有一次工具调用，生成和执行 Python 代码可能反而增加复杂度。</p>
+<p>如果代码频繁出错，模型还需要反复修复和重试，原本节省的调用次数就可能被抵消。</p>
+<h4 id="4-5-3-代码行动为何具有更高表达能力">4.5.3 代码行动为何具有更高表达能力</h4>
+<p>程序可以高效表达三种传统工具调用不便描述的操作：</p>
+<ul><li><strong>循环：</strong>对大量同构对象重复执行相同操作。</li>
+<li><strong>中间计算：</strong>对结果做过滤、聚合、排序和统计。</li>
+<li><strong>组合逻辑：</strong>先判断，再调用多个工具，并根据中间结果处理异常。</li></ul>
+<p>但程序表达能力越强，执行权限与攻击面也越大。</p>
+<p>当模型能生成任意代码时，安全问题不再局限于某个工具的参数。</p>
+<p>还必须考虑导入模块、文件系统、网络访问、进程创建、CPU 与内存消耗，以及代码能否读取敏感凭证。</p>
+<h4 id="4-5-4-执行器不等于安全沙箱">4.5.4 执行器不等于安全沙箱</h4>
+<p>smolagents 支持不同代码执行方式，包括本地执行及外部隔离环境。</p>
+<p>但不能把「受限制的 Python 解释器」与「经过安全隔离的沙箱」画等号。</p>
+<p>本地执行环境即使限制部分导入或语法，也不应被视为完整的恶意代码隔离边界。</p>
+<p>对于不可信代码，应优先采用具有明确隔离能力的执行环境，控制：</p>
+<ul><li>文件系统挂载和读写范围。</li>
+<li>网络出口和可访问的目标域名。</li>
+<li>环境变量及密钥暴露。</li>
+<li>CPU、内存、磁盘与运行时间。</li>
+<li>容器或虚拟机权限。</li>
+<li>代码执行后的产物读取与清理。</li></ul>
+<p>Hugging Face 的安全执行文档也明确区分本地执行与 Docker、E2B 等外部沙箱方式。</p>
+<p>更进一步，工具本身可能通过远程 API 执行敏感操作。</p>
+<p>即使生成的 Python 代码处于沙箱中，如果沙箱可以通过一个拥有管理员权限的工具删除生产数据库，风险仍然存在。</p>
+<p>所以安全边界必须覆盖代码执行器和工具服务两端。</p>
+<h4 id="4-5-5-与传统框架的决定性区别">4.5.5 与传统框架的决定性区别</h4>
+<p>smolagents 重点回答：</p>
+<p>「模型的行动究竟应该表示为结构化工具请求，还是可执行程序？」</p>
+<p>LangGraph 主要回答：</p>
+<p>「执行流程如何组织、暂停和恢复？」</p>
+<p>两者不处于完全相同的层级。</p>
+<p>一个应用可以把 CodeAgent 封装成图中的某个受控节点，但必须处理沙箱生命周期、执行状态和外部副作用。</p>
+<p>如果不需要复杂计算，也不允许执行代码，那么 ToolCallingAgent 或直接函数调用通常更容易审计。</p>
+<h4 id="4-5-6-为什么值得读">4.5.6 为什么值得读</h4>
+<p>smolagents 是理解 Agent Runtime 的优质入门材料。</p>
+<p>重点不在于记忆所有 API，而在于阅读：</p>
+<ul><li>模型输出如何被解析为行动。</li>
+<li>工具如何注册和暴露给模型。</li>
+<li>CodeAgent 如何维护执行步骤与变量。</li>
+<li>执行结果和异常如何进入下一轮模型上下文。</li>
+<li>最大步骤数如何限制循环。</li>
+<li>执行器如何隔离代码，以及隔离边界在哪里。</li></ul>
+<p>它尤其适合作为 LangGraph 之前的热身项目：先理解模型与行动如何连接，再理解大型 Runtime 为什么需要状态图和持久化。</p>
+<h2 id="5-选型决策-先决定谁控制流程-再决定使用哪个框架">5. 选型决策：先决定谁控制流程，再决定使用哪个框架</h2>
+<h3 id="5-1-先判断是否真的需要-Agent">5.1 先判断是否真的需要 Agent</h3>
+<p>选型的第一步不是比较 LangGraph、CrewAI 和 Agno，而是判断任务是否需要模型参与动态决策。</p>
+<p>可以按照以下顺序缩小选择范围。</p>
+<p><strong>第一问：</strong>步骤是否固定？</p>
+<p>如果始终是读取文件、提取字段、计算和写入数据库，那么使用普通程序和少量模型调用即可。</p>
+<p>即使其中某一步调用了 LLM，也不代表需要 Agent。</p>
+<p><strong>第二问：</strong>是否需要动态工具选择？</p>
+<p>如果模型必须根据中间结果决定下一步行动，可以引入轻量 Agent Loop。</p>
+<p>但有动态工具调用，也不意味着必须引入完整的图编排系统。</p>
+<p><strong>第三问：</strong>是否需要中断、审批和恢复？</p>
+<p>如果任务可能跨越多个进程生命周期，或者必须等待人工审批，应该优先评估持久化工作流。</p>
+<p><strong>第四问：</strong>是否确实需要多个 Agent？</p>
+<p>如果多个职责拥有不同权限、不同模型、独立评测标准，拆分才有明确价值。</p>
+<p>如果只是给同一个模型分配三个角色名称，不足以构成多 Agent 的技术理由。</p>
+<p><strong>第五问：</strong>瓶颈到底在哪里？</p>
+<p>如果瓶颈是检索，优先改进数据管道；如果是长期信息丢失，研究 Memory；如果是特定模型步骤质量不稳定，建立评测并考虑 DSPy。</p>
+<p>不要试图让一个编排框架替代全部组件。</p>
+<h3 id="5-2-可以直接用于项目评审的选型矩阵">5.2 可以直接用于项目评审的选型矩阵</h3>
+<p>以下是工程初筛规则，不是经过基准测试验证的性能阈值。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>场景与可操作判据</th><th>优先方案</th><th>明确不优先选择</th></tr></thead><tbody>
+<tr><td>单次模型调用，或固定、短小的数据处理流程</td><td>模型 SDK + 普通函数</td><td>完整多 Agent 框架</td></tr>
+<tr><td>动态工具选择，但状态简单、运行时间短</td><td>轻量 Agent Loop、smolagents、Agno</td><td>复杂的分布式编排</td></tr>
+<tr><td>多分支、多次循环、跨进程恢复、人工审批</td><td>LangGraph、CrewAI Flow、Mastra Workflow</td><td>仅靠长对话维护流程</td></tr>
+<tr><td>角色之间存在独立权限、工具或验收标准</td><td>CrewAI、AgentScope 或显式图编排</td><td>无实际分工的多角色群聊</td></tr>
+<tr><td>任务以知识检索和证据组织为主</td><td>LlamaIndex、Haystack</td><td>先引入长期记忆系统解决检索问题</td></tr>
+<tr><td>Agent 跨会话长期工作，需维护可修改的项目知识</td><td>Letta，或自建受控 Memory 层</td><td>仅靠不断增长的 Chat History</td></tr>
+<tr><td>已有可复现评测集，特定模型模块质量不足</td><td><a href="https://github.com/stanfordnlp/dspy">DSPy</a></td><td>没有 Metric 就直接自动优化</td></tr>
+<tr><td>TypeScript 全栈项目，需要状态化工作流</td><td>Mastra、VoltAgent</td><td>仅为使用流行框架而引入 Python 服务</td></tr>
+<tr><td>已有 Microsoft 企业技术栈</td><td>评估 Microsoft Agent Framework</td><td>直接按旧 AutoGen 教程新建系统</td></tr>
+<tr><td>模型生成代码并执行计算或文件操作</td><td>smolagents + 隔离执行环境，或专用 Coding Agent</td><td>在业务服务器直接执行不可信代码</td></tr>
+</tbody></table></div>
+<h3 id="5-3-几组容易误选的项目">5.3 几组容易误选的项目</h3>
+<p>LangGraph 还是 CrewAI？</p>
+<p>不要仅看有没有多个 Agent。</p>
+<p>真正的判断标准是流程的主导抽象。</p>
+<p>如果业务可以明确表示成：</p>
+<p>State → 条件判断 → 节点 → 状态更新</p>
+<p>而恢复、并行和审批边界又非常重要，优先评估 LangGraph。</p>
+<p>如果业务天然以一组任务产物组织，并希望复用 Research Crew、Review Crew 等工作单元，CrewAI 可以更贴近开发方式。</p>
+<p>但当前 CrewAI 也提供 Flow，因此「需要显式工作流就一定不能选 CrewAI」并不成立。</p>
+<p><strong>结论反转的条件是：</strong>团队能否以较低复杂度在 CrewAI Flow 中实现所有必要的状态与恢复要求。</p>
+<p>如果能，就没有必要因为 LangGraph 更底层而强行迁移。</p>
+<p>LlamaIndex 还是 Haystack？</p>
+<p>两者都不应被简化成「带 Agent 的 RAG 库」。</p>
+<p>LlamaIndex 的典型优势是围绕数据表示、索引、Retriever 和 Query Engine 构建知识访问路径，并通过 Workflow 组织更复杂的应用。</p>
+<p>Haystack 的 Pipeline 更强调具有明确输入输出契约的 Component 连接，支持条件路由和受控循环，也可以把 Agent 放入 Pipeline。</p>
+<p>因此可以用一个实际问题判断：</p>
+<p>「我主要在管理复杂的知识访问方式，还是在组合一套具有清晰接口的数据处理管道？」</p>
+<p>前者优先评估 LlamaIndex，后者优先评估 Haystack。</p>
+<p>不过，两者都能覆盖对方的部分使用场景。最终应使用同一批文档和查询比较召回质量、组件可替换性、诊断便利性与运行成本，而不是根据概念标签直接下结论。</p>
+<p>Mastra 还是 VoltAgent？</p>
+<p>两者都是 TypeScript 生态项目，不应将 VoltAgent 简化为纯 Tracing 工具。</p>
+<p>VoltAgent 同样提供 Agent、Tool、Workflow、Hooks 等开发抽象；Mastra 也不仅仅是工作流执行器，还包含 Memory、Storage、评测与观测能力。</p>
+<p>真正值得考察的区别是：</p>
+<ul><li>工作流状态如何定义、保存和恢复？</li>
+<li>工具与模型提供商的集成是否符合既有技术栈？</li>
+<li>可观测性依赖什么后端和部署方式？</li>
+<li>自定义 Hooks 是否能覆盖权限与审计需求？</li>
+<li>与现有 Web 服务、队列、数据库的集成成本如何？</li></ul>
+<p>如果团队已经有完整的 OpenTelemetry 与内部监控体系，某个框架内置观测平台的价值可能下降。</p>
+<p>如果团队缺乏现成工具，集成观测能力反而可能成为重要选择因素。</p>
+<h3 id="5-4-用可测量的指标替代-性能更好">5.4 用可测量的指标替代「性能更好」</h3>
+<p>至少建立五组评审指标。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>维度</th><th>建议测量什么</th><th>需要特别注意</th></tr></thead><tbody>
+<tr><td>任务质量</td><td>完成率、事实错误率、人工返工率</td><td>相同测试集和质量标准</td></tr>
+<tr><td>延迟</td><td>端到端 p50 / p95、模型调用次数、关键路径耗时</td><td>分清模型、工具与框架开销</td></tr>
+<tr><td>成本</td><td>每个成功任务的 Token、工具、检索与计算成本</td><td>不能只统计成功运行</td></tr>
+<tr><td>可控性</td><td>审批覆盖率、失败恢复率、重复副作用次数</td><td>需要故障注入测试</td></tr>
+<tr><td>运维与生态</td><td>依赖升级成本、追踪能力、开发调试时间</td><td>实测目标语言和部署环境</td></tr>
+</tbody></table></div>
+<p>成本指标可以定义为：</p>
+<p>C_success = C_all_attempts / N_successful_tasks</p>
+<p>这里的分子应包括成功、失败、重试和评测产生的成本。</p>
+<p>假设某方案单次请求很便宜，但经常失败，需要多次重新执行，那么按「一次成功任务」计算的成本可能反而更高。</p>
+<p>同样，延迟应区分总耗时与关键路径耗时。</p>
+<p>并行运行三个检索 Agent，理论上可能降低墙钟时间，却可能增加总 Token 和 API 开销。</p>
+<p>不存在脱离真实模型、工具、网络、上下文长度和任务分布的通用最快框架。</p>
+<h3 id="5-5-团队规模与选型复杂度">5.5 团队规模与选型复杂度</h3>
+<p>团队规模不直接决定框架，但会影响能够承担的维护成本。</p>
+<p>以下只是工程启发式，而不是严格人数门槛。</p>
+<p>个人或 1–3 人团队：</p>
+<p>优先减少框架数量，使用直接 SDK 或一个主要 Runtime。只有出现明确瓶颈，再增加专门组件。</p>
+<p>4–8 人团队：</p>
+<p>如果已经出现多个可复用 Agent、工具权限、跨项目工作流，可以建立共享的数据契约、工具注册规范和执行追踪。</p>
+<p>更大的跨职能团队：</p>
+<p>重点转向框架版本管理、租户隔离、权限、状态迁移、发布审批、成本归集和事故恢复。</p>
+<p>但即使是大型团队，固定的业务流程也未必需要 Agent。</p>
+<p>真正推动架构升级的不是开发者人数，而是执行复杂度、协作边界以及可靠性要求。</p>
+<h3 id="5-6-如果只能精读三个项目">5.6 如果只能精读三个项目</h3>
+<p>默认推荐保持为：</p>
+<p>01 LangChain / LangGraph：先学执行</p>
+<p>重点理解 Agent Loop、Middleware、State Graph、Reducer、Checkpoint 和恢复语义。</p>
+<p>它回答「系统如何执行」。</p>
+<p><strong>02 Letta：</strong>再学长期状态</p>
+<p>重点理解记忆分层、MemFS、Dreaming、记忆更新与审计。</p>
+<p>它回答「系统应该长期保留什么」。</p>
+<p><strong>03 DSPy：</strong>最后学优化</p>
+<p>重点理解 Signature、Module、Metric、Optimizer 和样本外评测。</p>
+<p>它回答「如何系统性提升模型程序的表现」。</p>
+<p>这三个项目不追求覆盖全部 Agent 功能，而是覆盖三个互补问题：执行、长期信息和质量优化。</p>
+<p>建议在正式精读前，用 smolagents 了解最小运行循环，再用 Swarm 了解 Handoff。它们是短时间建立直觉的辅助材料。</p>
+<p>不过，这个推荐有明确适用边界：</p>
+<p><strong>主要研究多 Agent 通信协议：</strong>可以用 AgentScope 替换 Letta。</p>
+<p><strong>主要开发角色化业务协作：</strong>可以用 CrewAI 替换 DSPy。</p>
+<p>工作环境完全以 TypeScript 为主：可以用 Mastra 替换 LangGraph，并继续保留执行状态的学习目标。</p>
+<p><strong>没有任何评测样例：</strong>DSPy 仍然值得学习，但实际落地优先级应低于建立评测基线。</p>
+<p>如果只能精读两个，默认选择 LangGraph + Letta；若工作重心是可评测的短任务与模型质量优化，则改为 LangGraph + DSPy。</p>
+<h2 id="6-坑与局限-区分项目实现问题与架构固有代价">6. 坑与局限：区分项目实现问题与架构固有代价</h2>
+<h3 id="6-1-框架迭代和迁移风险">6.1 框架迭代和迁移风险</h3>
+<p>最典型的是 LangChain、AutoGen 和 Semantic Kernel。</p>
+<p>LangChain 的问题在于历史 API、教程和当前架构可能不一致。</p>
+<p><strong>AutoGen 的问题更明确：</strong>原仓库已经归档，不能作为积极维护的新项目主框架假设。</p>
+<p>Semantic Kernel 则应区分「继任方向已经明确」与「所有历史组件都已停止服务」。两者不是同一事实。</p>
+<p>这三类都属于具体项目生命周期风险，不能简单归结为 Agent 架构本身不可维护。</p>
+<p>新项目应建立依赖锁定、迁移文档检查与兼容性测试，而不是让业务逻辑直接绑定大量框架内部对象。</p>
+<p>还应特别关注软件供应链风险。</p>
+<p>微软官方在 2026 年 11 月披露，Microsoft Agent Framework 的 Python 元包曾有两个未经授权发布的版本 1.26.1、1.26.2，包含窃取凭证的代码，随后被移除。官方说明受影响的是相关发布包，不是源代码仓库，也不代表框架被终止。受影响环境需要重建并轮换可能暴露的凭证。</p>
+<p>这说明即使框架本身架构合理，仍然需要锁文件、依赖来源验证、构建环境隔离和安全公告监控。</p>
+<h3 id="6-2-多-Agent-成本为什么容易被低估">6.2 多 Agent 成本为什么容易被低估</h3>
+<p>这属于多 Agent 编排的固有代价，而非 CrewAI 或 AutoGen 独有的问题。</p>
+<p>设每个模型调用的输入、输出 Token 为 Iᵢ, Oᵢ，对应单位价格为 pᵢⁱⁿ, pᵢᵒᵘᵗ，那么总模型成本为：</p>
+<p>C_LLM = Σᵢ₌₁ⁿ (Iᵢ pᵢⁱⁿ + Oᵢ pᵢᵒᵘᵗ)</p>
+<p>这只是总成本的一部分，还要加上工具执行、检索、重试、计算和存储成本。</p>
+<p>更容易忽略的是上下文复制。</p>
+<p>假设一个群聊系统有 m 个参与者，每轮发言新增 k 个 Token，且每次调用都重新发送此前所有群聊内容。</p>
+<p>在简化情况下，总历史输入量近似与调用次数的平方成正比：</p>
+<p>Σⱼ₌₁ᵐ jk = km(m + 1) / 2</p>
+<p>这只是说明增长机制的教学模型，真实框架还可能使用截断、摘要、缓存和选择性路由。</p>
+<p><strong>但结论很重要：</strong>多 Agent 的费用可能不仅随着参与者数量线性增长，还可能因为重复传递上下文而加速增长。</p>
+<p>AgentScope、AutoGen 式消息协作尤其需要限制轮数、消息大小和参与者范围；CrewAI 的多角色任务也需要限制重复上下文传递。</p>
+<h3 id="6-3-角色分工可能只是在复制同一种错误">6.3 角色分工可能只是在复制同一种错误</h3>
+<p>这是以角色为中心的架构固有问题，CrewAI、Agno 的团队功能都可能遇到。</p>
+<p>假设三个 Agent 使用相同模型、相同数据和相似提示词：</p>
+<ul><li>Researcher 给出错误的营收。</li>
+<li>Analyst 基于错误营收计算。</li>
+<li>Reviewer 因为共享相同上下文，认可前两者结论。</li>
+<li>三个 Agent 看似相互验证，实际上具有高度相关的错误来源。</li></ul>
+<p>这种设计无法形成真正独立的证据检查。</p>
+<p>更有效的分工应当建立在不同职责与验证路径上。</p>
+<p>例如，Reviewer 不重新生成营收，而是直接读取财报中的表格，并用确定性计算程序重新核对数值。</p>
+<p>只有当新增 Agent 提供了新的工具权限、独立证据、专业能力或检查路径时，它才可能带来值得支付的质量提升。</p>
+<h3 id="6-4-记忆越持久-错误的持续时间也可能越长">6.4 记忆越持久，错误的持续时间也可能越长</h3>
+<p>这是长期记忆架构固有的问题，Letta 是典型研究对象。</p>
+<p>Letta 的具体项目风险在于记忆表示、SDK、存储方式和迁移机制发生演进，历史实现未必能直接迁移到新的 MemFS。</p>
+<p>长期记忆的固有风险则是：</p>
+<ul><li>错误信息被持久保留。</li>
+<li>旧信息在时间变化后失效。</li>
+<li>私密信息被错误共享。</li>
+<li>不同会话修改同一记忆，产生冲突。</li>
+<li>记忆摘要丢失重要限定条件。</li>
+<li>不能因为记忆系统提供 Git 历史或可编辑 Memory Block，就假设这些风险已经消失。</li>
+<li>需要把记忆写入看成一种受治理的数据修改操作。</li></ul>
+<h3 id="6-5-代码行动扩大了攻击面">6.5 代码行动扩大了攻击面</h3>
+<p>这是 smolagents CodeAgent 所体现的架构固有代价。</p>
+<p>具体实现可以支持更安全的执行器，但仍必须验证隔离强度。</p>
+<p>风险不止是模型生成恶意代码，还包括模型受到网页、仓库文件或工具结果中的恶意指令诱导。</p>
+<p>因此，代码执行的安全机制必须与 Prompt 无关：</p>
+<p>沙箱隔离、最小权限、网络限制、资源配额、凭证隔离以及高风险工具的独立授权，缺一不可。</p>
+<h3 id="6-6-抽象泄漏与框架锁定">6.6 抽象泄漏与框架锁定</h3>
+<p>框架有时会让应用看起来只需要处理统一的 Agent 和 Tool 对象。</p>
+<p>但底层模型提供商对工具调用、并行调用、结构化输出、上下文长度和错误响应的支持存在差异。</p>
+<p>这些差异最终可能穿透抽象层。</p>
+<p>例如：</p>
+<p>LangChain 适配多模型，不代表不同模型调用行为完全一致。</p>
+<p>Mastra、VoltAgent 的 TypeScript 类型检查，不能证明模型内容在语义上正确。</p>
+<p>LlamaIndex 的统一检索接口，不能消除不同索引与排序系统的质量差异。</p>
+<p>CrewAI 的统一 Task 输出，不能保证不同 Agent 具有相同的失败语义。</p>
+<p>抽象泄漏不是某个项目质量差的充分证据，而是跨系统封装的普遍代价。</p>
+<p>长期锁定的风险则主要来自持久化数据。</p>
+<p>LangGraph 的 Checkpoint、Letta 的记忆结构、CrewAI 的执行状态、各种框架的消息序列化格式，都可能包含私有数据结构。</p>
+<p>一旦直接将其作为永久业务数据格式，未来迁移就不仅是修改 Import。</p>
+<p>更合理的做法是保留框架之外的业务 Schema、持久化操作记录和可重放的业务事件。</p>
+<h3 id="6-7-其他项目需要点名的具体边界">6.7 其他项目需要点名的具体边界</h3>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>项目</th><th>具体风险或局限</th><th>需要验证什么</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/run-llama/llama_index">LlamaIndex</a></td><td>索引和 Query Engine 封装可能掩盖检索失败原因</td><td>Chunk、召回、重排、引用忠实度</td></tr>
+<tr><td><a href="https://github.com/deepset-ai/haystack">Haystack</a></td><td>Pipeline 循环、条件路由和组件数据契约需要严格控制</td><td>循环上限、类型契约、资源生命周期</td></tr>
+<tr><td><a href="https://github.com/agentscope-ai/agentscope">AgentScope</a></td><td>多 Agent 消息机制可能引入额外格式转换、路由和异步状态问题</td><td>消息身份、路由、终止与取消</td></tr>
+<tr><td><a href="https://github.com/agno-agi/agno">Agno</a></td><td>集成度高不等于所有组件都适合业务需求</td><td>模型适配、存储、实际成本和版本兼容</td></tr>
+<tr><td><a href="https://github.com/mastra-ai/mastra">Mastra</a></td><td>Durable Workflow 依赖具体存储和运行配置</td><td>进程重启、故障恢复、并发冲突</td></tr>
+<tr><td><a href="https://github.com/VoltAgent/voltagent">VoltAgent</a></td><td>Tracing 能展示运行事件，却不能直接证明答案正确</td><td>Trace 完整性、质量评测、数据脱敏</td></tr>
+<tr><td><a href="https://github.com/microsoft/semantic-kernel">Semantic Kernel</a></td><td>新旧框架间的 API 与运行模型可能不兼容</td><td>目标语言 SDK 和迁移样例</td></tr>
+<tr><td><a href="https://github.com/microsoft/autogen">AutoGen</a></td><td>已归档的原项目存在长期维护与安全修复风险</td><td>迁移到 Microsoft Agent Framework 的路径</td></tr>
+<tr><td><a href="https://github.com/openai/swarm">Swarm</a></td><td>极简的无持久状态设计不承担完整生产运行责任</td><td>学习 Handoff；生产优先评估 Agents SDK</td></tr>
+<tr><td><a href="https://github.com/hpcaitech/ColossalAI">ColossalAI</a></td><td>属于另一架构层，不应被当作通用 Agent Runtime</td><td>是否真的需要训练或推理基础设施</td></tr>
+</tbody></table></div>
+<p>维护状态属于项目事实，必须按特定日期核查；抽象泄漏、成本增长、模型不确定性则属于架构层面的长期问题。</p>
+<p>这两类问题不能混为一谈。</p>
+<h2 id="7-进阶-从使用框架到设计可靠的-Agent-Runtime">7. 进阶：从使用框架到设计可靠的 Agent Runtime</h2>
+<h3 id="7-1-进阶-持久化执行不等于恰好执行一次">7.1 进阶：持久化执行不等于恰好执行一次</h3>
+<p>Checkpoint、Retry、Interrupt 和 Resume 经常被放在同一个功能列表中，但它们对应不同的执行语义。</p>
+<p>要真正理解一个 Agent Framework 的可靠性，必须回答：</p>
+<p>系统崩溃后，哪些操作可能再次发生？</p>
+<h4 id="7-1-1-至少一次执行与恰好一次效果">7.1.1 至少一次执行与恰好一次效果</h4>
+<p>考虑一个 Agent 负责审核并发送研究报告。</p>
+<p>工作流是：</p>
+<ul><li>准备报告 → 人工审批 → 发送邮件 → 保存发送状态。</li>
+<li>假设邮件服务器已经成功接收邮件，但 Agent 进程在保存发送状态前崩溃。</li>
+<li>恢复时，系统可能只看到「邮件尚未标记为已发送」。</li>
+<li>此时重新执行发送操作，就会产生重复邮件。</li>
+<li>即使工作流框架能够准确恢复到某个 Checkpoint，这个问题仍然存在。</li></ul>
+<p>原因在于：</p>
+<ul><li>工作流内部的状态提交，与外部系统的操作提交，不属于同一个原子事务。</li>
+<li>可以区分三种情况。</li></ul>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>语义</th><th>意义</th><th>对外部操作的影响</th></tr></thead><tbody>
+<tr><td>At-most-once</td><td>操作最多尝试一次</td><td>可能因故障而丢失</td></tr>
+<tr><td>At-least-once</td><td>失败后允许重试</td><td>可能重复产生副作用</td></tr>
+<tr><td>Effectively-once</td><td>通过幂等与状态协调实现业务效果去重</td><td>依赖外部系统和业务设计</td></tr>
+</tbody></table></div>
+<p>第三种并不意味着框架提供了跨所有系统的原子事务。</p>
+<p>它通常是多个机制组合后的业务效果保证。</p>
+<h4 id="7-1-2-幂等键必须先于副作用持久化">7.1.2 幂等键必须先于副作用持久化</h4>
+<p>一个常见错误是：</p>
+<pre><code>def send_report(state):
+    key = generate_uuid()
+    email_api.send(
+        report=state["report"],
+        idempotency_key=key
+    )
+    return {"sent": True}</code></pre>
+<p>问题在于，如果发送成功后进程崩溃，下次运行可能生成新的 UUID。</p>
+<p>外部服务无法识别这是同一项操作。</p>
+<p>更合理的设计是根据稳定的业务标识生成操作键：</p>
+<pre><code>key = f"send-report:{report_id}:{revision}"</code></pre>
+<p>这个键必须在重试时保持相同。</p>
+<p>如果外部服务支持真正的幂等请求，就可以识别重复操作。</p>
+<p>如果不支持，需要建立自己的操作账本，或者先查询外部服务状态。</p>
+<p>一种实用的执行状态机是：</p>
+<ul><li>其中 UNKNOWN 非常重要。</li>
+<li>网络超时不等于操作失败。</li>
+<li>程序没有收到成功响应，也不代表外部系统没有完成操作。</li></ul>
+<p>如果不保留 UNKNOWN 状态，系统就容易把不确定结果误判成失败，从而盲目重试。</p>
+<h4 id="7-1-3-Transactional-Outbox-的作用">7.1.3 Transactional Outbox 的作用</h4>
+<p>如果任务需要同时写业务数据库并触发外部事件，可以考虑 Transactional Outbox 模式。</p>
+<p>例如，审批完成后：</p>
+<ul><li>在一个数据库事务中，将报告状态更新为 APPROVED。</li>
+<li>在同一个事务中写入待发送事件。</li>
+<li>独立 Worker 读取事件并发送邮件。</li>
+<li>成功后更新事件处理状态。</li>
+<li>发生故障时，Worker 根据同一操作标识重试或核查。</li></ul>
+<p>这样可以避免「业务状态已经更新，但待执行事件完全丢失」的问题。</p>
+<p>不过，Outbox 本身不能保证外部邮件绝不重复。消息投递与外部副作用仍需要幂等、去重或业务补偿机制。</p>
+<p>这是数据库事务和外部 API 之间的一条基本边界。</p>
+<h4 id="7-1-4-图并行也有一致性问题">7.1.4 图并行也有一致性问题</h4>
+<p>假设 LangGraph 同时运行三个检索节点。</p>
+<p>节点 A、B 已经成功，节点 C 失败。</p>
+<p>恢复时，框架可能保留同一 Super-step 内成功节点的写入，避免重复执行它们。</p>
+<p>但如果 A、B 在返回结果之前已经执行了外部数据库写入，那么这些数据库写入不自动受 LangGraph Checkpoint 的事务保护。</p>
+<p>进一步，如果两个节点同时更新同一业务对象，还需要处理并发冲突。</p>
+<p>因此，设计并行 Agent 工作流时，需要分别解决：</p>
+<ul><li>Graph State 如何合并。</li>
+<li>外部操作是否幂等。</li>
+<li>同一资源的并发更新是否有版本控制。</li>
+<li>部分完成时如何补偿或恢复。</li>
+<li>下游节点能否观察到不完整状态。</li>
+<li>单纯增加并行节点不等于获得可靠的分布式执行。</li></ul>
+<h4 id="7-1-5-人工审批也是一个长期事务边界">7.1.5 人工审批也是一个长期事务边界</h4>
+<p>假设用户在周一批准了某个操作，但系统在周三才继续执行。</p>
+<p>审批时的业务条件可能已经改变。</p>
+<p>例如，库存、报价、账户权限或外部数据都可能不同。</p>
+<p>因此，审批不能简单表示成一个永久有效的布尔值：</p>
+<pre><code>approved = True</code></pre>
+<p>更合理的是记录：</p>
+<p>审批人 + 审批对象 + 审批参数摘要 + 时间 + 有效范围 + 失效条件</p>
+<p>恢复后还要重新检查操作对象是否发生变化。</p>
+<p>尤其对于具有外部影响的操作：</p>
+<p>审批应绑定具体操作，而不是笼统授权 Agent 在未来任意时间执行相似操作。</p>
+<p>这条原则适用于 LangGraph、CrewAI Flow、Mastra Workflow 和其他支持长期运行的系统。</p>
+<h4 id="7-1-6-如何验证恢复机制">7.1.6 如何验证恢复机制</h4>
+<p>不要只运行正常路径测试。</p>
+<p>至少进行以下故障注入：</p>
+<ul><li>模型调用之前崩溃。</li>
+<li>工具执行过程中超时。</li>
+<li>外部操作成功但响应丢失。</li>
+<li>Checkpoint 写入失败。</li>
+<li>人工审批期间进程重启。</li>
+<li>并行节点部分成功。</li>
+<li>两个 Worker 同时尝试恢复同一个任务。</li></ul>
+<p>验收重点不是「任务最终成功了」，而是执行记录能否解释每一个副作用，并证明没有出现不可接受的重复或丢失。</p>
+<p>这才是从使用 Workflow API 走向理解 Durable Execution 的分界线。</p>
+<h3 id="7-2-进阶-把-State-Memory-Evidence-和-Evaluation-分开">7.2 进阶：把 State、Memory、Evidence 和 Evaluation 分开</h3>
+<p>Agent 系统经常同时处理四种数据：</p>
+<ul><li>当前任务正在做什么。</li>
+<li>过去学到了什么。</li>
+<li>本次结论依据什么。</li>
+<li>最终结果到底好不好。</li>
+<li>它们不能全部称为 Context，也不能全部保存进 Memory。</li></ul>
+<h4 id="7-2-1-四类信息的生命周期">7.2.1 四类信息的生命周期</h4>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>数据层</th><th>主要问题</th><th>典型存储</th><th>核心不变量</th></tr></thead><tbody>
+<tr><td>Execution State</td><td>当前任务执行到哪里？</td><td>Checkpoint、关系数据库</td><td>可恢复、状态转换合法</td></tr>
+<tr><td>Long-term Memory</td><td>未来需要记住什么？</td><td>Letta、文件仓库、数据库</td><td>有来源、可更新、可删除</td></tr>
+<tr><td>Evidence</td><td>本次结论依据哪些原始事实？</td><td>文档库、检索结果、来源引用</td><td>可追踪、可核验、可标注时效</td></tr>
+<tr><td>Evaluation / Observability</td><td>系统如何运行，结果是否正确？</td><td>Trace、Log、Metric、测试集</td><td>可复现、可比较、可审计</td></tr>
+</tbody></table></div>
+<p>这里必须进一步区分 Evaluation 与 Observability。</p>
+<p>Observability 记录系统实际发生了什么；Evaluation 判断这些行为是否达到质量标准。</p>
+<p>完整 Trace 可以告诉我们 Agent 查询了哪些网页，却无法自动证明网页上的内容正确。</p>
+<p>同样，高质量的最终答案也不意味着内部不存在过量模型调用、重复工具操作或潜在的安全风险。</p>
+<h4 id="7-2-2-为什么-Evidence-不应直接变成-Memory">7.2.2 为什么 Evidence 不应直接变成 Memory</h4>
+<p>假设研究 Agent 检索到：</p>
+<p>「某公司预计明年营收增长 20%。」</p>
+<p>这是一条具有来源、日期和适用条件的信息。</p>
+<p>如果直接把它写成长期记忆：</p>
+<p>「该公司明年营收会增长 20%。」</p>
+<p>就发生了两次信息变形。</p>
+<p>第一，预期被改写成了事实。</p>
+<p>第二，时间上下文可能丢失。</p>
+<p>未来 Agent 再次读取记忆时，可能不知道这个数字来自哪一次指引，也不知道预期是否已经修订。</p>
+<p>合理的数据流应该是：</p>
+<p>这种设计将「本次使用的证据」和「长期保留的知识」分开。</p>
+<p>长期记忆可以记录：</p>
+<p>「用户正在持续研究这家公司；最近一次已核验的数据位于某份报告。」</p>
+<p>而不是无条件永久保存每一个临时预测值。</p>
+<h4 id="7-2-3-多跳任务需要记录证据关系">7.2.3 多跳任务需要记录证据关系</h4>
+<p>复杂 Agent 经常产生多跳推理：</p>
+<p>查找报告 → 提取数字 → 计算指标 → 对比历史 → 生成判断。</p>
+<p>如果只保存最终文本，后续很难定位错误在哪一步发生。</p>
+<p>更合理的是把关键中间结果组织成具有来源的结构化记录。</p>
+<p>例如：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>变量</th><th>值</th><th>来源</th><th>变换方式</th></tr></thead><tbody>
+<tr><td>本期营收</td><td>120</td><td>财报 A，表格 X</td><td>原始提取</td></tr>
+<tr><td>上期营收</td><td>100</td><td>财报 B，表格 Y</td><td>原始提取</td></tr>
+<tr><td>同比增长率</td><td>20%</td><td>前两项</td><td>(120-100)/100</td></tr>
+<tr><td>结论</td><td>营收增长</td><td>同比增长率</td><td>规则或模型解释</td></tr>
+</tbody></table></div>
+<p>这里的数值仅为虚构教学示例。</p>
+<p>这种设计的价值是可以分别定位：</p>
+<ul><li><strong>Retrieval Error：</strong>资料没有找对。</li>
+<li><strong>Extraction Error：</strong>资料正确，但字段提取错误。</li>
+<li>Calculation Error：输入正确，但算错。</li>
+<li><strong>Reasoning Error：</strong>数字正确，但解释不成立。</li></ul>
+<p><strong>Generation Error：</strong>内部结果正确，最终表达却发生失真。</p>
+<p>这几类错误对应完全不同的修复手段。</p>
+<p>检索错误应首先调整检索流程；计算错误优先交给确定性代码；表达错误才需要重点检查模型生成过程。</p>
+<p>如果把全部步骤合并为一个巨大 Prompt，就很难知道问题来自哪里。</p>
+<h4 id="7-2-4-DSPy-优化与长期记忆之间可能产生反馈污染">7.2.4 DSPy 优化与长期记忆之间可能产生反馈污染</h4>
+<p><strong>一个更复杂的问题是：</strong>系统同时使用 DSPy 优化和 Letta 记忆。</p>
+<p>假设：</p>
+<ul><li>Agent 从历史对话中提取记忆。</li>
+<li>优化器使用这些记忆辅助回答。</li>
+<li>系统通过自动评分选择更好的 Prompt。</li>
+<li>优化后的程序又影响未来记忆写入。</li>
+<li>新记忆再次被用作优化输入。</li></ul>
+<p>如果评测与记忆之间没有清楚的隔离，系统就可能在不断强化自己以前生成的判断。</p>
+<p>特别是使用模型充当评价器时，必须避免将模型自身生成的事实当成独立的正确答案。</p>
+<p>可以建立三条约束。</p>
+<p><strong>第一：</strong>评测真值必须独立。</p>
+<p>对于事实提取任务，真值应来自人工确认或可信原始资料，不应仅来自同一个 Agent 的历史总结。</p>
+<p><strong>第二：</strong>评测集必须有时间和样本隔离。</p>
+<p>优化器使用的训练样例、用于选型的验证样例、最终未见测试样例应明确分离。</p>
+<p>如果涉及不断变化的资料，最好增加按时间划分的未来数据测试。</p>
+<p><strong>第三：</strong>记忆变更必须可以回滚。</p>
+<p>Memory 的写入和 DSPy 优化产物都应有版本标识，以便比较相同任务在不同配置下的结果。</p>
+<p>例如，一个实验记录可以包含：</p>
+<p>program_version、memory_revision、retriever_version、dataset_id、model_id、metric_version</p>
+<p>这样才能区分质量变化究竟来自 Prompt 优化、检索调整，还是长期记忆内容变化。</p>
+<h4 id="7-2-5-用消融实验判断组件是否真的有价值">7.2.5 用消融实验判断组件是否真的有价值</h4>
+<p>当系统已经加入 Graph、多 Agent、Memory 和 Optimizer 后，不应只报告最终成功率。</p>
+<p>需要做消融实验（Ablation Study）。</p>
+<p>例如，在固定测试集和模型条件下，比较：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>实验组</th><th>系统设计</th><th>验证目标</th></tr></thead><tbody>
+<tr><td>A</td><td>单 Agent + 直接工具调用</td><td>基线</td></tr>
+<tr><td>B</td><td>A + Graph 工作流</td><td>编排是否改善恢复和可靠性</td></tr>
+<tr><td>C</td><td>B + 多 Agent 分工</td><td>分工是否提高质量</td></tr>
+<tr><td>D</td><td>B + Long-term Memory</td><td>记忆是否改善跨会话任务</td></tr>
+<tr><td>E</td><td>B + DSPy 优化模块</td><td>优化是否提升关键模块表现</td></tr>
+</tbody></table></div>
+<p>这里没有预设哪个实验组最好。</p>
+<p>如果 C 相比 B 的质量没有显著提升，却产生更多模型调用，那么多 Agent 的工程价值就需要重新审视。</p>
+<p>如果 D 只在需要历史信息的任务中有效，而普通问答无收益，这是合理结果，不代表 Memory 设计失败。</p>
+<p>如果 E 在验证集上提升、独立测试集上下降，则优先考虑过拟合或评测目标偏差。</p>
+<p>更严格的实验还应控制模型版本、工具版本、测试输入、随机性及运行环境，并报告多次运行的波动范围。</p>
+<p>框架能力是否有价值，应该通过它改善了哪种可测量的系统性质来证明，而不是通过引入了多少抽象来证明。</p>
 <h2 id="8-自测与速记">8. 自测与速记</h2>
 <h3 id="8-1-自测题">8.1 自测题</h3>
-<p>题目 1：为什么 LangGraph 的 State Graph 比普通线性 Chain 更适合复杂 Agent？</p>
-<p>参考答案：线性 Chain 适合固定顺序的数据处理，但 Agent 可能存在循环、条件分支、人工审批和中断恢复。LangGraph 使用 State、Node 和 Edge 显式描述运行过程，并通过 Checkpoint 支持状态持久化和恢复。</p>
-<p>题目 2：CrewAI 与 AutoGen 的多 Agent 协作思想有什么区别？</p>
-<p>参考答案：CrewAI 主要以角色、任务和团队流程组织协作；AutoGen 主要以 Agent 之间的消息交互和对话路由组织协作。前者更容易表达明确分工，后者更适合研究对话驱动的协作机制。</p>
-<p>题目 3：Letta 的 Core Memory、Recall Memory 和 Archival Memory 有什么区别？</p>
-<p>参考答案：Core Memory 是直接进入上下文的结构化记忆；Recall Memory 用于查询历史交互；Archival Memory 用于长期知识存储和语义检索。它们分别解决当前可见、历史回忆和长期知识查找的问题。</p>
-<p>题目 4：DSPy 为什么不能在没有评测集的情况下发挥优势？</p>
-<p>参考答案：DSPy Optimizer 需要样例和 Metric 才能判断不同程序配置的优劣。没有可靠评价标准，优化器无法知道什么是更好的结果，也无法证明优化是否真正改善业务质量。</p>
-<p>题目 5：smolagents 的 CodeAgent 为什么需要沙箱？</p>
-<p>参考答案：CodeAgent 执行的是模型生成的程序。如果没有隔离，程序可能访问敏感文件、读取环境变量、访问外部网络或消耗无限资源。必须在独立执行环境中限制权限、网络、文件和资源。</p>
-<h3 id="8-2-速记表-15-个项目-一句话记住">8.2 速记表：15 个项目，一句话记住</h3>
-<p>项目</p>
-<p>速记关键词</p>
-<p>LangChain</p>
-<p>通用组件与 Agent 生态</p>
-<p>AutoGen</p>
-<p>Agent 通过消息对话</p>
-<p>CrewAI</p>
-<p>角色、任务、团队</p>
-<p>LlamaIndex</p>
-<p>数据接入与索引检索</p>
-<p>Agno</p>
-<p>轻量 Agent 与团队运行</p>
-<p>ColossalAI</p>
-<p>分布式训练与推理</p>
-<p>DSPy</p>
-<p>声明式程序与自动优化</p>
-<p>AgentScope</p>
-<p>消息驱动与分布式协作</p>
-<p>smolagents</p>
-<p>代码即行动</p>
-<p>Mastra</p>
-<p>TypeScript Agent 与 Workflow</p>
-<p>Semantic Kernel</p>
-<p>企业插件与模型集成</p>
-<p>Haystack</p>
-<p>组件化 Pipeline 与 RAG</p>
-<p>Letta</p>
-<p>分层记忆与长期状态</p>
-<p>Swarm</p>
-<p>极简 Handoff</p>
-<p>VoltAgent</p>
-<p>TypeScript 与运行追踪</p>
-<p>最后记住五句话：</p>
-<p>LangGraph 管执行： State、Node、Edge、Checkpoint。</p>
-<p>CrewAI 管分工： Agent、Task、Crew、Process。</p>
-<p>DSPy 管优化： Signature、Module、Metric、Optimizer。</p>
-<p>Letta 管记忆： Core、Recall、Archival、Sleep-time。</p>
-<p>smolagents 管行动： 模型可以通过代码组合工具，但执行环境必须隔离。</p>
-<p>如果只记住一个判断原则，那就是：</p>
-<p>先判断自己需要的是执行编排、团队协作、数据检索、长期记忆还是程序优化，再选择对应层级的框架。不要因为某个项目 Star 数高，就把它引入所有 LLM 应用。</p>
+<p><strong>题目一：</strong>Checkpoint 能否保证发邮件不重复？</p>
+<p>一个 LangGraph 节点调用邮件 API 后立即崩溃。邮件实际上发送成功，但 State 没有保存成功标志。</p>
+<p>恢复任务会发生什么？应该如何设计？</p>
+<p>参考答案：</p>
+<ul><li>节点可能重新执行，邮件可能重复发送。</li>
+<li>应该在副作用之前获得稳定的操作标识，并通过外部服务的幂等支持、状态查询或操作账本实现去重。</li>
+<li>若结果未知，应该进入 UNKNOWN 状态进行核查，而不是直接重试。</li></ul>
+<p><strong>关键知识点：</strong>Checkpoint 不提供跨外部服务的恰好一次执行保证。</p>
+<p><strong>题目二：</strong>CrewAI 为什么不能只理解成角色和 Crew？</p>
+<p>某应用通过三个 Agent 顺序完成市场报告，但需要支持审批、拒绝后返工和进程重启恢复。</p>
+<p>应该如何组织？</p>
+<p>参考答案：</p>
+<ul><li>可以使用 Flow 管理业务 State、分支、审批和持久化，将 Crew 作为内部工作单元。</li>
+<li>Task 的结构化输出用于步骤间的数据传递，Guardrail 用于局部结果校验。</li></ul>
+<p>但外部数据库和 API 的一致性还需要独立处理。</p>
+<p><strong>关键知识点：</strong>角色分工与业务执行编排是不同层次。</p>
+<p><strong>题目三：</strong>为什么增加 Reviewer Agent 未必能提高正确率？</p>
+<p>三个 Agent 使用相同模型、相同上下文，Reviewer 对前两个 Agent 的结论进行审核。</p>
+<p>应该如何判断它是否产生了真实价值？</p>
+<p>参考答案：</p>
+<p>它们可能共享同样的信息和错误来源，因而产生相关错误。</p>
+<p>应引入独立证据或确定性检查，并通过消融实验比较有无 Reviewer 的事实错误率、成功率、延迟和成本。</p>
+<p><strong>关键知识点：</strong>多 Agent 数量不等于独立验证能力。</p>
+<p><strong>题目四：</strong>Letta Memory 与 DSPy Optimizer 能直接形成可靠的自我改进系统吗？</p>
+<p>一个 Agent 把自己的历史回答写入 Memory，再使用这些记忆构造优化数据，自动调整 Prompt。</p>
+<p>风险是什么？</p>
+<p>参考答案：</p>
+<ul><li>可能形成错误的自我强化和评测数据污染。</li>
+<li>需要为记忆保留来源和版本，用独立真值评价程序，并分离训练、验证和测试数据。</li>
+<li><strong>关键知识点：</strong>持久化、优化和事实验证是三个不同问题。</li></ul>
+<p><strong>题目五：</strong>什么情况下 smolagents CodeAgent 比 ToolCallingAgent 更合适？</p>
+<p><strong>任务 A：</strong>查询一个订单状态。</p>
+<p><strong>任务 B：</strong>处理数百个结构相似的文件，提取指标、计算统计量并生成结果。</p>
+<p>分别应该怎样选择？</p>
+<p>参考答案：</p>
+<ul><li>A 通常使用普通工具调用即可，代码行动没有明显必要。</li>
+<li>B 可以考虑 CodeAgent，因为代码适合表达循环、条件分支和中间计算。</li></ul>
+<p>但如果 B 的操作完全固定，普通 Python 程序可能比 CodeAgent 更简单、更可预测。</p>
+<p>只有在任务本身需要模型动态生成执行逻辑时，CodeAgent 的额外复杂性才可能值得承担。</p>
+<p><strong>关键知识点：</strong>代码行动的优势是表达能力，不是所有场景下的低成本或高可靠性。</p>
+<h3 id="8-2-速记表-从项目名回到核心机制">8.2 速记表：从项目名回到核心机制</h3>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>项目</th><th>最应该记住的机制</th><th>最容易误解的地方</th></tr></thead><tbody>
+<tr><td>LangChain / LangGraph</td><td>Agent Loop + State Graph + Checkpoint</td><td>Checkpoint 不等于事务</td></tr>
+<tr><td><a href="https://github.com/microsoft/autogen">AutoGen</a></td><td>消息与事件驱动协作</td><td>群聊不是唯一架构；原仓库已归档</td></tr>
+<tr><td><a href="https://github.com/crewAIInc/crewAI">CrewAI</a></td><td>Task / Crew + Flow</td><td>不只是角色 Prompt</td></tr>
+<tr><td><a href="https://github.com/run-llama/llama_index">LlamaIndex</a></td><td>数据表示、索引与检索</td><td>索引不保证事实正确</td></tr>
+<tr><td><a href="https://github.com/agno-agi/agno">Agno</a></td><td>Agent / Team / Workflow 组合</td><td>集成丰富不等于必然高性能</td></tr>
+<tr><td><a href="https://github.com/hpcaitech/ColossalAI">ColossalAI</a></td><td>分布式训练和推理</td><td>不是通用 Agent 编排框架</td></tr>
+<tr><td><a href="https://github.com/stanfordnlp/dspy">DSPy</a></td><td>声明式模型程序与优化</td><td>优化需要可靠评价目标</td></tr>
+<tr><td><a href="https://github.com/agentscope-ai/agentscope">AgentScope</a></td><td>消息、Toolkit 与协作运行</td><td>消息路由不自动保证终止</td></tr>
+<tr><td><a href="https://github.com/huggingface/smolagents">smolagents</a></td><td>代码即行动</td><td>代码执行必须考虑真正的隔离</td></tr>
+<tr><td><a href="https://github.com/mastra-ai/mastra">Mastra</a></td><td>TypeScript Agent 与持久化工作流</td><td>恢复能力取决于配置和存储</td></tr>
+<tr><td><a href="https://github.com/microsoft/semantic-kernel">Semantic Kernel</a></td><td>Kernel / Plugin / Function 集成</td><td>应评估继任框架与迁移状态</td></tr>
+<tr><td><a href="https://github.com/deepset-ai/haystack">Haystack</a></td><td>Component / Pipeline / Router</td><td>数据管道不必是 Agent</td></tr>
+<tr><td><a href="https://github.com/letta-ai/letta">Letta</a></td><td>持久化 Agent 与可维护记忆</td><td>记忆持久不等于记忆正确</td></tr>
+<tr><td><a href="https://github.com/openai/swarm">Swarm</a></td><td>Handoff 与控制权转移</td><td>教学项目不是生产默认方案</td></tr>
+<tr><td><a href="https://github.com/VoltAgent/voltagent">VoltAgent</a></td><td>TypeScript Agent、Workflow 与 Tracing</td><td>可观测不等于质量验证</td></tr>
+</tbody></table></div>
+<p>最后记住六条：</p>
+<ul><li><strong>先问控制权：</strong>模型决定什么，Runtime 决定什么？</li>
+<li><strong>再问状态：</strong>什么需要恢复，什么需要长期保存？</li>
+<li><strong>区分数据层：</strong>执行状态、记忆、证据与日志不是一回事。</li></ul>
+<p><strong>拆分要有收益：</strong>没有独立权限、证据或验收需求，不要为多 Agent 而多 Agent。</p>
+<p><strong>重试要有语义：</strong>Checkpoint、幂等、审批和外部事务必须协同设计。</p>
+<p><strong>优化必须可测：</strong>没有可信评测，框架和优化器都不能证明效果。</p>
+<p>整篇最重要的判断可以凝练成一句话：</p>
+<p>Agent Loop 决定模型如何行动，Workflow 决定行动如何被组织，State 与 Memory 决定信息如何延续，Evaluation 决定系统是否真的完成了任务。</p>
 <h2 id="9-与前后篇的衔接">9. 与前后篇的衔接</h2>
-<p>本篇解决了 Agent 框架层面的核心问题：如何组织模型调用、工具执行、状态管理和多 Agent 协作。</p>
-<p>但框架只是 Agent 系统的一部分。真正能够完成复杂任务的 Agent，还需要访问外部数据、执行代码、操作文件和浏览器，并且必须具备可靠的权限控制与运行环境。</p>
-<p>因此，后续篇章将从框架转向更具体的工程能力：研究编程型 Agent 如何把任务分解成代码修改、测试和迭代；研究 Agent 如何获得安全的工具与执行环境；进一步讨论记忆、评测与观测如何让 Agent 从一次性 Demo 变成可持续运行的工程系统。</p>
-<p>至此，本篇的核心框架可以概括为：</p>
-<p>Agent Loop 是内核，Workflow / Crew / Message / Handoff 是外层编排，State / Memory / Evaluation 则决定系统能否长期可靠运行。</p>
-<h2 id="资料来源">资料来源</h2><ul><li>清单来源：<a href="https://github.com/kyrolabs/awesome-agents">kyrolabs/awesome-agents</a>；Star 为 2026-11-30 快照。</li><li>Claude 原始对话：<a href="https://claude.ai/chat/55ac783e">55ac783e</a></li><li><a href="https://chatgpt.com/c/6b1c830c-7da0-83e9-bc9f-efb03bb72802">GPT 重写 session</a></li></ul>
+<p>上一篇《总览与选型地图》回答了 Agent 生态有哪些不同类型，以及应该按什么维度理解它们。</p>
+<p><strong>本篇进一步明确了框架层的职责：</strong>组织模型调用、工具执行、状态变化、协作通信与恢复过程。</p>
+<p>但这些能力还不足以构成一个完整的生产 Agent。</p>
+<p>下一篇《编程 Agent 篇》将把重点从通用 Runtime 转向具体的执行任务：Agent 如何理解代码仓库、选择编辑范围、调用开发工具、运行测试、阅读失败反馈并不断修改。</p>
+<p>届时会发现，编程 Agent 的核心难点已经不只是 LangGraph 或 CrewAI 的外层编排，而是模型与代码环境之间的接口设计、修改范围控制、测试反馈质量，以及在真实文件系统中执行行动的安全性。</p>
+<p>从框架到编程 Agent，最重要的思维转变是：</p>
+<p>框架决定行动如何发生，而专业 Agent 的工具接口与环境设计，决定这些行动能否真正完成任务。</p>
+<h2 id="资料来源">资料来源</h2><ul><li>清单来源：<a href="https://github.com/kyrolabs/awesome-agents">kyrolabs/awesome-agents</a>；Star 为 2026-11-30 快照。</li><li>Claude 原始对话（Q1）：<a href="https://claude.ai/chat/55ac783e">55ac783e</a></li><li><a href="https://chatgpt.com/c/6b1ee8ae-7168-83ea-8f62-64f2883ce1d8">GPT-6 High 重刷 session</a></li></ul>
     </div>
+    <footer class="post-footer">
       <nav class="post-nav">
         <a class="prev" href="/note/post/awesome-agents-01-overview/">
             <i class="iconfont icon-left"></i>
@@ -804,11 +1238,11 @@
     </footer>
   </article>
         </div>
-        
 
-  
 
-  
+
+
+
 
       </div>
     </main>
@@ -827,15 +1261,15 @@
   </span>
   <span class="division">|</span>
   <span class="theme-info">
-    Theme - 
+    Theme -
     <a class="theme-link" href="https://github.com/olOwOlo/hugo-theme-even">Even</a>
   </span>
 
-  
+
 
   <span class="copyright-year">
-    &copy; 
-    2020 - 
+    &copy;
+    2020 -
     2023
     <span class="heart">
       <i class="iconfont icon-heart"></i>

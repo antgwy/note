@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
 
 
-<meta name="author" content="wtyang" /><meta name="description" content="第 3 篇：编程 Agent 篇" /><meta name="keywords" content="Hugo, theme, even" />
+<meta name="author" content="wtyang" /><meta name="description" content="编程 Agent（Coding Agent）是观察 Agent 工作机制最直观的领域之一。" /><meta name="keywords" content="Hugo, theme, even" />
 
 
 
@@ -43,19 +43,19 @@
 
 
 <meta property="og:title" content="AI Agent 学习笔记（三）：编程 Agent 篇——编辑-测试闭环与 ACI" />
-<meta property="og:description" content="第 3 篇：编程 Agent 篇" />
+<meta property="og:description" content="编程 Agent（Coding Agent）是观察 Agent 工作机制最直观的领域之一。" />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://antgwy.top/note/post/awesome-agents-03-coding/" /><meta property="article:section" content="post" />
 <meta property="article:published_time" content="2026-11-30T03:57:00+08:00" />
 <meta property="article:modified_time" content="2026-11-30T03:57:00+08:00" />
 
 <meta itemprop="name" content="AI Agent 学习笔记（三）：编程 Agent 篇——编辑-测试闭环与 ACI">
-<meta itemprop="description" content=""><meta itemprop="datePublished" content="2026-11-30T03:57:00+08:00" />
+<meta itemprop="description" content="编程 Agent（Coding Agent）是观察 Agent 工作机制最直观的领域之一。"><meta itemprop="datePublished" content="2026-11-30T03:57:00+08:00" />
 <meta itemprop="dateModified" content="2026-11-30T03:57:00+08:00" />
-<meta itemprop="wordCount" content="1736">
+<meta itemprop="wordCount" content="24885">
 <meta itemprop="keywords" content="acwing," /><meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="AI Agent 学习笔记（三）：编程 Agent 篇——编辑-测试闭环与 ACI"/>
-<meta name="twitter:description" content=""/>
+<meta name="twitter:description" content="编程 Agent（Coding Agent）是观察 Agent 工作机制最直观的领域之一。"/>
 
 <!--[if lte IE 9]>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/classlist/1.1.20170427/classList.min.js"></script>
@@ -133,584 +133,951 @@
 
     <div class="post-toc" id="post-toc">
   <h2 class="post-toc-title">Contents</h2>
-  <div class="post-toc-content"><nav id="TableOfContents"><ul><li><a href="#一-开篇-让-Agent-真正参与软件开发">一、开篇：让 Agent 真正参与软件开发</a></li><li><a href="#二-概念框架-编程-Agent-的核心不是写代码-而是完成任务">二、概念框架：编程 Agent 的核心不是写代码，而是完成任务</a></li><li><a href="#三-项目全景-13-个项目分别处于什么位置">三、项目全景：13 个项目分别处于什么位置</a></li><li><a href="#四-重点项目深挖-五种值得理解的设计">四、重点项目深挖：五种值得理解的设计</a></li><li><a href="#五-选型决策-根据任务形态选择-而不是根据-Star-排名选择">五、选型决策：根据任务形态选择，而不是根据 Star 排名选择</a></li><li><a href="#六-坑与局限-编程-Agent-为什么容易在真实项目中失效">六、坑与局限：编程 Agent 为什么容易在真实项目中失效</a></li><li><a href="#七-进阶-从能用的-Agent-到可工程化的-Agent">七、进阶：从能用的 Agent 到可工程化的 Agent</a></li><li><a href="#八-自测与速记">八、自测与速记</a></li><li><a href="#九-与前后篇的衔接">九、与前后篇的衔接</a></li></ul></nav></div>
+  <div class="post-toc-content"><nav id="TableOfContents"><ul><li><a href="#一-开篇-让-Agent-真正参与软件开发">一、开篇：让 Agent 真正参与软件开发</a></li><li><a href="#二-概念框架-编程-Agent-的核心是可验证的状态变更">二、概念框架：编程 Agent 的核心是可验证的状态变更</a></li><li><a href="#三-项目全景-13-个项目处于不同技术层级">三、项目全景：13 个项目处于不同技术层级</a></li><li><a href="#四-重点项目深挖-五种决定性架构设计">四、重点项目深挖：五种决定性架构设计</a></li><li><a href="#五-选型决策-先确定运行模式-再选择项目">五、选型决策：先确定运行模式，再选择项目</a></li><li><a href="#六-坑与局限-区分项目缺陷与架构固有风险">六、坑与局限：区分项目缺陷与架构固有风险</a></li><li><a href="#七-进阶-让编程-Agent-从能执行走向可验证-可恢复">七、进阶：让编程 Agent 从能执行走向可验证、可恢复</a></li><li><a href="#八-自测与速记">八、自测与速记</a></li><li><a href="#九-与前后篇的衔接">九、与前后篇的衔接</a></li><li><a href="#资料来源">资料来源</a></li></ul></nav></div>
 </div>
     <div class="post-content">
-<p>第 3 篇：编程 Agent 篇</p>
 <h2 id="一-开篇-让-Agent-真正参与软件开发">一、开篇：让 Agent 真正参与软件开发</h2>
-<p>前两篇分别建立了 Agent 的基础认知与通用架构。本篇进入一个最容易观察 Agent 实际能力、也最容易暴露其局限的领域：编程 Agent（Coding Agent）。</p>
-<p>传统代码生成模型的工作方式是：开发者提出问题，模型生成代码，开发者检查结果。编程 Agent 则试图把这个过程扩展为一个完整的软件开发循环：</p>
-<p>理解代码库，定位需要修改的地方；</p>
-<p>分析需求，将任务拆解为可执行步骤；</p>
-<p>读取、编辑文件，必要时调用终端和其他开发工具；</p>
-<p>运行测试、构建或静态检查；</p>
-<p>根据执行结果修复错误；</p>
-<p>形成补丁，交由人类或自动化评审流程检查。</p>
-<p>两者最重要的区别不是谁能生成更多代码，而是谁能利用真实执行结果验证自己的工作，并在失败后继续修正。</p>
-<p>本篇覆盖 awesome-agents 清单中编程相关的 13 个项目，按照 2026-11-30 的 Star 快照统计。这里需要特别注意：它们并非全部都是编程 Agent 本体。代码评审、Agent 编排、团队治理、训练与数据基础设施解决的是软件开发链条中的不同问题，不能仅仅因为与编程有关，就把它们归为同一种架构。</p>
+<p>编程 Agent（Coding Agent）是观察 Agent 工作机制最直观的领域之一。</p>
+<p>在普通代码生成场景中，我们向模型提出问题，模型返回代码，开发者负责将代码放进项目并检查结果。</p>
+<p>编程 Agent 则进一步进入真实的软件开发环境：它需要找到相关文件、理解现有实现、修改代码、执行命令、观察失败，并利用反馈继续工作。</p>
+<p>二者的区别不在于生成代码的长度，而在于模型是否通过工具参与真实环境中的状态变更，并利用环境反馈调整后续行动。</p>
+<p>例如，要求模型为登录接口增加限流机制。</p>
+<p>只生成一段限流中间件，距离完成任务还很远。真正的软件开发必须回答：</p>
+<ul><li>当前项目是否已经存在统一限流模块？</li>
+<li>请求经过哪些代理、中间件和认证组件？</li>
+<li>限流状态应该保存在进程内还是 Redis？</li>
+<li>多实例部署时是否仍然有效？</li>
+<li>超过限制后应该返回什么错误？</li>
+<li>原有集成测试是否仍能通过？</li>
+<li>新增依赖是否破坏现有部署方式？</li>
+<li>编程 Agent 的价值，是能够围绕这些问题逐步探索、修改与验证。</li></ul>
+<p>但这不意味着它具有完整的软件工程判断力。它能操作开发工具，不代表它已经掌握未写入仓库的业务约束；它能运行测试，也不代表测试足以证明修改正确。</p>
+<p>因此，本篇的核心问题是：</p>
+<p>如何把概率性的模型决策，转化为可观察、可验证、可恢复的软件工程过程？</p>
 <h3 id="1-1-本篇在系列中的位置">1.1 本篇在系列中的位置</h3>
-<p>六篇系列的目标不是介绍一批 GitHub 项目，而是通过具有代表性的开源实现，建立对 Agent 技术体系的分层理解。</p>
-<p>编程 Agent 是通用 Agent 原理的一次具体落地：工具调用变成文件操作和终端执行，记忆与上下文管理变成代码库索引，反馈循环变成测试和构建，安全边界变成沙箱、权限与人工审批。</p>
-<p>因此，本篇会把注意力放在三个层面：</p>
-<p>执行层：Agent 如何理解代码、修改文件、运行命令并修复问题。</p>
-<p>协作层：多个角色或多个 Agent 如何通过计划、文档和任务交接协同开发。</p>
-<p>治理层：如何管理 Agent 的任务分配、执行权限、成本和最终代码质量。</p>
-<h3 id="1-2-读完本篇应该能回答的三个问题">1.2 读完本篇应该能回答的三个问题</h3>
-<p>一个真正的编程 Agent 与普通代码生成工具有什么区别？计划、编辑、测试和反馈为什么必须形成闭环？</p>
-<p>OpenCode、Cline、Aider、OpenHands、SWE-agent、MetaGPT 等项目分别采用什么架构？它们解决的是同一个问题吗？</p>
-<p>面对日常结对编程、复杂 Issue 自动修复、代码评审和多 Agent 团队协作，应该如何选择工具，并控制执行风险？</p>
-<h2 id="二-概念框架-编程-Agent-的核心不是写代码-而是完成任务">二、概念框架：编程 Agent 的核心不是写代码，而是完成任务</h2>
-<h3 id="2-1-从代码生成到软件开发闭环">2.1 从代码生成到软件开发闭环</h3>
-<p>先看一个直观例子。</p>
-<p>假设开发者提出：</p>
-<p>为用户注册接口增加邮箱格式验证，并补充相应的单元测试。</p>
-<p>普通代码生成工具可能直接返回一段验证逻辑和测试代码。它并不知道目标项目使用什么框架、验证逻辑应该放在哪个模块，也不一定知道现有测试如何运行。</p>
-<p>编程 Agent 则需要完成一系列相互关联的动作：</p>
-<p>阅读项目结构，寻找注册接口和现有验证逻辑。</p>
-<p>检查相关模型、路由、测试文件及项目约定。</p>
-<p>制订修改计划，确定需要修改的文件。</p>
-<p>编辑代码和测试。</p>
-<p>执行测试，观察真实输出。</p>
-<p>如果测试失败，分析原因并修复。</p>
-<p>检查最终 Diff，报告修改内容和未解决的问题。</p>
-<p>这里存在一个重要区别：Agent 的工作结果不是一段代码，而是一个经过执行反馈检验的代码变更。</p>
-<p>因此，可以将编程 Agent 的共性工作流抽象为：</p>
-<p>任务输入 → 仓库理解 → 计划制定 → 工具执行 → 测试反馈 → 迭代修复 → Diff 检查 → 人工验收</p>
-<figure class="agent-diagram"><svg width="100%" viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="编程 Agent 闭环" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><text x="380.0" y="28" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">编程 Agent 闭环</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">改对，而不是只生成</text><circle cx="380.0" cy="218" r="118" fill="none" stroke="#b58900" stroke-width="1.4" stroke-dasharray="5 4"/><rect x="285.0" y="74.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="98.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">理解任务</text><text x="380.0" y="116.0" text-anchor="middle" font-size="11.5" fill="#666">issue/需求+仓库地图</text><rect x="403.0" y="192.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="498.0" y="216.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">编辑代码</text><text x="498.0" y="234.0" text-anchor="middle" font-size="11.5" fill="#666">专用编辑界面/工具</text><rect x="285.0" y="310.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="334.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">运行测试</text><text x="380.0" y="352.0" text-anchor="middle" font-size="11.5" fill="#666">报错即反馈</text><rect x="167.0" y="192.00000000000003" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="262.0" y="216.00000000000003" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">提交</text><text x="262.0" y="234.00000000000003" text-anchor="middle" font-size="11.5" fill="#666">git 提交 / PR</text><line x1="380.0" y1="100.0" x2="498.0" y2="218.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="498.0" y1="218.0" x2="380.0" y2="336.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="380.0" y1="336.0" x2="262.0" y2="218.00000000000003" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="262.0" y1="218.00000000000003" x2="380.0" y2="100.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/></svg></figure>
-<p>这不是所有项目都必须严格遵守的固定顺序。例如，小型修改可能不需要正式计划，某些 Agent 会在编辑过程中反复读取文件，另一些则会在执行测试前先构建环境。但这个抽象足以帮助我们判断一个项目的能力边界。</p>
-<h3 id="2-2-八个环节分别解决什么问题">2.2 八个环节分别解决什么问题</h3>
-<p>环节</p>
-<p>核心问题</p>
-<p>典型能力</p>
-<p>任务输入</p>
-<p>要完成什么？</p>
-<p>自然语言需求、Issue、任务描述</p>
-<p>仓库理解</p>
-<p>应该在哪里修改？</p>
-<p>文件搜索、目录分析、代码索引</p>
-<p>计划制定</p>
-<p>先做什么、后做什么？</p>
-<p>任务拆解、修改计划、依赖分析</p>
-<p>工具执行</p>
-<p>如何把计划变成实际修改？</p>
-<p>文件读写、Patch、终端、Git</p>
-<p>测试反馈</p>
-<p>修改是否真的有效？</p>
-<p>单元测试、构建、Lint、命令输出</p>
-<p>迭代修复</p>
-<p>失败后如何调整？</p>
-<p>错误分析、重新编辑、再次测试</p>
-<p>Diff 检查</p>
-<p>实际改动是否合理？</p>
-<p>Git Diff、代码审查、回归检查</p>
-<p>人工验收</p>
-<p>是否可以接受并合并？</p>
-<p>审批、PR、合并、回滚</p>
-<p>其中最关键的是三个环节。</p>
-<p>第一，仓库理解决定 Agent 能否找到正确的修改位置。</p>
-<p>大型代码库往往包含数百甚至数万个文件，直接把所有代码塞进模型上下文既不现实，也会造成大量无关信息干扰。Agent 必须通过搜索、目录遍历、符号索引、依赖关系和摘要等方式，逐步构建对项目的局部理解。</p>
-<p>第二，测试反馈决定 Agent 是否具备真正的自我修正能力。</p>
-<p>模型生成的代码看起来合理，不等于能够运行。只有执行测试、观察错误输出，再根据反馈修正，才能形成可验证的闭环。</p>
-<p>第三，Diff 检查决定自动化执行是否能够安全交付。</p>
-<p>测试通过也不代表修改一定正确。Agent 可能修改了不应该修改的文件、删除了原有兼容逻辑、绕过了测试，或者引入了未覆盖的安全问题。因此，测试和代码评审是互补关系，不能互相替代。</p>
-<h3 id="2-3-编程-Agent-的三种主要形态">2.3 编程 Agent 的三种主要形态</h3>
-<p>虽然这些项目都涉及代码，但它们对开发者的工作方式有明显不同的假设。</p>
-<p>形态一：编辑器内结对编程</p>
-<p>代表：Cline。</p>
-<p>Agent 与开发者共享 IDE 工作环境，开发者可以观察文件变化、检查命令和逐步批准操作。人类持续参与决策，Agent 主要承担分析、执行和修复工作。</p>
-<p>形态二：自主开发与沙箱执行</p>
-<p>代表：OpenHands、SWE-agent。</p>
-<p>Agent 获得相对独立的执行环境，可以围绕 Issue 或任务描述自主探索、修改和测试。人类主要负责定义任务、设置权限和验收结果。</p>
-<p>形态三：多角色协作与管理编排</p>
-<p>代表：MetaGPT、Paperclip、Agent Orchestrator。</p>
-<p>前者关注如何组织多个角色共同完成软件开发；后两者分别偏向 Agent 组织治理与编程工具的任务编排。它们解决的不是单个 Agent 如何编辑文件的问题。</p>
-<p>这三种形态并不是能力等级。自主执行程度越高，不意味着代码质量越高；多 Agent 数量越多，也不意味着开发效率必然越高。</p>
-<p>真正需要权衡的是：开发者希望参与多少决策、任务是否适合隔离执行、失败的代价有多大，以及团队是否需要管理多个并行任务。</p>
-<h3 id="2-4-代码执行与代码评审不是一回事">2.4 代码执行与代码评审不是一回事</h3>
-<p>编程 Agent 通常负责产生变更，代码评审系统负责判断变更是否值得接受。</p>
-<p>两者可以形成一条完整链路：</p>
-<p>需求 / Issue → 编程 Agent → 代码修改 → 测试与构建 → Pull Request → 自动化代码评审 → 人工审批 → 合并</p>
-<figure class="agent-diagram"><svg width="100%" viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MetaGPT SOP 流水线" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><rect x="150.0" y="8" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="30" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">一行需求</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">自然语言</text><line x1="380.0" y1="62" x2="380.0" y2="84" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="88" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="110" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">产品经理 → PRD</text><text x="380.0" y="130" text-anchor="middle" font-size="12.5" fill="#666">结构化需求文档</text><line x1="380.0" y1="142" x2="380.0" y2="164" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="168" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="190" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">架构师 → 设计文档</text><text x="380.0" y="210" text-anchor="middle" font-size="12.5" fill="#666">接口与数据结构</text><line x1="380.0" y1="222" x2="380.0" y2="244" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="248" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="270" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">项目经理 → 任务清单</text><text x="380.0" y="290" text-anchor="middle" font-size="12.5" fill="#666">拆分与依赖</text><line x1="380.0" y1="302" x2="380.0" y2="324" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="328" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="350" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">工程师 → 代码</text><text x="380.0" y="370" text-anchor="middle" font-size="12.5" fill="#666">按任务逐个实现</text><line x1="380.0" y1="382" x2="380.0" y2="404" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="408" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="430" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">QA → 测试与评审</text><text x="380.0" y="450" text-anchor="middle" font-size="12.5" fill="#666">验证后交付仓库</text></svg></figure>
-<p>这里必须区分两个概念：</p>
-<p>执行型 Agent：拥有写入能力，可以修改代码、执行命令，甚至提交补丁。</p>
-<p>评审型 Agent：读取代码和上下文，识别潜在问题，产生评论或审查结论。</p>
-<p>Open Code Review 属于后者。它不是一个能够接管代码库、反复编辑和运行测试的自主开发 Agent，而是面向代码审查的混合自动化系统。</p>
-<p>把执行与评审分开有实际意义：产生代码的 Agent 不应成为自己唯一的质量裁判。独立评审可以降低自我验证造成的盲区。</p>
-<h2 id="三-项目全景-13-个项目分别处于什么位置">三、项目全景：13 个项目分别处于什么位置</h2>
-<h3 id="3-1-全景表">3.1 全景表</h3>
-<p>以下 Star 数统一采用用户提供的 2026-11-30 快照，不代表当前 GitHub 实时数据。架构定位以项目主要设计目标为准，不以仓库名称或宣传用语作为分类依据。</p>
-<div class="table-scroll" role="region" aria-label="数据表" tabindex="0"><table><thead><tr><th>项目</th><th>Star（2026-11-30 快照）</th><th>一句话定位</th><th>核心架构 / 抽象</th><th>适合谁</th></tr></thead><tbody><tr><td>OpenCode</td><td>229,976</td><td>面向终端的开源编程 Agent</td><td>TUI、多模型适配、工具调用、会话与权限管理</td><td>终端开发者、希望自由选择模型的人</td></tr><tr><td>Paperclip</td><td>118,172</td><td>管理多个 AI Agent 的组织与治理平台</td><td>组织结构、任务、审批、预算、Agent Runner</td><td>需要管理多个 Agent 和长期任务的团队</td></tr><tr><td>OpenHands</td><td>94,557</td><td>面向自主软件开发的 Agent 平台</td><td>Agent SDK、工具系统、工作区、执行环境、事件流</td><td>希望把 Issue 或开发任务交给 Agent 的开发者</td></tr><tr><td>Cline</td><td>71,989</td><td>VS Code 内的自主编程助手</td><td>IDE 集成、工具调用、逐步执行、权限确认</td><td>希望在人类监督下完成代码修改的开发者</td></tr><tr><td>MetaGPT</td><td>71,520</td><td>基于 SOP 的多 Agent 软件开发框架</td><td>角色分工、结构化文档、消息传递、工作流</td><td>学习多 Agent 协作与软件工程流程的人</td></tr><tr><td>Open Code Review</td><td>57,218</td><td>确定性规则与 LLM 结合的代码评审工具</td><td>Git Diff、规则筛选、上下文构建、LLM 分析、行级评论</td><td>希望将 AI 评审接入代码审查流程的团队</td></tr><tr><td>Aider</td><td>50,310</td><td>与 Git 深度结合的终端结对编程工具</td><td>Repo Map、文件编辑、Git 集成、测试与提交</td><td>熟悉终端、希望控制每次代码变更的人</td></tr><tr><td>GPT-Pilot</td><td>33,633</td><td>从需求出发逐步开发完整应用的早期尝试</td><td>任务拆解、开发者角色协作、阶段性交互</td><td>研究早期自主软件开发架构的人</td></tr><tr><td>SWE-agent</td><td>20,890</td><td>面向 GitHub Issue 修复的研究型 Agent</td><td>ACI、命令工具、隔离环境、轨迹记录与评测</td><td>研究 Agent 工具接口和自动修复的人</td></tr><tr><td>Devika</td><td>19,547</td><td>开源 Devin 式自主开发尝试</td><td>规划、搜索、浏览器与终端、代码生成</td><td>了解早期自主编程 Agent 设计的人</td></tr><tr><td>Plandex</td><td>15,935</td><td>面向复杂任务的计划式终端编程工具</td><td>长任务规划、上下文管理、暂存修改、Diff 审查</td><td>处理跨文件、大范围修改的终端用户</td></tr><tr><td>Agent Orchestrator</td><td>15,289</td><td>管理与并行编排不同编程 Agent 的工具</td><td>任务分配、工作区管理、多 Agent 生命周期</td><td>同时使用多种编程 Agent 的开发者</td></tr><tr><td>Claude Engineer</td><td>11,236</td><td>文件操作、终端工具、模型交互循环</td><td>研究最小编程 Agent 实现的人</td><td>围绕 Claude 构建的早期交互式编程 CLI</td></tr></tbody></table></div>
-<h3 id="3-2-先区分项目层级">3.2 先区分项目层级</h3>
-<p>这张表中实际上包含四类不同的系统。</p>
-<p>层级</p>
-<p>代表项目</p>
-<p>负责什么</p>
-<p>不负责什么</p>
-<p>编程执行层</p>
-<p>OpenCode、Cline、Aider、OpenHands、SWE-agent、Plandex</p>
-<p>理解代码、修改文件、运行命令、修复问题</p>
-<p>不一定负责团队级任务治理</p>
-<p>软件开发协作层</p>
-<p>MetaGPT、GPT-Pilot、Devika</p>
-<p>规划任务、分配角色、组织开发流程</p>
-<p>不等于成熟的生产级工程管理系统</p>
-<p>代码质量层</p>
-<p>Open Code Review</p>
-<p>检查代码变更、产生审查意见</p>
-<p>不负责自主开发闭环</p>
-<p>Agent 管理与编排层</p>
-<p>Paperclip、Agent Orchestrator</p>
-<p>管理任务、预算、运行实例和并行工作</p>
-<p>不等于底层代码执行引擎</p>
-<p>其中还有一个容易混淆的地方：多 Agent 软件开发框架与多 Agent 管理平台并不是一回事。</p>
-<p>MetaGPT 的重点是把软件开发过程拆成不同角色，通过角色之间的结构化交接完成任务。例如，产品经理产生需求文档，架构师产生设计文档，工程师根据设计实现代码。</p>
-<p>Paperclip 则更像一个组织管理系统。它关心 Agent 的组织归属、任务分配、权限、预算和运行状态。它不需要自己重新实现一套代码编辑器或代码执行循环，而是可以管理接入的不同 Agent。</p>
-<p>Agent Orchestrator 更偏向开发工具的运行编排：如何启动多个编程 Agent、分配工作区、跟踪执行以及协调并行任务。</p>
-<p>因此，不能把 Paperclip 和 Agent Orchestrator 当成 OpenHands 的替代品。它们通常位于更高一层。</p>
-<p>同样，跨界项目也应该放在正确的技术层级：</p>
-<p>Firecrawl 是网页抓取与数据获取基础设施，属于 Agent 的数据层，不是编程 Agent。</p>
-<p>Phoenix 是面向 LLM 应用的可观测、追踪和评测系统，不负责直接修改代码。</p>
-<p>ColossalAI 主要属于模型训练和推理系统，而非软件开发 Agent。</p>
-<p>这些项目可能出现在同一个 Agent 生态中，但不能因为它们被 Agent 使用，就改变其自身的技术定位。</p>
-<h2 id="四-重点项目深挖-五种值得理解的设计">四、重点项目深挖：五种值得理解的设计</h2>
-<p>本节选择 Cline、Aider、OpenHands、SWE-agent 和 MetaGPT。</p>
-<p>选择依据不是 Star 排名，而是它们分别代表了五种值得学习的设计思想：人机协作、上下文工程、通用执行平台、专用工具接口、多角色流程约束。</p>
-<h3 id="4-1-Cline-把自主执行放进开发者熟悉的-IDE">4.1 Cline：把自主执行放进开发者熟悉的 IDE</h3>
-<p>Cline 最值得学习的地方，是它如何在编辑器环境中实现自主执行，同时保留开发者对关键操作的控制权。</p>
-<p>传统 IDE 插件主要提供补全、解释、重构等局部能力。Cline 的思路则是让模型能够主动使用开发工具，把一个任务拆成多次工具调用。</p>
-<p>其基本工作方式可以理解为：</p>
-<p>开发者提出任务。</p>
-<p>Agent 分析当前工作区，必要时读取文件和搜索代码。</p>
-<p>Agent 提出工具调用，例如读取文件、编辑文件、执行终端命令。</p>
-<p>根据权限设置，由开发者批准或拒绝相关操作。</p>
-<p>Agent 获取工具返回结果，继续推理。</p>
-<p>反复执行，直到任务完成或需要人工介入。</p>
-<p>这里的关键是工具调用与权限确认。</p>
-<p>模型提出的操作不应该被视为已经发生的事实。只有工具真正执行成功，Agent 才能把相应结果纳入后续判断。</p>
-<p>例如，模型提出运行测试，工具返回测试失败，那么后续推理就必须以失败输出为依据，而不能因为模型原先认为修改正确，就宣布任务完成。</p>
-<p>Cline 与其他项目的决定性区别：</p>
-<p>相比 Aider，它更强调 IDE 环境与可见的交互式工具执行。</p>
-<p>相比 OpenHands，它更接近开发者日常使用的本地工作环境，而不是独立运行的软件开发任务平台。</p>
-<p>相比 SWE-agent，它不是围绕研究评测设计的专用实验框架，而是面向实际开发工作流的工具。</p>
-<p>它值得精读，是因为它能帮助初学者理解一个实用的编程 Agent 最小组成：模型、上下文、工具、执行结果、权限控制和持续交互。</p>
-<p>需要注意，逐步确认并不等于绝对安全。开发者如果习惯性地批准所有操作，权限确认就会退化成形式。真正有效的监督应该关注命令的副作用、访问范围和不可逆操作。</p>
-<h3 id="4-2-Aider-Repo-Map-解决大型代码库的上下文问题">4.2 Aider：Repo Map 解决大型代码库的上下文问题</h3>
-<p>Aider 最值得研究的设计是 Repo Map。</p>
-<p>为什么需要 Repo Map？</p>
-<p>假设一个项目包含：</p>
-<p>入口模块；</p>
-<p>用户管理模块；</p>
-<p>数据库访问模块；</p>
-<p>多个业务服务；</p>
-<p>大量测试；</p>
-<p>配置文件和工具代码。</p>
-<p>开发者要求修改用户注册逻辑。Agent 如果只读取当前打开的文件，可能不知道其他模块如何调用注册服务；如果读取整个仓库，又会产生巨大的上下文成本。</p>
-<p>Aider 的 Repo Map 采用一种折中思路：不把所有源码都交给模型，而是优先提供代码库中具有结构意义的信息。</p>
-<p>它通过代码结构分析提取文件中的关键符号，例如类、函数、定义及其关联信息，再根据任务相关性选择一部分内容组成仓库地图。</p>
-<p>可以把它理解为一张面向模型的代码目录：</p>
-<p>Plain text UserService ├── register_user() ├── validate_email() └── create_account()</p>
-<p>UserRepository ├── find_by_email() └── save()</p>
-<p>RegistrationRouter └── register_endpoint()</p>
-<p>这里展示的是概念示意，不是某个项目的实际 Repo Map 输出。</p>
-<p>Repo Map 的价值在于：</p>
-<p>提高信息密度：函数签名、类定义通常比整段实现更适合建立初步结构认知。</p>
-<p>扩大可见范围：模型可以知道尚未读取的文件中有哪些相关符号。</p>
-<p>降低上下文成本：把有限的上下文留给与当前任务关系最密切的实现细节。</p>
-<p>其背后是一个重要的上下文工程原则：</p>
-<p>代码库理解不等于代码库全文读取。应该先建立结构索引，再按任务需要读取实现。</p>
-<p>Aider 的另一个特点是 Git 集成。代码修改可以与 Git 工作流结合，便于检查变更、比较版本和恢复错误。</p>
-<p>不过，Repo Map 并不是完整的程序语义分析系统。符号存在不代表调用关系一定正确，函数签名也不能完整描述运行时行为。对于动态语言、反射、复杂依赖注入和运行时生成代码，静态结构分析可能无法提供足够的信息。</p>
-<p>为什么值得读：</p>
-<p>Aider 是理解上下文工程的好入口。相比单纯研究如何让模型生成更长的代码，研究 Repo Map 能帮助我们理解如何在有限上下文中保留真正有用的信息。</p>
-<h3 id="4-3-OpenHands-把编程-Agent-做成独立的软件开发平台">4.3 OpenHands：把编程 Agent 做成独立的软件开发平台</h3>
-<p>如果说 Cline 和 Aider 更接近开发者手边的助手，那么 OpenHands 的重点是构建能够独立承接软件开发任务的执行平台。</p>
-<p>其核心思想不是简单地给模型增加几个文件操作函数，而是把 Agent、工具、工作区、运行环境和交互状态组织成一个可扩展的系统。</p>
-<p>可以把它的逻辑拆成五层：</p>
-<p>层次</p>
-<p>职责</p>
-<p>用户交互层</p>
-<p>接收任务、展示执行过程、提供人工干预入口</p>
-<p>Agent 层</p>
-<p>决定下一步动作、处理工具返回、维护任务状态</p>
-<p>工具层</p>
-<p>提供文件、终端、浏览器等操作能力</p>
-<p>工作区层</p>
-<p>管理项目文件和代码修改</p>
-<p>执行环境层</p>
-<p>提供实际运行代码和命令的计算环境</p>
-<p>其执行过程可以理解为：</p>
-<p>用户提交一个 Issue 或开发任务。</p>
-<p>Agent 检查代码库，形成对问题的初步理解。</p>
-<p>Agent 通过工具读取文件、搜索代码、编辑文件。</p>
-<p>执行环境运行命令，产生真实反馈。</p>
-<p>Agent 根据反馈继续执行，直到结束或达到限制。</p>
-<p>最终输出代码变更及执行过程信息，交由人类验收。</p>
-<p>OpenHands 值得研究的另一个原因是它把执行环境视为平台的一部分，而不是默认相信模型可以安全地访问宿主机。</p>
-<p>对于自主开发而言，这一点非常重要。一个能够执行任意终端命令的 Agent，本质上拥有了与该执行环境权限相对应的操作能力。</p>
-<p>隔离工作区、容器、资源限制和凭据管理，都是系统架构的一部分，而不是部署完成后才考虑的附加功能。</p>
-<p>与 Cline 的区别：</p>
-<p>Cline 的优势是与 IDE 紧密结合，让开发者在日常编码环境中监督 Agent。</p>
-<p>OpenHands 的优势是将开发任务、执行环境和 Agent 运行过程平台化，使任务能够在相对独立的环境中持续执行，并为自动化触发、团队共享等场景提供基础。</p>
-<p>这里还有一个需要特别注意的事实：OpenHands 的项目形态会随时间演进，不能将历史上的 OpenDevin 架构描述直接当成当前实现。当前公开仓库已经出现 Agent Canvas、Agent Server、SDK 和 Automation 等明确的职责划分。理解其当前架构时，应以对应仓库的最新文档为准。 GitHub +1</p>
-<h3 id="4-4-SWE-agent-ACI-比工具数量更重要">4.4 SWE-agent：ACI 比工具数量更重要</h3>
-<p>SWE-agent 是本篇最值得从研究角度精读的项目。</p>
-<p>它针对一个非常具体的问题：给定真实 GitHub 仓库中的 Issue，Agent 能否理解问题并产生可用补丁？</p>
-<p>其核心设计思想是 ACI（Agent-Computer Interface），即 Agent 与计算机之间的交互接口。</p>
-<p>初学者可以先理解 HCI（Human-Computer Interaction，人机交互）：一个软件界面是否容易使用，会影响人类完成任务的效率。</p>
-<p>ACI 则把类似思想应用到 Agent：</p>
-<p>人类习惯的操作方式，不一定适合模型；给 Agent 使用的工具应该针对模型的能力和缺陷专门设计。</p>
-<p>举例来说：</p>
-<p>人类可以通过滚动编辑器查看文件，但模型更适合接收有明确边界的代码片段。</p>
-<p>人类能够理解大量终端输出并自行筛选，模型却可能被无关日志占据上下文。</p>
-<p>人类可以在编辑器里自由修改代码，模型则更需要边界明确、格式稳定的编辑操作。</p>
-<p>SWE-agent 因此提供了专门设计的命令和反馈格式，例如：</p>
-<p>窗口化文件查看，避免一次读取过多内容；</p>
-<p>面向代码编辑的专用命令；</p>
-<p>限制搜索结果和终端输出；</p>
-<p>将可用操作及其说明明确呈现给模型；</p>
-<p>对操作结果进行结构化反馈。</p>
-<p>它的架构可以概括为：</p>
-<p>Plain text GitHub Issue ↓ Agent ↓ ACI 工具接口 ↓ SWE-ReX 执行环境 ↓ 代码仓库 / Shell ↓ 观察结果 ↓ Agent 再次决策 ↓ Patch / 提交结果</p>
-<p>这里需要纠正一种常见误解：ACI 并不只是给工具改名字，也不是简单地把 Bash 包装成几个函数。它关注的是工具的表达方式、操作边界、输出格式和错误反馈，整体决定模型如何感知和操作计算机。</p>
-<p>SWE-agent 的官方架构文档还展示了环境管理与 Agent 决策的分离：SWEEnv 负责环境生命周期，Agent 负责模型交互与动作执行，工具通过 ACI 暴露给模型，历史处理器则帮助控制上下文规模。 GitHub +1</p>
-<p>与 OpenHands 的决定性区别：</p>
-<p>OpenHands 追求更通用的软件开发 Agent 平台；SWE-agent 则更集中地研究如何通过专门的接口设计提升仓库级软件工程任务的完成能力。</p>
-<p>前者更适合研究平台化与工程集成，后者更适合研究 Agent 工具设计与任务执行机制。</p>
-<p>为什么值得读？</p>
-<p>因为它说明一个重要事实：编程 Agent 的效果不只取决于模型，也取决于模型能够看到什么、能够做什么，以及做完之后能收到什么反馈。</p>
-<h3 id="4-5-MetaGPT-用-SOP-和结构化交接约束多-Agent-协作">4.5 MetaGPT：用 SOP 和结构化交接约束多 Agent 协作</h3>
-<p>MetaGPT 采用与前面几个项目不同的思路。</p>
-<p>Cline、Aider 和 OpenHands 的主要关注点是单个 Agent 如何执行开发任务。MetaGPT 则试图模拟一个软件开发团队，让多个角色按照明确的流程协作。</p>
-<p>其基本思路是把软件开发过程拆成角色和阶段：</p>
-<p>角色</p>
-<p>主要职责</p>
-<p>典型产物</p>
-<p>Product Manager</p>
-<p>分析需求和产品目标</p>
-<p>PRD</p>
-<p>Architect</p>
-<p>设计系统架构</p>
-<p>系统设计文档</p>
-<p>Project Manager</p>
-<p>拆解开发任务</p>
-<p>任务列表、依赖关系</p>
-<p>Engineer</p>
-<p>编写代码</p>
-<p>源代码</p>
-<p>QA Engineer</p>
-<p>检查实现和测试</p>
-<p>测试结果、问题反馈</p>
-<p>为什么要进行角色分工？</p>
-<p>如果多个 Agent 只是在同一个对话里自由讨论，可能出现：</p>
-<p>同一个问题被反复讨论；</p>
-<p>不同 Agent 对需求产生不一致理解；</p>
-<p>前一阶段的结论没有被后一阶段正确继承；</p>
-<p>模型在长对话中逐渐偏离原始目标。</p>
-<p>MetaGPT 的核心改进是引入 SOP（Standard Operating Procedure，标准作业程序）和结构化产物。</p>
-<p>例如，产品经理不只是告诉架构师“这个需求应该怎么做”，而是产生一份 PRD。架构师根据 PRD 形成设计文档，项目经理根据设计文档拆分任务，工程师再根据任务实现代码。</p>
-<p>这样做有三个好处：</p>
-<p>降低信息歧义：交接通过明确的文档和结构化信息进行。</p>
-<p>划分责任边界：每个角色知道自己应该产生什么结果。</p>
-<p>方便中间验收：可以检查 PRD、设计文档和任务列表，而不是等所有 Agent 工作结束后才发现方向错误。</p>
-<p>不过，SOP 只能降低协作中的无序性，不能自动保证文档正确。</p>
-<p>如果 PRD 本身有错误，后续所有角色都可能围绕错误需求继续工作，最终产生一套结构完整但方向错误的软件。这就是多 Agent 系统中的错误传播问题。</p>
-<p>MetaGPT 值得读的地方，是它展示了如何通过流程和中间产物组织协作，而不是把增加 Agent 数量当成多 Agent 系统的全部。</p>
-<h2 id="五-选型决策-根据任务形态选择-而不是根据-Star-排名选择">五、选型决策：根据任务形态选择，而不是根据 Star 排名选择</h2>
-<h3 id="5-1-场景与项目对应关系">5.1 场景与项目对应关系</h3>
-<div class="table-scroll" role="region" aria-label="数据表" tabindex="0"><table><thead><tr><th>实际场景</th><th>优先考虑</th><th>选择理由</th></tr></thead><tbody><tr><td>日常修改代码、解释文件、修复 Bug</td><td>Cline</td><td>IDE 内交互，方便监督</td></tr><tr><td>喜欢终端工作流，希望模型选择自由</td><td>OpenCode</td><td>终端原生，模型适配灵活</td></tr><tr><td>希望 Git 深度参与每次修改</td><td>Aider</td><td>Repo Map 与 Git 工作流结合</td></tr><tr><td>需要处理较大的跨文件修改</td><td>Plandex</td><td>侧重计划、上下文和暂存修改</td></tr><tr><td>把完整 Issue 交给 Agent 独立处理</td><td>OpenHands</td><td>更适合平台化的自主执行</td></tr><tr><td>研究仓库级自动修复与 ACI</td><td>SWE-agent</td><td>工具接口和执行过程具有研究价值</td></tr><tr><td>学习多角色软件开发流程</td><td>MetaGPT</td><td>SOP 和结构化文档交接</td></tr><tr><td>对已有代码进行自动化评审</td><td>Open Code Review</td><td>专注代码变更审查</td></tr><tr><td>同时运行多个不同编程 Agent</td><td>Agent Orchestrator</td><td>解决多工具并行执行的协调问题</td></tr><tr><td>管理 Agent 组织、权限和预算</td><td>Paperclip</td><td>解决管理与治理问题</td></tr></tbody></table></div>
-<h3 id="5-2-哪些场景明确不应该使用这些项目">5.2 哪些场景明确不应该使用这些项目</h3>
-<p>场景一：只需要简单代码补全。</p>
-<p>如果只是补全一段函数、解释一段代码或生成简单脚本，完整编程 Agent 的规划、工具调用和执行循环可能增加不必要的复杂度。</p>
-<p>场景二：没有测试，也没有验收标准。</p>
-<p>如果一个项目既没有测试，也没有明确的功能验收方式，直接让 Agent 大范围重构风险很高。它可能完成了表面修改，却破坏了隐含的业务约束。</p>
-<p>场景三：需要高度确定性的生产变更。</p>
-<p>涉及支付、权限、数据迁移、生产配置等高风险操作时，不应把自主 Agent 当成无需监督的执行者。可以让 Agent 提供补丁，但应将测试、审批和部署保留在确定性流程中。</p>
-<p>场景四：只是想增加 Agent 数量。</p>
-<p>如果任务本身没有明确的并行边界，MetaGPT、Paperclip 或 Agent Orchestrator 不一定能提高效率。多 Agent 会引入协调、上下文同步、冲突处理和额外模型调用成本。</p>
-<h3 id="5-3-只能精读三个项目-应该选谁">5.3 只能精读三个项目，应该选谁？</h3>
-<p>我的建议是：</p>
-<p>顺序</p>
-<p>项目</p>
-<p>学习目标</p>
-<p>要重点回答的问题</p>
-<p>第一</p>
-<p>Aider</p>
-<p>上下文工程与代码库理解</p>
-<p>如何在有限上下文中定位相关代码？</p>
-<p>第二</p>
-<p>SWE-agent</p>
-<p>ACI 与工具执行闭环</p>
-<p>如何设计让模型更容易操作的计算机接口？</p>
-<p>第三</p>
-<p>OpenHands</p>
-<p>Agent 工程化与执行平台</p>
-<p>如何把 Agent、工具、工作区和运行环境组织成系统？</p>
-<p>这三个项目分别覆盖编程 Agent 的三个关键层面：</p>
-<p>Aider 解决模型应该看到什么。</p>
-<p>SWE-agent 解决模型应该如何操作。</p>
-<p>OpenHands 解决整个执行系统应该如何组织。</p>
-<p>如果目标不是研究底层架构，而是尽快投入日常开发，则建议先实际使用 Cline 或 OpenCode，再按上述顺序学习。</p>
-<p>MetaGPT 可以作为第四个补充项目，专门研究多 Agent 协作和结构化流程。</p>
-<h2 id="六-坑与局限-编程-Agent-为什么容易在真实项目中失效">六、坑与局限：编程 Agent 为什么容易在真实项目中失效</h2>
-<h3 id="6-1-上下文不完整-导致修改位置正确但修改逻辑错误">6.1 上下文不完整，导致修改位置正确但修改逻辑错误</h3>
-<p>这是几乎所有编程 Agent 都面临的问题。</p>
-<p>Agent 找到了需要修改的函数，不代表它理解了这个函数的全部约束。</p>
-<p>例如，一个 API 函数可能被多个服务调用；修改其返回值结构，可能破坏尚未读取的调用方。</p>
-<p>Aider 的 Repo Map 可以帮助模型理解符号结构，但不能代替完整的调用链分析。Cline、OpenCode 也可能因为初始读取范围不足而遗漏相关依赖。</p>
-<p>应对方式：</p>
-<p>修改公共接口前搜索所有调用方。</p>
-<p>对跨模块修改先生成影响范围清单。</p>
-<p>关键修改后运行相关测试，而不是只测试当前文件。</p>
-<p>对数据库 Schema、配置格式和 API 契约特别谨慎。</p>
-<h3 id="6-2-OpenHands-沙箱不是绝对安全边界">6.2 OpenHands：沙箱不是绝对安全边界</h3>
-<p>OpenHands 这类自主执行平台需要重点考虑运行环境的权限。</p>
-<p>如果 Agent 能访问宿主机文件系统、SSH 凭据、云平台密钥或生产数据库，那么一次错误的工具调用就可能造成真实损失。</p>
-<p>尤其需要注意：容器隔离不意味着容器内的操作没有风险。如果宿主机目录以可写方式挂载，Agent 依然可能修改挂载目录中的真实文件。</p>
-<p>OpenHands 当前文档明确区分无沙箱运行与 Docker Sandbox 运行，并对直接在本机启动、授予 Agent 完整文件系统访问权限的方式给出警告。 GitHub</p>
-<p>应对方式：</p>
-<p>优先使用独立容器或虚拟机。</p>
-<p>只挂载必要的项目目录。</p>
-<p>不直接挂载包含个人密钥的目录。</p>
-<p>限制网络访问和执行时间。</p>
-<p>为每项任务设置成本预算。</p>
-<p>使用独立 Git 分支和可恢复的工作区。</p>
-<h3 id="6-3-Cline-OpenCode-权限确认容易退化成形式">6.3 Cline、OpenCode：权限确认容易退化成形式</h3>
-<p>逐步确认是一种有效的监督机制，但其效果取决于开发者是否真正检查操作。</p>
-<p>如果每次都直接点击批准，Agent 可能逐渐获得近似完全自主的权限。</p>
+<p>前两篇分别建立了 Agent 的总体认知，以及通用框架中的模型、工具、循环和状态管理。</p>
+<p>本篇将这些抽象具体化：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>通用 Agent 概念</th><th>编程 Agent 中的具体形式</th></tr></thead><tbody>
+<tr><td>任务目标</td><td>Issue、开发需求、Bug 报告</td></tr>
+<tr><td>环境观察</td><td>文件内容、代码搜索、终端输出</td></tr>
+<tr><td>工具调用</td><td>读取、编辑、Shell、Git、测试</td></tr>
+<tr><td>上下文管理</td><td>Repo Map、代码索引、历史压缩</td></tr>
+<tr><td>规划</td><td>修改方案、依赖顺序、验收步骤</td></tr>
+<tr><td>状态</td><td>工作区、Git Diff、对话记录、测试结果</td></tr>
+<tr><td>反馈</td><td>编译错误、测试失败、运行日志</td></tr>
+<tr><td>权限边界</td><td>文件范围、命令审批、沙箱</td></tr>
+<tr><td>验收</td><td>测试、代码评审、PR、人工审批</td></tr>
+</tbody></table></div>
+<p>编程 Agent 不是完全独立于通用 Agent 的技术体系，而是其最典型的工程化实例之一。</p>
+<p>本篇涉及 13 个项目，但它们不处于同一层级。</p>
+<p>OpenCode、Cline、Aider、OpenHands、SWE-agent 等直接承担编程执行；MetaGPT 研究如何通过流程组织角色协作；Open Code Review 专注代码审查；Paperclip 和 Agent Orchestrator 则处在任务管理与执行编排层。</p>
+<p>把这些项目放到同一张技术地图里，比直接按照 Star 数排列，更有助于理解整个领域。</p>
+<h3 id="1-2-读完应该能回答的三个问题">1.2 读完应该能回答的三个问题</h3>
+<p><strong>问题一：</strong>编程 Agent 的执行闭环究竟是什么？</p>
+<p>为什么文件编辑、测试执行、错误反馈和 Diff 检查必须连接起来？为什么测试通过仍然不等于任务完成？</p>
+<p><strong>问题二：</strong>不同编程 Agent 的真正架构分歧在哪里？</p>
+<p>Aider 为什么强调 Repo Map？SWE-agent 为什么研究 ACI？OpenHands 为什么要单独组织执行环境、状态和事件？Cline 的人工审批与 Checkpoints 又解决了哪些不同的问题？</p>
+<p><strong>问题三：</strong>如何在实际项目中选型并建立交付边界？</p>
+<p>面对日常结对编程、仓库级 Issue 修复、复杂跨文件改造、自动代码评审和并行 Agent 开发，应该如何选择工具、隔离风险、控制成本并决定何时停止？</p>
+<h2 id="二-概念框架-编程-Agent-的核心是可验证的状态变更">二、概念框架：编程 Agent 的核心是可验证的状态变更</h2>
+<h3 id="2-1-从生成代码到编辑-测试闭环">2.1 从生成代码到编辑-测试闭环</h3>
+<p>考虑一个具体任务：</p>
+<ul><li>为用户注册接口增加邮箱格式校验，保持已有返回结构，并补充单元测试。</li>
+<li>一个简单代码生成器可能直接写出正则表达式和验证函数。</li></ul>
+<p>但一个编程 Agent 首先应该判断：这是否真的是缺少一个正则表达式的问题？</p>
+<p>项目可能已有 Pydantic、Zod、Bean Validation 或其他验证体系。直接新增正则表达式，反而可能造成验证规则重复、边界行为不一致，或者破坏既有错误处理。</p>
+<p>因此，一个可靠的执行循环应当包含以下阶段。</p>
+<p><strong>第一阶段：</strong>建立任务契约。</p>
+<p>明确需要改变的行为、禁止改变的行为，以及成功的判断标准。</p>
+<p>在这个例子中，任务契约至少包括：</p>
+<ul><li>无效邮箱应被拒绝。</li>
+<li>有效邮箱应继续正常注册。</li>
+<li>现有 API 返回结构保持兼容。</li>
+<li>不改变无关的用户认证逻辑。</li>
+<li>相应测试能够运行并通过。</li></ul>
+<p>这一步比生成详细计划更基础。没有验收标准，Agent 即使完成所有计划步骤，也未必完成任务。</p>
+<p><strong>第二阶段：</strong>理解当前环境。</p>
+<p>检查项目语言、依赖、入口、代码结构、测试工具和工作区状态。</p>
+<p>尤其要确认修改前是否已经存在未提交变更，以及基线测试是否原本就失败。</p>
+<p>否则，Agent 可能把既有问题误认为自己的修改造成的，也可能错误地声称修复了一个实际上从未复现的问题。</p>
+<p><strong>第三阶段：</strong>选择操作并执行。</p>
+<p>模型基于当前观察，决定下一步调用什么工具。</p>
 <p>例如：</p>
-<p>删除目录；</p>
-<p>执行依赖安装脚本；</p>
-<p>修改环境变量；</p>
-<p>访问网络；</p>
-<p>执行数据库迁移；</p>
-<p>修改 Git 历史。</p>
-<p>这些操作的风险显然不同，不应该使用同一种审批标准。</p>
-<p><strong>应对方式：</strong>将读取、普通编辑、执行命令、网络访问和不可逆操作分级管理。尤其要关注命令执行后可能产生的副作用。</p>
-<h3 id="6-4-SWE-agent-研究环境的安全假设不能直接搬到生产环境">6.4 SWE-agent：研究环境的安全假设不能直接搬到生产环境</h3>
-<p>SWE-agent 的主要价值在于研究 Agent 如何修复真实仓库中的软件问题。</p>
-<p>它的实验环境、工具设计和运行权限是围绕研究任务设计的。不能因为它在隔离环境中能够自主操作，就认为可以直接部署到包含生产凭据的开发机。</p>
-<p>还需要注意，ACI 设计的效果依赖任务类型和模型能力。一个适合修复 Python Issue 的工具接口，不一定适合复杂前端项目或需要图形界面操作的任务。</p>
-<p><strong>应对方式：</strong>将 SWE-agent 视为研究与评测参考，迁移到生产场景时重新审查权限、工具、日志和失败恢复机制。</p>
-<h3 id="6-5-Aider-Repo-Map-不能代替运行时理解">6.5 Aider：Repo Map 不能代替运行时理解</h3>
-<p>Repo Map 主要帮助模型获取代码结构信息。</p>
-<p>但以下信息未必能从静态符号地图中准确获得：</p>
-<p>运行时依赖注入关系；</p>
-<p>配置文件中的动态路由；</p>
-<p>数据库真实状态；</p>
-<p>外部服务的响应约束；</p>
-<p>复杂异步调用链；</p>
-<p>动态生成的代码。</p>
-<p>因此，不能把 Repo Map 当成仓库的完整知识表示。</p>
-<p><strong>应对方式：</strong>先利用 Repo Map 缩小搜索范围，再通过读取实现、搜索调用关系和运行测试验证假设。</p>
-<h3 id="6-6-MetaGPT-角色数量不等于工程质量">6.6 MetaGPT：角色数量不等于工程质量</h3>
-<p>多 Agent 协作容易制造一种错觉：有产品经理、架构师、工程师和测试人员，就相当于拥有了一支真正的软件团队。</p>
-<p>但模型角色并不具备真实团队中的独立经验、责任意识和组织约束。</p>
-<p>常见问题包括：</p>
-<p>PRD 写得完整，但需求没有经过用户验证；</p>
-<p>架构设计看起来合理，但没有考虑现有代码约束；</p>
-<p>工程师按照错误文档完成实现；</p>
-<p>测试角色没有覆盖真正重要的边界条件；</p>
-<p>多个角色反复调用模型，成本显著上升。</p>
-<p><strong>应对方式：</strong>把文档产物当成待验收的中间结果，而不是事实。每个阶段都应该有明确的质量门槛。</p>
-<h3 id="6-7-Open-Code-Review-AI-评审不是代码正确性的证明">6.7 Open Code Review：AI 评审不是代码正确性的证明</h3>
-<p>Open Code Review 的混合架构很有价值：确定性管线负责 Diff、文件选择、规则匹配和上下文准备，LLM 负责需要语义理解的分析。</p>
-<p>但这不意味着它可以替代传统静态分析、测试和人工审查。</p>
-<p>需要特别关注：</p>
-<p>规则匹配可能遗漏特殊场景。</p>
-<p>LLM 可能产生误报或漏报。</p>
-<p>代码片段缺少上下文时，模型可能误判。</p>
-<p>一条评论看起来具体，不代表它一定构成真实 Bug。</p>
-<p>评审结果依赖模型、提示词、规则和项目规范。</p>
-<p>此外，当前 Open Code Review 已提供独立评审与委托宿主编程 Agent 执行评审等模式，并支持 CI/CD 集成。实际接入时应明确由谁承担模型调用和认证成本。 GitHub +1</p>
-<h3 id="6-8-Plandex-长任务规划不能消除需求不确定性">6.8 Plandex：长任务规划不能消除需求不确定性</h3>
-<p>Plandex 的计划式执行适合需要修改多个文件、需要先检查 Diff 再落地的任务。</p>
-<p>但计划越长，并不意味着任务越可靠。</p>
-<p>如果 Agent 在开始阶段就错误理解了需求，后续修改可能沿着错误计划不断扩大。</p>
-<p>应对方式：</p>
-<p>先确认计划，再开始大规模执行。</p>
-<p>将大任务拆成能够独立验收的小阶段。</p>
-<p>每个阶段检查 Diff。</p>
-<p>对跨模块修改设置明确的停止条件。</p>
-<h3 id="6-9-早期项目-学习价值不等于生产推荐">6.9 早期项目：学习价值不等于生产推荐</h3>
-<p>GPT-Pilot、Devika 和 Claude Engineer 都具有一定的历史研究价值，可以帮助理解早期自主编程 Agent 的设计思路。</p>
-<p>但对这些项目是否仍然活跃、是否处于维护模式、是否已经被新的产品形态取代，不能只凭历史知名度判断。</p>
-<p>本篇不把它们直接标注为停更项目。建议实际使用前检查：</p>
-<p>官方仓库最近的有效提交；</p>
-<p>Issue 和 Pull Request 是否持续响应；</p>
-<p>当前文档是否与代码一致；</p>
-<p>模型 API 和依赖是否仍可正常使用；</p>
-<p>是否有明确的维护者和替代项目说明。</p>
-<p>尤其是 GPT-Pilot、Devika、Claude Engineer，不建议仅凭历史 Star 数将其作为新项目的生产基础设施。</p>
-<h3 id="6-10-成本-自主执行的费用不只是模型-Token">6.10 成本：自主执行的费用不只是模型 Token</h3>
-<p>一个简单补全可能只需要一次模型调用，而一个复杂编程任务可能包含：</p>
-<p>多轮规划；</p>
-<p>多次文件读取；</p>
-<p>多轮编辑；</p>
-<p>多次测试；</p>
-<p>失败后的重新推理；</p>
-<p>最终审查与总结。</p>
-<p>因此，成本取决于任务长度、模型调用次数、上下文大小和执行环境资源，而不仅仅是模型单次调用价格。</p>
-<p>Paperclip 将预算和运行治理作为平台的重要能力，反映了一个现实问题：当 Agent 数量增加、任务持续运行时，成本控制必须成为系统设计的一部分。</p>
-<p><strong>应对方式：</strong>设置单任务预算、最大执行步数、超时和失败重试上限。对长任务记录每次模型调用和工具执行的成本，避免 Agent 因为无法判断何时停止而持续消耗资源。</p>
-<h2 id="七-进阶-从能用的-Agent-到可工程化的-Agent">七、进阶：从能用的 Agent 到可工程化的 Agent</h2>
-<h3 id="7-1-进阶一-ACI-设计-工具接口本身就是-Agent-架构的一部分">7.1 进阶一：ACI 设计——工具接口本身就是 Agent 架构的一部分</h3>
-<p>初学者通常会把 Agent 的能力理解为：</p>
-<p>模型能力 + Prompt + 工具数量。</p>
-<p>但这个理解还不够。</p>
-<p>假设两个 Agent 使用相同模型、相同任务描述和相同代码仓库：</p>
-<p>Agent A 只有一个通用 Bash 工具，需要自己拼接命令、处理输出、定位文件。</p>
-<p>Agent B 拥有专门的文件查看、代码搜索、局部编辑、语法检查和测试工具，每种工具都有明确的输入输出约束。</p>
-<p>Agent B 很可能更容易稳定完成任务。</p>
-<p>这并不是因为它的模型更聪明，而是它面对的问题更容易被模型理解和操作。</p>
-<p>这就是 ACI 的核心价值。</p>
-<h3 id="7-1-1-ACI-的四个设计维度">7.1.1 ACI 的四个设计维度</h3>
-<p>第一，操作粒度。</p>
-<p>工具应该提供多大范围的操作能力？</p>
-<p>太粗：一个工具完成整个开发任务，模型无法控制中间步骤。</p>
-<p>太细：每个字符的修改都需要一次工具调用，操作成本过高。</p>
-<p>合适：以文件、代码片段、搜索结果、命令执行等为基本操作单位。</p>
-<p>例如，专用编辑工具可以要求模型明确指定文件、修改范围和替换内容，而不是每次都重写整个文件。</p>
-<p>第二，反馈格式。</p>
-<p>工具返回的信息应该帮助模型判断下一步，而不是把所有原始输出无差别地交给模型。</p>
-<p>例如，测试工具可以返回：</p>
-<p>Plain text Test Summary: Passed: 18 Failed: 2</p>
-<p>Failed Tests: test_invalid_email test_duplicate_user</p>
-<p>Error: Expected ValidationError Received None</p>
-<p>这比返回数千行混杂日志更容易处理。</p>
-<p>第三，错误可恢复性。</p>
-<p>工具应尽量提供明确错误信息，使 Agent 能够区分：</p>
-<p>文件不存在；</p>
-<p>修改范围不匹配；</p>
-<p>命令执行失败；</p>
-<p>权限不足；</p>
-<p>测试失败；</p>
-<p>执行超时。</p>
-<p>不同错误需要不同恢复策略。文件不存在应该重新搜索，权限不足应该请求授权，测试失败则应该分析代码逻辑。</p>
-<p>第四，权限与副作用。</p>
-<p>工具应该清晰说明自己能够做什么，以及操作会影响什么。</p>
-<p>例如，读取文件与删除文件不应该具有相同的权限等级。执行测试与执行生产部署也不应该共用一个没有约束的命令接口。</p>
-<h3 id="7-1-2-ACI-与-MCP-Function-Calling-的关系">7.1.2 ACI 与 MCP、Function Calling 的关系</h3>
-<p>这几个概念经常被混淆。</p>
-<p>概念</p>
-<p>主要解决的问题</p>
-<p>关注点</p>
-<p>Function Calling</p>
-<p>模型如何表达工具调用</p>
-<p>调用参数与结构化输出</p>
-<p>MCP</p>
-<p>Agent 如何发现和连接外部工具及资源</p>
-<p>工具协议、资源和上下文</p>
-<p>ACI</p>
-<p>计算机应该以什么方式向 Agent 暴露操作能力</p>
-<p>操作设计、反馈、边界和可用性</p>
-<p>它们不是互相替代的关系。</p>
-<p>一个编程 Agent 可以通过 Function Calling 发起调用，通过 MCP 接入工具，而具体工具的设计仍然遵循 ACI 思想。</p>
-<p>例如，某个 MCP Server 提供 read_file 工具，并不代表它已经具备优秀的 ACI。还需要考虑读取范围、结果截断、编码错误、路径安全和反馈格式。</p>
-<p>反过来，ACI 也不要求必须采用 MCP。SWE-agent 就展示了专用命令和工具包如何形成面向 Agent 的交互界面。</p>
-<p>工程实践：</p>
-<p>设计编程 Agent 时，不要先问「要给模型接多少个工具」，而应该问：</p>
-<p>模型完成任务需要观察哪些状态？</p>
-<p>模型需要执行哪些基本操作？</p>
-<p>每个操作的输入输出是否明确？</p>
-<p>执行失败后是否能够恢复？</p>
-<p>操作是否具有不可逆副作用？</p>
-<p>是否能够通过日志重建 Agent 的执行过程？</p>
-<p>这比单纯增加工具数量更重要。</p>
-<h3 id="7-2-进阶二-上下文工程-从-Repo-Map-到分层代码理解">7.2 进阶二：上下文工程——从 Repo Map 到分层代码理解</h3>
-<p>编程 Agent 的另一个核心瓶颈是上下文。</p>
-<p>即使模型拥有很大的上下文窗口，也不能简单地把整个仓库放进去。原因不仅是 Token 数量，还有信息密度、注意力分配和任务相关性。</p>
-<p>更合理的方案是分层组织上下文。</p>
-<h3 id="7-2-1-四层上下文模型">7.2.1 四层上下文模型</h3>
-<p>层次</p>
-<p>内容</p>
-<p>目的</p>
-<p>典型实现</p>
-<p>第一层：项目级</p>
-<p>目录结构、语言、构建方式、开发约定</p>
-<p>建立整体认知</p>
-<p>README、项目配置、AGENTS.md</p>
-<p>第二层：结构级</p>
-<p>类、函数、模块、依赖关系</p>
-<p>定位修改区域</p>
-<p>Repo Map、AST、符号索引</p>
-<p>第三层：实现级</p>
-<p>相关函数的完整代码和调用上下文</p>
-<p>理解具体逻辑</p>
-<p>文件读取、代码搜索</p>
-<p>第四层：运行级</p>
-<p>测试结果、日志、错误、运行状态</p>
-<p>验证实际行为</p>
-<p>Terminal、Test Runner、LSP</p>
-<p>四层不是固定的读取顺序，而是一个逐步提高信息精度的过程。</p>
-<p>例如，处理一个邮箱验证问题：</p>
-<p>先阅读 README 和项目配置，确定技术栈与测试方式。</p>
-<p>查看 Repo Map，找到注册接口、用户模型和验证函数。</p>
-<p>读取这些函数的完整实现及调用关系。</p>
-<p>修改代码后运行测试，读取真实反馈。</p>
-<p>这样既不会一开始就加载整个仓库，也不会因为只看函数签名而误解实现。</p>
-<h3 id="7-2-2-Repo-Map-AST-LSP-各自解决什么问题">7.2.2 Repo Map、AST、LSP 各自解决什么问题</h3>
-<p>技术</p>
-<p>主要能力</p>
-<p>局限</p>
-<p>Repo Map</p>
-<p>提供代码库结构摘要</p>
-<p>可能遗漏动态依赖与运行时关系</p>
-<p>AST</p>
-<p>分析代码语法结构、符号定义</p>
-<p>不一定能还原完整运行时行为</p>
-<p>LSP</p>
-<p>提供定义跳转、引用查找、类型与诊断信息</p>
-<p>依赖语言服务器和项目配置</p>
-<p>全文搜索</p>
-<p>快速查找文本与符号出现位置</p>
-<p>语义理解能力有限</p>
-<p>测试与运行日志</p>
-<p>观察真实执行结果</p>
-<p>只能覆盖已执行路径</p>
-<p>这些方法应该组合使用。</p>
-<p>例如，Agent 可以先通过 Repo Map 找到 register_user()，再通过 LSP 查找引用，之后读取实现和调用方，最后运行相关测试。</p>
-<p>需要强调：LSP 不是一种通用的代码库索引格式，而是语言服务器协议。其提供的信息取决于具体语言服务器、项目配置和索引状态。</p>
-<h3 id="7-2-3-上下文压缩与历史管理">7.2.3 上下文压缩与历史管理</h3>
-<p>编程任务往往会经历大量交互：</p>
-<p>Plain text 读取文件 ↓ 搜索函数 ↓ 编辑文件 ↓ 运行测试 ↓ 查看错误 ↓ 重新读取文件 ↓ 再次编辑 ↓ 重新测试</p>
-<p>如果把所有历史原样保留，模型上下文很快会被旧工具输出占据。</p>
-<p>因此，编程 Agent 需要上下文管理策略：</p>
-<p>保留目标：原始需求、验收标准和不能违反的约束。</p>
-<p>保留状态：已经修改的文件、当前计划、未解决问题。</p>
-<p>压缩历史：将已完成的工具调用总结为结构化状态。</p>
-<p>按需重新读取：不依赖可能过时的旧代码片段，必要时重新读取文件。</p>
-<p>优先保留失败信息：特别是尚未解决的测试失败和环境错误。</p>
-<p>这里存在一个容易忽略的问题：压缩不是越激进越好。</p>
-<p>如果上下文压缩丢失了一个重要约束，例如「不能改变现有 API 返回格式」，后续 Agent 可能在不知道约束的情况下继续修改。</p>
-<p>所以，压缩的目标应该是删除冗余过程，而不是删除任务状态和关键事实。</p>
+<ul><li>搜索注册接口；</li>
+<li>读取验证模块；</li>
+<li>查找相关测试；</li>
+<li>编辑指定文件；</li>
+<li>执行测试命令。</li>
+<li>工具调用不是代码变更的事实证明。只有实际执行完成、返回结果符合预期，才能确认对应动作的效果。</li>
+<li><strong>第四阶段：</strong>基于反馈修正。</li></ul>
+<p>测试失败时，Agent 必须区分失败来源：</p>
+<ul><li>代码逻辑错误；</li>
+<li>修改格式错误；</li>
+<li>测试断言错误；</li>
+<li>环境依赖缺失；</li>
+<li>原有测试已经失败；</li>
+<li>外部服务不可达。</li></ul>
+<p>这几类错误需要不同处理方式，不能全部归结为“继续修改代码”。</p>
+<p><strong>第五阶段：</strong>验证最终交付物。</p>
+<p>检查实际 Diff、运行必要测试、确认文件范围，并将仍未验证的事项明确记录下来。</p>
+<figure class="agent-diagram"><svg width="100%" viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="编程 Agent 闭环" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><text x="380.0" y="28" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">编程 Agent 闭环</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">任务契约与环境反馈</text><circle cx="380.0" cy="218" r="118" fill="none" stroke="#b58900" stroke-width="1.4" stroke-dasharray="5 4"/><rect x="285.0" y="74.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="98.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">理解任务</text><text x="380.0" y="116.0" text-anchor="middle" font-size="11.5" fill="#666">issue/需求+仓库地图</text><rect x="403.0" y="192.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="498.0" y="216.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">决策与执行</text><text x="498.0" y="234.0" text-anchor="middle" font-size="11.5" fill="#666">专用编辑界面/工具</text><rect x="285.0" y="310.0" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="334.0" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">运行测试</text><text x="380.0" y="352.0" text-anchor="middle" font-size="11.5" fill="#666">报错即反馈</text><rect x="167.0" y="192.00000000000003" width="190" height="52" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="262.0" y="216.00000000000003" text-anchor="middle" font-size="13.5" fill="#333" font-weight="bold">提交</text><text x="262.0" y="234.00000000000003" text-anchor="middle" font-size="11.5" fill="#666">验证后提交 PR</text><line x1="380.0" y1="100.0" x2="498.0" y2="218.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="498.0" y1="218.0" x2="380.0" y2="336.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="380.0" y1="336.0" x2="262.0" y2="218.00000000000003" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/><line x1="262.0" y1="218.00000000000003" x2="380.0" y2="100.0" stroke="#8a6d3b" stroke-width="1.3" marker-end="url(#ah2)" opacity="0.65"/></svg></figure>
+<p>这个流程不是必须严格线性执行的瀑布模型。</p>
+<p>小任务可能跳过正式计划；复杂任务可能多次返回仓库理解阶段；遇到缺失需求时应该暂停执行并请求澄清。</p>
+<p>核心不是每一步都必须出现，而是每一次重要判断，都应有对应的证据来源和验证方式。</p>
+<h3 id="2-2-用状态机理解-Agent-而不是把它当成长对话">2.2 用状态机理解 Agent，而不是把它当成长对话</h3>
+<p>可以将编程 Agent 抽象为一个状态转移系统。</p>
+<p>设：</p>
+<ul><li><strong>G：</strong>任务目标与验收条件；</li>
+<li><strong>O_t：</strong>当前观察；</li>
+<li><strong>H_t：</strong>历史记录或历史摘要；</li>
+<li><strong>A_t：</strong>本轮选择的动作；</li>
+<li><strong>E_t：</strong>环境实际状态。</li></ul>
+<p>模型根据目标、观察和历史决定动作：</p>
+<p><code>Aₜ = π(G, Oₜ, Hₜ)</code></p>
+<p>环境接收动作后发生状态转移：</p>
+<p><code>Eₜ₊₁ = T(Eₜ, Aₜ)</code></p>
+<p>工具再返回新的观察：</p>
+<p><code>Oₜ₊₁ = Observe(Eₜ₊₁)</code></p>
+<p>这里的关键是，模型并不直接控制状态转移的真实结果。</p>
+<p>模型可以决定运行某个命令，但命令是否成功、执行了多久、产生哪些副作用，由真实执行环境决定。</p>
+<p>这意味着编程 Agent 至少具有两种性质：</p>
+<ul><li>决策是概率性的，执行结果是外部世界给出的。</li>
+<li>即使模型认为命令应该成功，也必须以实际退出码、输出和状态变化为准。</li></ul>
+<h3 id="2-3-状态到底放在哪里">2.3 状态到底放在哪里？</h3>
+<p>这是理解不同编程 Agent 架构时最容易被忽略的问题。</p>
+<p>“Agent 记住了什么”并不是一个单一问题。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>状态类型</th><th>典型内容</th><th>可靠的存放位置</th></tr></thead><tbody>
+<tr><td>任务状态</td><td>目标、计划、进度、阻塞项</td><td>任务记录、结构化状态</td></tr>
+<tr><td>对话状态</td><td>消息、工具调用、观察</td><td>会话持久化、事件日志</td></tr>
+<tr><td>代码状态</td><td>文件内容、修改、提交</td><td>工作区、Git</td></tr>
+<tr><td>执行状态</td><td>进程、依赖、运行服务</td><td>容器、VM、终端会话</td></tr>
+<tr><td>验证状态</td><td>测试结果、构建产物</td><td>CI、日志、测试报告</td></tr>
+<tr><td>安全状态</td><td>权限、凭据、审批</td><td>独立策略系统与密钥管理</td></tr>
+</tbody></table></div>
+<p>模型上下文只是一种供下一轮推理使用的状态视图。</p>
+<p>它不应该成为唯一事实来源。</p>
+<p>例如，模型历史摘要写着“已经修改了 auth.py”，但文件实际上被其他进程恢复了，那么必须以当前文件内容为准。</p>
+<p>同样，模型记得“测试已通过”，但随后又修改了代码，该测试结果就不再能够直接证明当前版本正确。</p>
+<p>这引出一个工程原则：</p>
+<ul><li>对话负责解释意图，文件系统记录代码事实，执行环境产生运行事实，验证系统记录质量证据。</li>
+<li>编程 Agent 的可靠性，取决于这些状态之间能否保持一致。</li></ul>
+<h3 id="2-4-三种执行形态与两种上层系统">2.4 三种执行形态与两种上层系统</h3>
+<p>常见编程 Agent 可以沿两个维度分类：</p>
+<p>一是人类介入的位置，二是执行环境由谁管理。</p>
+<p><strong>形态一：</strong>交互式结对编程</p>
+<p><strong>代表：</strong>Cline、Aider，以及交互模式下的 OpenCode。</p>
+<p>开发者与 Agent 共享一个持续交互的开发过程。</p>
+<p>人类通常负责：</p>
+<ul><li>确定任务边界；</li>
+<li>提供缺失背景；</li>
+<li>批准危险动作；</li>
+<li>检查 Diff；</li>
+<li>决定是否接受修改。</li>
+<li>Agent 负责搜索、编辑、运行检查与反馈修复。</li></ul>
+<p>这类系统的优势不只是“人工更安全”，而是允许在需求仍不完整时进行低成本纠偏。</p>
+<p>例如，Agent 找到了两套可能的验证逻辑，开发者可以立即指定应遵循哪一套。</p>
+<p>代价是人类注意力仍是瓶颈。如果任务需要频繁批准，Agent 的独立执行能力就无法充分发挥。</p>
+<p><strong>形态二：</strong>任务式自主执行</p>
+<p><strong>代表：</strong>OpenHands、SWE-agent。</p>
+<p>输入通常是一个相对完整的 Issue、Bug 或开发任务。</p>
+<p>Agent 在准备好的工作区中自主探索和修改，主要在结束、失败或触发停止条件后由人类介入。</p>
+<p>这类系统更适合任务队列和批量处理。</p>
+<p>但它对任务契约、环境可复现性和测试质量要求更高。因为执行过程中缺少持续的人工纠偏，错误可能经过多次操作被逐渐放大。</p>
+<p><strong>形态三：</strong>计划与暂存驱动</p>
+<p><strong>代表：</strong>Plandex。</p>
+<p>这里最重要的抽象不是自主程度，而是将“生成修改”和“正式应用修改”区分开。</p>
+<p>Agent 可以先建立计划、累计变更、检查 Diff，再把修改应用到工作区。</p>
+<p>这类似数据库事务中的准备与提交，但并非严格的数据库事务：命令执行、外部服务操作等副作用不一定能够随文件回滚。</p>
+<p>它适合大范围修改，却不能消除错误计划造成的系统性偏差。</p>
+<p><strong>上层系统一：</strong>软件开发流程协作</p>
+<p><strong>代表：</strong>MetaGPT。</p>
+<p>它讨论的是多个角色如何围绕 SOP、消息和文档协作。</p>
+<p><strong>上层系统二：</strong>任务治理与运行编排</p>
+<p><strong>代表：</strong>Paperclip、Agent Orchestrator。</p>
+<p>它们讨论的是任务归属、预算、执行实例、并行工作区、PR 状态与人工审批。</p>
+<p>这不是从简单到高级的能力等级。一个针对单个任务精心设计的 Agent，可能比复杂的多 Agent 系统更加可靠。</p>
+<h3 id="2-5-这个统一框架解释不了什么">2.5 这个统一框架解释不了什么？</h3>
+<p>上述闭环能够解释 Agent 如何执行，却不能解释所有软件工程问题。</p>
+<p>第一，它不能自动解决需求正确性。</p>
+<p>如果用户提出的需求本身存在矛盾，反复编辑和测试只会让错误实现越来越完整。</p>
+<p>第二，它不能自动解决验证充分性。</p>
+<p>测试通过只说明已执行的检查没有发现问题，不说明所有可能输入和业务场景都正确。</p>
+<p>第三，它不能完整解释团队协作。</p>
+<p>多人维护同一仓库时，代码所有权、发布流程、依赖协调和跨团队审批并不能归结为单一 Agent 循环。</p>
+<p>第四，它不能保证执行安全。</p>
+<p>权限、密钥、网络访问和外部系统副作用必须由独立于模型意愿的机制约束。</p>
+<p>因此，编程 Agent 至少需要同时考虑三个问题：</p>
+<p>能不能完成任务？能不能证明完成？即使失败，损失能不能被控制？</p>
+<h2 id="三-项目全景-13-个项目处于不同技术层级">三、项目全景：13 个项目处于不同技术层级</h2>
+<p>以下 Star 数均为 2026-11-30 快照，不代表当前实时数据，也不作为技术先进程度或生产成熟度的排名依据。</p>
+<h3 id="3-1-项目全景表">3.1 项目全景表</h3>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>项目</th><th>Star（2026-11-30）</th><th>一句话定位</th><th>核心架构 / 抽象</th><th>适合谁</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/anomalyco/opencode">OpenCode</a></td><td>229,976</td><td>开放模型选择的通用编程 Agent</td><td>Client/Server、会话、工具、权限与多前端</td><td>终端用户、需要 API 或可扩展工作流的开发者</td></tr>
+<tr><td><a href="https://github.com/paperclipai/paperclip">Paperclip</a></td><td>118,172</td><td>面向 AI Agent 的组织管理平台</td><td>组织树、任务、Adapter、预算、审批、Heartbeat</td><td>管理多个长期运行 Agent 的团队</td></tr>
+<tr><td><a href="https://github.com/OpenHands/OpenHands">OpenHands</a></td><td>94,557</td><td>可嵌入、可托管的自主软件开发平台</td><td>SDK、Conversation、Events、Workspace、Agent Server</td><td>构建自动化开发服务的工程团队</td></tr>
+<tr><td><a href="https://github.com/cline/cline">Cline</a></td><td>71,989</td><td>强调开发者监督的编程助手</td><td>IDE/CLI、工具循环、权限策略、Checkpoints</td><td>日常结对编程开发者</td></tr>
+<tr><td><a href="https://github.com/FoundationAgents/MetaGPT">MetaGPT</a></td><td>71,520</td><td>SOP 驱动的多 Agent 协作框架</td><td>Role、Action、Environment、Message、工作产物</td><td>研究多角色流程和结构化交接的人</td></tr>
+<tr><td><a href="https://github.com/alibaba/open-code-review">Open Code Review</a></td><td>57,218</td><td>确定性管线结合 LLM 的代码评审系统</td><td>Diff、文件筛选、规则选择、LLM 评审、评论定位</td><td>建立 AI 代码评审流程的团队</td></tr>
+<tr><td><a href="https://github.com/Aider-AI/aider">Aider</a></td><td>50,310</td><td>Git 导向的终端结对编程工具</td><td>Repo Map、编辑格式、代码修改、Git、Lint/Test</td><td>希望精细控制文件修改的开发者</td></tr>
+<tr><td><a href="https://github.com/Pythagora-io/gpt-pilot">GPT-Pilot</a></td><td>33,633</td><td>早期完整应用开发自动化探索</td><td>阶段式需求分析、规划、编码与用户反馈</td><td>历史架构研究，不推荐新生产部署</td></tr>
+<tr><td><a href="https://github.com/SWE-agent/SWE-agent">SWE-agent</a></td><td>20,890</td><td>面向软件工程任务的研究型 Agent</td><td>ACI、Agent、SWE-ReX、HistoryProcessor、轨迹</td><td>研究工具接口、自动修复和评测的人</td></tr>
+<tr><td><a href="https://github.com/stitionai/devika">Devika</a></td><td>19,547</td><td>早期开源自主软件工程 Agent</td><td>任务规划、搜索、浏览器、终端、代码生成</td><td>研究自主开发早期实现的人</td></tr>
+<tr><td><a href="https://github.com/plandex-ai/plandex">Plandex</a></td><td>15,935</td><td>面向大型任务的计划式编程工具</td><td>Plan、上下文管理、暂存 Diff、受控应用</td><td>复杂跨文件任务与计划式修改</td></tr>
+<tr><td><a href="https://github.com/OrchestratorInc/agent-orchestrator">Agent Orchestrator</a></td><td>15,289</td><td>管理并行编程 Agent 的工作空间</td><td>Agent Runner、Git Worktree、分支、PR/CI 生命周期</td><td>并行处理多个相对独立任务的开发者</td></tr>
+<tr><td><a href="https://github.com/Doriandarko/claude-engineer">Claude Engineer</a></td><td>11,236</td><td>可通过工具扩展能力的交互式开发 Agent</td><td>模型工具循环、文件操作、动态工具生成</td><td>学习工具扩展机制与早期实现的人</td></tr>
+</tbody></table></div>
+<p>项目状态应与架构定位分别看待。某个项目的设计思想值得研究，不代表当前仓库一定适合生产部署。</p>
+<h3 id="3-2-最重要的分层差异">3.2 最重要的分层差异</h3>
+<p>可以将这 13 个项目放入四个层级。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>层级</th><th>代表项目</th><th>真正解决的问题</th></tr></thead><tbody>
+<tr><td>编程执行</td><td>OpenCode、Cline、Aider、OpenHands、SWE-agent、Plandex</td><td>如何观察仓库、编辑代码、执行命令</td></tr>
+<tr><td>开发流程协作</td><td>MetaGPT、GPT-Pilot、Devika、Claude Engineer</td><td>如何组织规划、角色和任务推进；其中部分项目也提供执行能力</td></tr>
+<tr><td>代码质量</td><td><a href="https://github.com/alibaba/open-code-review">Open Code Review</a></td><td>如何对代码变更进行独立分析与反馈</td></tr>
+<tr><td>管理与编排</td><td>Paperclip、Agent Orchestrator</td><td>如何管理多个任务、Agent 实例及交付状态</td></tr>
+</tbody></table></div>
+<p>第二层不是严格互斥类别。GPT-Pilot、Devika 和 Claude Engineer 也具有编程执行能力，只是其值得研究的代表性设计不同。</p>
+<p>其中容易混淆的有三组。</p>
+<p>OpenCode 与 Open Code Review 不是同类产品。</p>
+<p>前者是通用编程执行 Agent；后者是针对代码评审构建的系统。Open Code Review 即使内部包含 LLM Agent 循环，其主要任务也不是自主修改代码库。</p>
+<p>MetaGPT 与 Paperclip 不是同一种多 Agent 架构。</p>
+<p>MetaGPT 关注工作内容如何从一个角色流向另一个角色。</p>
+<p>Paperclip 关注谁拥有任务、谁可以批准、预算如何分配、Agent 什么时候运行，以及如何记录工作状态。</p>
+<p>前者偏工作流与协作语义，后者偏组织控制平面。</p>
+<p>OpenHands 与 Agent Orchestrator 不是简单替代关系。</p>
+<p>OpenHands 更靠近任务的实际执行与运行时管理。</p>
+<p>Agent Orchestrator 更靠近多个执行者的并行协调、工作区隔离和 PR 生命周期。</p>
+<p>两者在某些场景中可以组合，但组合是否值得，需要看是否真的存在多任务并行需求。</p>
+<h2 id="四-重点项目深挖-五种决定性架构设计">四、重点项目深挖：五种决定性架构设计</h2>
+<p>本节精读 Cline、Aider、OpenHands、SWE-agent 和 MetaGPT。</p>
+<p>选择这五个项目，是因为它们分别体现了五个关键问题：</p>
+<ul><li><strong>Cline：</strong>人工控制如何进入工具执行循环？</li>
+<li><strong>Aider：</strong>有限上下文应该优先呈现什么代码信息？</li></ul>
+<p><strong>OpenHands：</strong>如何把 Agent 变成可运行、可恢复的服务？</p>
+<p><strong>SWE-agent：</strong>如何为模型设计可操作的计算机接口？</p>
+<p><strong>MetaGPT：</strong>如何通过结构化交接组织多角色开发？</p>
+<h3 id="4-1-Cline-人工监督不是聊天功能-而是控制流的一部分">4.1 Cline：人工监督不是聊天功能，而是控制流的一部分</h3>
+<p><strong>4.1.1 核心机制</strong></p>
+<p>Cline 的典型工作方式是由开发者在 IDE 中提出任务，模型基于工作区信息决定工具调用，再由工具系统执行并反馈结果。</p>
+<p>在工具层，它可以提供文件读取、代码搜索、编辑、Patch、命令执行等能力。</p>
+<p>一个工具调用并不会自动等于一次获准执行。</p>
+<p>它需要经过权限策略，可能进入等待批准的状态。</p>
+<p>这意味着人工介入并不只是聊天窗口里的“是否继续”。</p>
+<p>从控制流角度看，审批可以改变状态转移：</p>
+<ul><li><strong>批准：</strong>执行操作并产生新观察；</li>
+<li><strong>拒绝：</strong>不执行原操作，将拒绝结果反馈给模型；</li>
+<li><strong>请求修改：</strong>Agent 重新选择操作；</li>
+<li><strong>中止：</strong>结束任务，不继续产生副作用。</li>
+<li>一个设计良好的 Agent 必须把拒绝作为正常执行结果，而不是异常后强行重试。</li></ul>
+<p><strong>4.1.2 状态如何管理？</strong></p>
+<p>Cline 的一个重要机制是 Checkpoints。</p>
+<p>其文档描述的实现使用独立于用户主要 Git 历史的影子 Git 仓库，为工具操作后的文件状态建立快照。</p>
+<p>这解决了两个不同问题。</p>
+<p><strong>第一个是代码状态恢复：</strong>模型修改错误时，可以恢复之前的文件状态。</p>
+<p><strong>第二个是对话状态恢复：</strong>开发者可以选择保留文件而回退任务对话，或者同时恢复两者。</p>
+<p>为什么需要区分？</p>
+<p>因为模型的推理状态和真实文件状态并不总是同步。</p>
+<p>例如，Agent 已经正确修改文件，但后续几轮讨论偏离目标。此时可能只需要回退对话，不需要撤销有效修改。</p>
+<p>反过来，模型对任务的理解仍然正确，只是某次修改破坏了代码，就应该恢复文件而保留相关上下文。</p>
+<p>但是 Checkpoints 不能撤销所有副作用。</p>
+<p>删除远程数据库记录、向第三方 API 发送请求、部署线上服务、推送远程 Git 分支，都不一定能随着本地文件快照恢复。</p>
+<p>所以 Checkpoints 是代码恢复机制，不是通用事务回滚系统。</p>
+<p><strong>4.1.3 与 OpenCode、Aider 的决定性区别</strong></p>
+<p>Cline 与 OpenCode 不能简单概括为 IDE 对终端。</p>
+<p>OpenCode 采用 Client/Server 结构，TUI 只是其前端之一，服务端承载会话、工具执行、权限及模型交互等核心能力，也可以支持其他客户端和自动化接入。</p>
+<p>Cline 同样不再仅限于 IDE，存在 CLI 与可复用的核心工具能力。</p>
+<p>真正值得比较的是两者的系统重心。</p>
+<p>Cline 的典型使用方式强调贴近开发者工作现场的监督与恢复。</p>
+<p>开发者在熟悉的 IDE 中观察变更，及时决定是否继续，并借助 Checkpoints 修正错误过程。</p>
+<p>OpenCode 更适合研究一个通用编程 Agent 核心如何通过服务接口被不同客户端使用。</p>
+<p>当需求从单个开发者交互扩展到远程会话、自动化服务或多前端时，Client/Server 的边界更值得关注。</p>
+<p>这不是说 Cline 无法自动化，或 OpenCode 缺少审批能力，而是两者各自更有代表性的设计重心不同。</p>
+<p>与 Aider 相比，Cline 的差异在于工具操作及监督交互更突出；Aider 则把代码上下文选择、编辑格式和 Git 工作流组织得更集中。</p>
+<p><strong>4.1.4 为什么值得读？</strong></p>
+<p>Cline 是研究 Human-in-the-loop 的好材料。</p>
+<p>精读时应该追踪：</p>
+<ul><li>模型输出如何变成可执行工具调用；</li>
+<li>工具权限如何判定；</li>
+<li>拒绝和执行失败如何反馈给模型；</li>
+<li>Checkpoints 如何关联文件状态与会话状态；</li>
+<li>自动批准模式如何改变风险边界。</li></ul>
+<p><strong>尤其要观察：</strong>权限策略是否真正位于工具执行之前，而不只是模型 Prompt 中的一段要求。</p>
+<p>一个只靠 Prompt 声明“不要删除文件”的系统，并没有形成可靠权限边界。</p>
+<p><strong>4.1.5 什么时候这个设计会失效？</strong></p>
+<p>需要连续执行大量低风险操作时，如果每一步都要求确认，人工审批成本可能超过 Agent 节省的时间。</p>
+<p>但如果因此把所有命令改为自动批准，又可能将风险转移到开发者不易观察的位置。</p>
+<p>合理的改进不是取消审批，而是按照操作副作用分级：</p>
+<ul><li>只读搜索可以较宽松；</li>
+<li>指定工作区内的普通编辑可以在可恢复条件下自动执行；</li>
+<li>网络、凭据访问和高影响命令需要更严格控制；</li>
+<li>不可逆操作应交给独立审批或执行系统。</li></ul>
+<p><strong>结论是：</strong>人工监督的价值取决于审批位置和操作风险，而不是批准按钮出现了多少次。</p>
+<h3 id="4-2-Aider-Repo-Map-是一个受预算约束的信息选择问题">4.2 Aider：Repo Map 是一个受预算约束的信息选择问题</h3>
+<p><strong>4.2.1 为什么代码库不能直接全部放进上下文？</strong></p>
+<p>假设一个仓库包含上千个文件，目标只是修复某个注册接口。</p>
+<p>全部读取存在三个问题：</p>
+<ul><li>Token 成本随仓库体积上升；</li>
+<li>无关代码稀释任务相关信息；</li>
+<li>修改过程中代码持续变化，早期读取内容可能过时。</li>
+<li>只读取当前文件又可能遗漏其他模块约束。</li>
+<li>Aider 的 Repo Map 试图在这两个极端之间建立结构化中间层。</li></ul>
+<p><strong>4.2.2 Repo Map 的真实机制</strong></p>
+<p>Repo Map 不是简单的目录树，也不是完整的调用图。</p>
+<p>其核心过程可以概括为：</p>
+<ul><li>使用 Tree-sitter 等工具解析受支持语言中的代码结构。</li>
+<li>提取类、函数、定义和引用等结构信息。</li>
+<li>基于文件之间的符号引用关系建立关联图。</li>
+<li>根据当前聊天涉及的文件、符号及图结构计算重要性。</li>
+<li>在给定 Token 预算下，选取最值得展示的代码片段。</li>
+<li>将选中的结构信息呈现给模型，帮助进一步选择需要读取的文件。</li>
+<li>其源码中的重要性计算包含 PageRank 思路，并对聊天相关文件、已提及标识符等因素进行加权。</li></ul>
+<p>这使 Repo Map 不只是“列出函数名”，而是一个根据任务动态分配上下文预算的检索机制。</p>
+<p>举例来说：</p>
+<ul><li>文件 A 定义 validate_email。</li>
+<li>文件 B 在注册流程中调用它。</li>
+<li>文件 C 包含另一个名字相似、但与当前业务无关的邮件处理函数。</li></ul>
+<p>如果用户讨论的是注册流程，那么与当前聊天文件存在关联的 A 和 B，应比仅仅名称相似的 C 更值得进入上下文。</p>
+<p>然而，这种排序本质上仍然是启发式的。</p>
+<p>符号引用图不等于真实的运行时调用图；高连接度也不必然等于高任务相关性。</p>
+<p><strong>4.2.3 Repo Map 与真实编辑之间隔着什么？</strong></p>
+<p>Repo Map 主要解决“下一步应该看哪里”，并不直接解决“如何正确修改”。</p>
+<p>Aider 还需要处理编辑格式问题。</p>
+<p>模型输出自然语言建议，不能直接保证文件修改成功。</p>
+<p>因此，Aider 使用明确的编辑格式，例如整文件内容或 Search/Replace 风格的变更表示，并通过相应代码解析与应用这些修改。</p>
+<p>不同编辑格式的失败模式不同。</p>
+<p>整文件替换实现相对直接，但长文件修改可能增加输出成本和无关内容变化风险。</p>
+<p>局部替换更节省上下文与输出，但依赖目标文本能够准确匹配当前文件。</p>
+<p>当文件发生变化、模型复制的上下文不完整，或者匹配片段不唯一时，就可能出现应用失败或错误定位。</p>
+<p>因此，Aider 的闭环实际上包含两个反馈层：</p>
+<ul><li>第一层是编辑操作反馈。</li>
+<li>修改是否成功应用到正确文件、语法是否仍然成立？</li>
+<li>第二层是程序行为反馈。</li>
+<li>代码是否通过 Lint、测试和真实行为验证？</li>
+<li>编辑成功只证明第一层，不证明第二层。</li>
+<li>Aider 的 Git 集成、Lint 和测试能力，正是在此基础上形成更完整的开发循环。</li></ul>
+<p>但测试是否自动运行取决于配置，不能把支持自动测试等同于默认对所有任务执行完整测试。</p>
+<p><strong>4.2.4 与 Cline、SWE-agent 的决定性区别</strong></p>
+<p>Aider 不是唯一支持代码搜索或上下文压缩的工具。</p>
+<p><strong>它最值得研究的是：</strong>仓库级结构信息如何在进入模型之前被主动筛选和压缩。</p>
+<p>Cline 的典型设计更突出模型与工具环境的交互；Aider 的 Repo Map 则体现了一种更具体的上下文选择算法。</p>
+<p>与 SWE-agent 相比，Aider 的代表性贡献更偏向“把哪些知识交给模型”；SWE-agent 则更偏向“把哪些操作方式交给模型”。</p>
+<p>两者也存在交集，因为编辑格式本身同样属于 ACI 设计的一部分。</p>
+<p><strong>4.2.5 什么时候 Repo Map 不够用？</strong></p>
+<p>复杂依赖注入、运行时反射、动态路由、代码生成、配置驱动行为和跨语言调用，可能无法仅靠符号引用推导。</p>
+<p>此外，高频引用的基础工具函数可能在图中很重要，却与当前 Bug 的根本原因关系不大。</p>
+<p>因此，Repo Map 适合作为导航，不适合作为事实终点。</p>
+<p>实际使用时，应形成证据递进：</p>
+<p>Repo Map 定位候选文件，完整源码确认逻辑，引用搜索检查影响范围，运行测试验证行为。</p>
+<p>精读 Aider 时，重点研究 repomap.py 中的定义与引用提取、重要性排序、Token 预算和缓存策略，以及 coders 模块中的编辑应用与失败处理。</p>
+<p>这些机制比单纯学习 CLI 命令更具有迁移价值。</p>
+<h3 id="4-3-OpenHands-从单次-Agent-循环走向可运行的平台">4.3 OpenHands：从单次 Agent 循环走向可运行的平台</h3>
+<p><strong>4.3.1 为什么单个 Agent 类还不够？</strong></p>
+<p>在个人终端里，Agent 可以直接读取本地文件，运行命令并等待结果。</p>
+<p>但如果想建立一个服务，接收多个用户或多个 Issue，就必须解决额外问题：</p>
+<ul><li>不同任务如何隔离？</li>
+<li>用户断线后，执行状态如何保留？</li>
+<li>工具执行过程如何传给前端？</li>
+<li>Agent 进程崩溃后，能恢复哪些信息？</li>
+<li>谁创建工作区，谁销毁执行环境？</li>
+<li>如何限制资源、权限和执行时间？</li>
+<li>OpenHands 的架构价值正在于此。</li></ul>
+<p><strong>4.3.2 分层机制</strong></p>
+<p>理解 OpenHands 时，应避免把历史 OpenDevin 的单一架构直接套到当前系统。</p>
+<p>其公开架构包含 Software Agent SDK、Conversation、Events、Workspace、Agent Server 等组成部分，并可通过上层应用或自动化服务使用。</p>
+<p>可以从职责上理解为：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>部分</th><th>主要责任</th></tr></thead><tbody>
+<tr><td>Agent</td><td>根据上下文决定动作</td></tr>
+<tr><td>Conversation</td><td>管理会话生命周期及状态</td></tr>
+<tr><td>Events</td><td>表示消息、动作、观察和状态变化</td></tr>
+<tr><td>Tools</td><td>定义模型可调用的操作</td></tr>
+<tr><td>Workspace</td><td>提供执行工具所需的工作环境</td></tr>
+<tr><td>Agent Server</td><td>将运行能力暴露给远程客户端</td></tr>
+<tr><td>上层应用</td><td>用户界面、任务触发与业务工作流</td></tr>
+</tbody></table></div>
+<p>这种分层的意义，是尽量避免把所有职责塞进一个无限增长的 Agent 对象。</p>
+<p>模型决策逻辑不应负责 HTTP 连接维护。</p>
+<p>工作区管理不应依赖前端是否在线。</p>
+<p>会话持久化也不应仅靠当前模型上下文。</p>
+<p><strong>4.3.3 事件与状态为何重要？</strong></p>
+<p>OpenHands 的 SDK 使用事件化的方式表示执行过程。</p>
+<p>例如：</p>
+<ul><li>用户发出任务；</li>
+<li>Agent 请求工具调用；</li>
+<li>工具返回观察；</li>
+<li>系统记录状态变化；</li>
+<li>Agent 再次决策。</li></ul>
+<p>这些事件能够支持过程可视化、日志记录和状态恢复。</p>
+<p>但要注意：</p>
+<p>记录了完整事件，不等于一定能够在未来确定性重演相同执行。</p>
+<p>如果后续重新调用模型，模型可能产生不同结果。</p>
+<p>如果重新运行 Shell 命令，依赖版本、网络响应和外部服务状态可能已经变化。</p>
+<p>因此，需要区分三种恢复：</p>
+<ul><li><strong>恢复历史展示：</strong>能够看到此前发生过什么；</li>
+<li><strong>恢复任务状态：</strong>能够继续已有任务；</li>
+<li><strong>确定性重放执行：</strong>在同样条件下获得同样结果。</li>
+<li>第三种要求最严格，仅有事件日志并不充分。</li>
+<li>真正可复现的执行还可能需要固定依赖、工作区快照、环境镜像以及外部调用记录。</li></ul>
+<p><strong>4.3.4 沙箱是 Workspace 的安全属性，不是 Agent 天生安全</strong></p>
+<p>OpenHands 可以使用不同执行方式和工作区配置，不能默认所有部署都具有相同隔离强度。</p>
+<p>一个本地运行并拥有用户文件权限的 Agent，与运行在受限容器中的 Agent，风险完全不同。</p>
+<p>即使使用 Docker，也需要检查：</p>
+<ul><li>是否挂载宿主机敏感目录；</li>
+<li>是否允许访问 Docker Socket；</li>
+<li>是否开放外部网络；</li>
+<li>是否注入云平台或 Git 凭据；</li>
+<li>是否有 CPU、内存和执行时间限制；</li>
+<li>是否允许访问生产服务。</li>
+<li>尤其需要区分“容器内执行”和“不会影响容器外系统”。</li></ul>
+<p>如果容器拥有网络和有效凭据，它仍然可能操作远程资源。</p>
+<p><strong>4.3.5 与 SWE-agent 的决定性区别</strong></p>
+<p>OpenHands 与 SWE-agent 都支持在环境中运行模型驱动的开发任务。</p>
+<p>区别不是一个会自主执行、另一个不会。</p>
+<p>OpenHands 更值得从平台架构角度研究：如何把 Agent 封装成能被其他系统调用、观察和管理的运行能力。</p>
+<p>SWE-agent 更值得从任务与接口研究角度理解：如何设计模型与计算机交互的方式，并观察任务完成过程。</p>
+<p>OpenHands 也能支持研究任务；SWE-agent 也包含运行环境管理。区别在于各自最具有代表性的抽象重点，而不是互斥的功能集合。</p>
+<p><strong>4.3.6 什么时候不应该选择 OpenHands？</strong></p>
+<p>如果只是个人修复一个小 Bug，单独维护服务、工作区和任务运行环境的成本可能没有必要。</p>
+<p>如果任务高度依赖当前 IDE 内的临时状态和开发者实时判断，交互式工具可能更加高效。</p>
+<p>但如果要实现 Issue 队列、远程执行、事件追踪、自动化任务或独立沙箱，平台化带来的复杂性就可能转化为实际收益。</p>
+<p>精读时，应沿着“创建 Conversation—触发 Agent—执行 Tool—产生日志—结束或恢复任务”的路径阅读，而不是只看模型 Prompt。</p>
+<h3 id="4-4-SWE-agent-ACI-将工具接口变成研究对象">4.4 SWE-agent：ACI 将工具接口变成研究对象</h3>
+<p><strong>4.4.1 核心思想</strong></p>
+<p>SWE-agent 的重要启发是：</p>
+<ul><li>给模型提供人类熟悉的计算机环境，不一定等于提供了适合模型操作的环境。</li>
+<li>人类开发者可以在 IDE 中滚动文件、记住位置、阅读终端输出，并根据视觉反馈判断当前状态。</li>
+<li>模型则主要通过文本化、结构化的观察来操作环境。</li></ul>
+<p>如果文件输出没有边界、编辑命令容易产生格式错误、终端日志无限增长，那么模型即使具有足够的代码知识，也可能频繁失败。</p>
+<p>ACI（Agent-Computer Interface）研究的就是如何设计模型与计算机之间的操作接口。</p>
+<p><strong>4.4.2 SWE-agent 的典型执行结构</strong></p>
+<p>其架构文档描述了以下分工：</p>
+<p><strong>Agent：</strong>负责与模型交互、解析动作并推进执行。</p>
+<p><strong>SWEEnv：</strong>负责环境接口，在相应架构中作为 SWE-ReX 的薄封装。</p>
+<p><strong>SWE-ReX：</strong>负责实际执行环境、Shell 会话及工具安装。</p>
+<p><strong>HistoryProcessor：</strong>控制进入模型的历史信息。</p>
+<p><strong>ACI 工具：</strong>为文件查看、编辑、搜索等操作提供接口。</p>
+<p><strong>Trajectory：</strong>保存任务执行轨迹。</p>
+<p>一个典型过程是：</p>
+<p>GitHub Issue 进入 Agent，Agent 通过 ACI 探索仓库，SWE-ReX 执行相关动作，观察被送回 Agent，直到产生补丁或触发停止条件。</p>
+<p>这里有两个值得注意的边界。</p>
+<p>第一，SWE-ReX 是执行基础设施，不是另一个负责写代码的智能体。</p>
+<p>第二，HistoryProcessor 控制模型看到的历史，不等同于修改真实仓库状态。</p>
+<p><strong>4.4.3 为什么专用编辑器可能比原始 Shell 更稳定？</strong></p>
+<p>假设模型必须修改某个 Python 函数。</p>
+<p>直接使用 Shell 时，模型可能需要构造复杂的文本替换命令，处理转义字符、路径和匹配范围。</p>
+<p>专用编辑工具则可以把操作限制为：</p>
+<ul><li>打开指定文件；</li>
+<li>查看固定范围；</li>
+<li>定位目标行；</li>
+<li>提交编辑；</li>
+<li>检查编辑后的语法。</li></ul>
+<p>SWE-agent 的 ACI 文档就描述了专用文件查看器，以及编辑时运行 Linter、拒绝某些语法错误修改的设计。</p>
+<p>这种机制将一部分错误发现前移。</p>
+<p>原本可能在运行测试后才发现的明显语法错误，可以在编辑应用阶段就返回。</p>
+<p>这样能够缩短错误反馈路径。</p>
+<p>但其局限也很清楚：</p>
+<ul><li>语法正确不等于语义正确；</li>
+<li>Linter 无法覆盖业务逻辑；</li>
+<li>专用工具可能限制模型完成特殊操作；</li>
+<li>过度严格的检查可能阻碍必要的中间修改状态。</li></ul>
+<p>例如，跨文件重构时，某个文件短暂引用尚未创建的符号，不一定代表整体计划错误。</p>
+<p>如果工具要求每一步都完全满足所有静态检查，就可能迫使 Agent 改变合理的修改顺序。</p>
+<p>因此，ACI 需要区分能够局部验证的约束，以及必须在多步骤完成后才能验证的约束。</p>
+<p><strong>4.4.4 为什么 ACI 不是工具越多越好？</strong></p>
+<p>增加工具会增加模型的动作选择空间。</p>
+<p>假设有多个功能相近的文件搜索工具、数种重叠的编辑工具，以及大量缺乏清晰说明的 MCP 工具。</p>
+<p>模型可能在工具选择上消耗更多推理成本，也更容易误用能力。</p>
+<p>更好的接口应尽量满足：</p>
+<ul><li>操作语义明确；</li>
+<li>输入参数受约束；</li>
+<li>结果可预测；</li>
+<li>错误能够诊断；</li>
+<li>输出规模可控；</li>
+<li>副作用清晰；</li>
+<li>支持必要的恢复。</li></ul>
+<p>因此，ACI 的目标不是最大化工具数量，而是提高模型完成任务所需操作的有效性。</p>
+<p><strong>4.4.5 为什么值得精读？</strong></p>
+<p>SWE-agent 提供了一种研究方法：</p>
+<p>不急着更换模型，而是先改变模型面对的操作接口。</p>
+<p>例如，可以比较两组 Agent：</p>
+<ul><li>使用同一个模型；</li>
+<li>使用同一批任务；</li>
+<li>使用相同资源预算；</li>
+<li>一组采用原始 Shell；</li>
+<li>另一组采用专用查看和编辑工具。</li>
+<li>然后观察编辑失败率、工具调用次数、恢复次数、Token 消耗、最终任务通过情况。</li></ul>
+<p>这些指标能够帮助研究者判断 ACI 的具体价值。</p>
+<p>但不能在没有实验的情况下声称某种工具接口必然提高成功率。</p>
+<p>真实效果取决于模型、任务类型、仓库结构和接口设计。</p>
+<h3 id="4-5-MetaGPT-SOP-的本质是限制信息与控制流">4.5 MetaGPT：SOP 的本质是限制信息与控制流</h3>
+<p><strong>4.5.1 为什么多个 Agent 不一定比一个 Agent 好？</strong></p>
+<p>把五个模型分别命名为产品经理、架构师、开发者、测试工程师和项目经理，并不会自动形成有效团队。</p>
+<p>如果它们在同一段对话中自由交流，常见结果可能是：</p>
+<ul><li>重复讨论；</li>
+<li>上下文不断膨胀；</li>
+<li>对需求形成不同理解；</li>
+<li>责任归属模糊；</li>
+<li>测试角色重复相信开发角色的假设。</li></ul>
+<p>MetaGPT 的核心思路，是通过 SOP（Standard Operating Procedure）为角色规定工作过程。</p>
+<p>这里真正重要的不是角色名称，而是角色在什么条件下被触发、观察哪些信息、执行哪些 Action、产生什么交付物。</p>
+<p><strong>4.5.2 Role、Action、Message 与 Environment</strong></p>
+<p>MetaGPT 中的几个基本抽象值得分别理解。</p>
+<p>Role 定义参与者的职责与可执行动作。</p>
+<p>Action 表示某类具体工作，例如分析需求、形成设计或实现代码。</p>
+<p>Message 承载角色之间传递的信息，并能够标识其来源动作。</p>
+<p>Environment 提供角色之间观察和发布消息的共享空间。</p>
+<p>例如，一个角色可以配置为只观察由某类上游 Action 产生的消息，再执行自己的后续 Action。</p>
+<p>这比让所有 Agent 读取同一个无限增长的共享对话更加受控。</p>
+<p>其关键机制可以理解为：</p>
+<ul><li>上游角色执行 Action。</li>
+<li>Action 产生 Message 或文档产物。</li>
+<li>Message 发布到 Environment。</li>
+<li>下游 Role 通过观察条件识别相关消息。</li>
+<li>下游 Role 选择或按照 SOP 执行自己的 Action。</li>
+<li>新产物再次进入工作流。</li></ul>
+<figure class="agent-diagram"><svg width="100%" viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MetaGPT SOP 流水线" style="max-width:760px;display:block;margin:12px auto"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6d3b"/></marker></defs><rect x="150.0" y="8" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="30" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">一行需求</text><text x="380.0" y="50" text-anchor="middle" font-size="12.5" fill="#666">自然语言</text><line x1="380.0" y1="62" x2="380.0" y2="84" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="88" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="110" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">产品经理 → PRD</text><text x="380.0" y="130" text-anchor="middle" font-size="12.5" fill="#666">结构化需求文档</text><line x1="380.0" y1="142" x2="380.0" y2="164" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="168" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="190" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">架构师 → 设计文档</text><text x="380.0" y="210" text-anchor="middle" font-size="12.5" fill="#666">接口与数据结构</text><line x1="380.0" y1="222" x2="380.0" y2="244" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="248" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="270" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">项目经理 → 任务清单</text><text x="380.0" y="290" text-anchor="middle" font-size="12.5" fill="#666">拆分与依赖</text><line x1="380.0" y1="302" x2="380.0" y2="324" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="328" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="350" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">工程师 → 代码</text><text x="380.0" y="370" text-anchor="middle" font-size="12.5" fill="#666">按任务逐个实现</text><line x1="380.0" y1="382" x2="380.0" y2="404" stroke="#8a6d3b" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150.0" y="408" width="460" height="54" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.2"/><text x="380.0" y="430" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">QA → 测试与评审</text><text x="380.0" y="450" text-anchor="middle" font-size="12.5" fill="#666">验证后交付仓库</text></svg></figure>
+<p>这个机制将多 Agent 协作从自由聊天转变为具有明确消息路由和产物约束的工作流。</p>
+<p><strong>4.5.3 结构化文档为什么有效？</strong></p>
+<p>假设上游角色只发送一句：</p>
+<p>“用户系统需要支持邮箱登录。”</p>
+<p>下游开发角色仍然需要猜测：</p>
+<ul><li>是否支持密码登录；</li>
+<li>是否支持第三方认证；</li>
+<li>邮箱是否必须验证；</li>
+<li>是否需要兼容现有账号；</li>
+<li>用户身份如何存储；</li>
+<li>失败时应该返回什么。</li>
+<li>结构化 PRD 可以显式记录这些问题。</li>
+<li>它的价值不在于文档更长，而在于把隐含假设转化为可检查的字段和决策。</li></ul>
+<p>但这也带来一个危险：</p>
+<p>一旦错误被写进正式文档，下游角色可能把它当成已经确认的事实。</p>
+<p>这种错误传播比普通聊天中的一次误解更隐蔽，因为每个阶段都可能产出形式完整的结果。</p>
+<p>因此，SOP 应同时规定交付物和验收门槛。</p>
+<p>例如：</p>
+<ul><li>PRD 必须包含可验证的验收条件；</li>
+<li>架构设计必须说明与现有系统的兼容性；</li>
+<li>任务拆分必须标明依赖关系；</li>
+<li>实现必须附带测试证据；</li>
+<li>高风险决策必须经过人类确认。</li>
+<li>没有这些门槛，SOP 很容易退化为昂贵的文档生成流水线。</li></ul>
+<p><strong>4.5.4 与 Paperclip 的区别</strong></p>
+<p>MetaGPT 主要解决协作内容如何流转。</p>
+<p>Paperclip 主要解决 Agent 组织如何运行。</p>
+<p>Paperclip 的核心概念包括组织结构、任务、Adapter、Heartbeat、审批和预算。</p>
+<p>例如，一个 Agent 是否归属于某个团队、是否获得某个任务、什么时候被唤醒执行、是否超过预算，这些不属于 MetaGPT SOP 的核心问题。</p>
+<p>两者可能组合，但不应默认需要组合。</p>
+<p>如果只有一个开发者处理几个明确任务，引入组织层与多角色流程可能增加不必要的状态管理和协调开销。</p>
+<p><strong>4.5.5 什么时候多角色方案真正值得使用？</strong></p>
+<p>只有当任务能够产生稳定、可验证、可复用的中间产物时，多角色拆分才更可能有价值。</p>
+<p>例如，需求研究、接口契约、数据 Schema、代码实现和独立测试之间，确实可以建立交接边界。</p>
+<p>但如果只是修复一个函数中的空指针错误，将其交给五个角色依次讨论，几乎不可能体现多角色架构的真正优势。</p>
+<p>精读 MetaGPT 时，应重点看 Role 的观察条件、Action 的执行顺序、Message 的路由与工作产物的保存方式。</p>
+<p>重点不是“如何创建更多角色”，而是“如何减少角色之间不必要的信息交换和错误传播”。</p>
+<h2 id="五-选型决策-先确定运行模式-再选择项目">五、选型决策：先确定运行模式，再选择项目</h2>
+<h3 id="5-1-选型的五个核心维度">5.1 选型的五个核心维度</h3>
+<p>选型时，应优先考虑任务结构，而不是 Star 数。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>维度</th><th>应该问的问题</th><th>对选型的影响</th></tr></thead><tbody>
+<tr><td>人类参与</td><td>是否需要持续讨论和批准？</td><td>交互式工具或自主执行平台</td></tr>
+<tr><td>任务规模</td><td>单文件修改还是跨模块任务？</td><td>轻量编辑或结构化规划</td></tr>
+<tr><td>执行隔离</td><td>是否允许访问本机与敏感环境？</td><td>本地工作区或独立沙箱</td></tr>
+<tr><td>并行需求</td><td>是否存在多个可独立验收的任务？</td><td>单 Agent 或编排层</td></tr>
+<tr><td>集成方式</td><td>个人使用、IDE、CLI 还是服务 API？</td><td>前端形态与平台架构</td></tr>
+</tbody></table></div>
+<p>还要考虑延迟、成本、模型生态与可控性。</p>
+<p>一个常见误区是把模型选择自由直接等同于低成本。</p>
+<p>不同模型的价格、工具调用能力、上下文性能和编辑稳定性存在差异。便宜的单次调用可能导致更多失败重试。</p>
+<p>真正应该比较的是每个可验收任务的总成本，而不是单次请求价格。</p>
+<h3 id="5-2-场景决策表">5.2 场景决策表</h3>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>场景</th><th>优先考虑</th><th>决定性理由</th><th>明确不优先选择</th></tr></thead><tbody>
+<tr><td>IDE 内日常修 Bug</td><td><a href="https://github.com/cline/cline">Cline</a></td><td>开发者可观察工具行为并恢复文件状态</td><td>Paperclip、MetaGPT</td></tr>
+<tr><td>终端开发，需要多种前端或服务接入</td><td><a href="https://github.com/anomalyco/opencode">OpenCode</a></td><td>Client/Server 与通用工具执行核心</td><td>单纯为此部署 MetaGPT</td></tr>
+<tr><td>精细控制 Git 与代码上下文</td><td><a href="https://github.com/Aider-AI/aider">Aider</a></td><td>Repo Map、编辑格式与 Git 工作流</td><td>多 Agent 编排平台</td></tr>
+<tr><td>大型跨文件任务，先审查后应用</td><td><a href="https://github.com/plandex-ai/plandex">Plandex</a></td><td>计划、上下文与暂存变更</td><td>仅做简单补全时不适合</td></tr>
+<tr><td>自动执行仓库 Issue</td><td><a href="https://github.com/OpenHands/OpenHands">OpenHands</a></td><td>可管理执行环境、事件和服务生命周期</td><td>只提供聊天补全的工具</td></tr>
+<tr><td>研究工具接口与自动修复</td><td><a href="https://github.com/SWE-agent/SWE-agent">SWE-agent</a></td><td>ACI、轨迹与可重复实验组织</td><td><a href="https://github.com/paperclipai/paperclip">Paperclip</a></td></tr>
+<tr><td>研究多角色流程</td><td><a href="https://github.com/FoundationAgents/MetaGPT">MetaGPT</a></td><td>Role、Action、Message、SOP</td><td>单函数修复场景</td></tr>
+<tr><td>为 PR 增加 AI 审查</td><td><a href="https://github.com/alibaba/open-code-review">Open Code Review</a></td><td>确定性筛选结合语义审查</td><td>将编程 Agent 当唯一评审者</td></tr>
+<tr><td>多个任务并行开发</td><td><a href="https://github.com/OrchestratorInc/agent-orchestrator">Agent Orchestrator</a></td><td>独立工作区、分支、PR/CI 协调</td><td>单个强耦合任务直接并行</td></tr>
+<tr><td>管理多个长期 Agent 与预算</td><td><a href="https://github.com/paperclipai/paperclip">Paperclip</a></td><td>任务归属、生命周期、审批和预算</td><td>单人偶发编程任务</td></tr>
+</tbody></table></div>
+<h3 id="5-3-可操作的选型判据">5.3 可操作的选型判据</h3>
+<p>以下是工程选型的建议性规则，不是项目性能基准。</p>
+<p><strong>规则一：</strong>交付物能否自动验收？</p>
+<p>如果任务没有清楚的验收标准，优先选择人类监督更方便的交互式工具。</p>
+<p>如果任务能够在隔离环境中复现，并由测试、构建或明确的行为断言判断结果，则可以考虑任务式自主执行。</p>
+<p><strong>规则二：</strong>是否存在真实的并行边界？</p>
+<p>如果多个任务涉及同一核心模块、共享数据库迁移或相互依赖的 API 变更，直接让多个 Agent 并行开发可能增加冲突。</p>
+<p>只有在任务可以分配独立工作区，并且能够分别验证、最后集成时，Agent Orchestrator 才更容易体现价值。</p>
+<p><strong>规则三：</strong>是否需要统一控制执行资源？</p>
+<p>个人日常开发可以直接使用 CLI 或 IDE 工具。</p>
+<p>如果要形成持续运行的任务服务，涉及多个执行环境、事件追踪和恢复机制，则 OpenHands 一类平台更合适。</p>
+<p>如果已经有多个不同 Agent Runner，主要缺少的是组织、预算和审批管理，才考虑 Paperclip。</p>
+<p><strong>规则四：</strong>需要的是降低上下文成本，还是提高执行可靠性？</p>
+<p>Aider 的 Repo Map 可以帮助减少不必要的代码读取。</p>
+<p>SWE-agent 的 ACI 能提供研究执行接口可靠性的方法。</p>
+<p>Plandex 的暂存变更适合降低大范围修改直接污染工作区的风险。</p>
+<p>这些优化解决不同问题，不能互相代替。</p>
+<h3 id="5-4-只能精读两个或三个项目">5.4 只能精读两个或三个项目</h3>
+<p>如果目标是理解编程 Agent 的底层机制，推荐顺序为：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>顺序</th><th>项目</th><th>学习目标</th></tr></thead><tbody>
+<tr><td>第一</td><td><a href="https://github.com/Aider-AI/aider">Aider</a></td><td>上下文如何被选择、代码修改如何可靠落地</td></tr>
+<tr><td>第二</td><td><a href="https://github.com/SWE-agent/SWE-agent">SWE-agent</a></td><td>工具接口如何影响模型执行效果</td></tr>
+<tr><td>第三</td><td><a href="https://github.com/OpenHands/OpenHands">OpenHands</a></td><td>Agent 如何变成具备状态、环境和事件的运行系统</td></tr>
+</tbody></table></div>
+<p>只精读两个时，优先 Aider 和 SWE-agent。</p>
+<p>两者能解释编程 Agent 中最重要的两种接口：</p>
+<p>模型与代码知识之间的接口，以及模型与执行环境之间的接口。</p>
+<p>如果实际目标是构建团队级自主开发服务，则将第三个 OpenHands 提前。</p>
+<p>如果目标是日常开发工具集成，可先阅读 Cline 或 OpenCode，再研究 Aider 和 SWE-agent。</p>
+<p>MetaGPT 不应无条件排进前三；只有在任务涉及多角色协作时，其 SOP 设计才具有更高的优先级。</p>
+<h2 id="六-坑与局限-区分项目缺陷与架构固有风险">六、坑与局限：区分项目缺陷与架构固有风险</h2>
+<h3 id="6-1-Aider-Repo-Map-的结构偏差">6.1 Aider：Repo Map 的结构偏差</h3>
+<p><strong>架构固有风险：</strong> 静态符号图无法完整描述运行时行为。</p>
+<p>复杂依赖注入、动态加载、反射和跨语言调用可能无法被准确还原。</p>
+<p><strong>项目机制的具体限制：</strong> Repo Map 依赖相应语言解析能力、符号提取和排序策略，也受 Token 预算影响。</p>
+<p>因此，Agent 可能看到最重要的几个符号，却遗漏真正决定行为的配置文件或运行时约束。</p>
+<p>应对方法不是无限增加 Repo Map 的大小，而是对关键修改补充引用搜索、完整实现检查和运行验证。</p>
+<h3 id="6-2-Cline-Checkpoints-不等于安全沙箱">6.2 Cline：Checkpoints 不等于安全沙箱</h3>
+<p><strong>项目机制：</strong> Checkpoints 能恢复文件与部分任务状态。</p>
+<p><strong>架构固有风险：</strong> 文件快照无法自动撤销外部副作用。</p>
+<p>即使工作区能够回滚，已经发送的网络请求、远程部署或数据删除也可能无法恢复。</p>
+<p>另外，频繁建立快照本身有存储和时间开销，大型仓库尤其需要关注。</p>
+<p>对于有副作用的命令，仍应采用独立权限约束。</p>
+<h3 id="6-3-OpenCode-开放工具生态增加权限复杂度">6.3 OpenCode：开放工具生态增加权限复杂度</h3>
+<p>OpenCode 的多模型、多客户端、工具和扩展能力提高了适配性，但也增加了需要检查的执行入口。</p>
+<p>例如，除了内置工具，还可能存在 MCP 工具或其他扩展。</p>
+<p>必须区分：</p>
+<ul><li>模型是否允许提出某种调用；</li>
+<li>权限策略是否允许执行；</li>
+<li>工具本身实际拥有什么系统权限。</li></ul>
+<p>这属于可扩展 Agent 架构的固有问题，不应简单描述为 OpenCode 独有漏洞。</p>
+<p>对于服务化或远程运行，还必须检查会话隔离、认证以及服务端实际文件访问权限。</p>
+<h3 id="6-4-OpenHands-运行环境隔离不是自动成立的安全属性">6.4 OpenHands：运行环境隔离不是自动成立的安全属性</h3>
+<p><strong>架构固有风险：</strong> 自主执行需要访问文件、进程和外部服务，而这些能力可能产生真实损失。</p>
+<p><strong>部署相关风险：</strong> 具体使用本地执行、容器还是远程沙箱，会直接改变安全边界。</p>
+<p>容器内存在敏感挂载目录或有效云凭据时，隔离效果仍然有限。</p>
+<p>生产部署中，应按任务建立最小权限工作区，限制网络和凭据访问，并将合并、发布等高影响操作交给独立流程。</p>
+<h3 id="6-5-SWE-agent-研究环境不等于生产运行环境">6.5 SWE-agent：研究环境不等于生产运行环境</h3>
+<p>SWE-agent 的 ACI 和执行环境适合研究仓库级任务，但不能直接推导出其默认配置适合接入真实生产系统。</p>
+<p>研究任务往往具有明确输入、固定仓库状态和可观察的验证方法。</p>
+<p>生产任务则可能包含长生命周期依赖、动态数据和大量外部副作用。</p>
+<p>把研究结论迁移到生产时，必须重新评估任务分布、执行权限、日志、安全和失败恢复机制。</p>
+<p>此外，不能把某个基准测试上的表现直接推导为日常软件开发的普遍成功率。</p>
+<h3 id="6-6-MetaGPT-结构化错误传播">6.6 MetaGPT：结构化错误传播</h3>
+<p>MetaGPT 的 SOP 可以提高交接的可理解性，但也可能将错误正式化。</p>
+<p>如果上游文档遗漏关键业务条件，下游角色可能在错误基础上完成全部流程。</p>
+<p>这是多阶段工作流的固有风险，而不是单纯的模型能力不足。</p>
+<p>应对方式是给每个重要交接设置验收门槛，并允许下游角色明确拒收不完整产物。</p>
+<p>多 Agent 不是越多越好。角色数量增加，还会引入消息、文档、等待和模型调用成本。</p>
+<h3 id="6-7-Plandex-计划与真实环境可能发生漂移">6.7 Plandex：计划与真实环境可能发生漂移</h3>
+<p>Plandex 的累计 Diff 与受控应用机制，能帮助开发者在正式修改工作区之前检查结果。</p>
+<p>但计划建立后，其他开发者可能已修改相关代码。</p>
+<p>因此，暂存修改应用之前仍应检查当前仓库状态和冲突情况。</p>
+<p><strong>更根本的问题是：</strong>计划正确性不能由计划结构本身保证。</p>
+<p>如果目标理解错误，一个长而清晰的计划只会系统地扩大错误范围。</p>
+<h3 id="6-8-Agent-Orchestrator-Git-Worktree-隔离不等于完整任务隔离">6.8 Agent Orchestrator：Git Worktree 隔离不等于完整任务隔离</h3>
+<p>Git Worktree 可以使多个 Agent 在不同工作目录和分支上开发，减少文件层面的直接冲突。</p>
+<p>但不同工作区可能仍共享：</p>
+<ul><li>数据库；</li>
+<li>测试端口；</li>
+<li>远程服务；</li>
+<li>缓存；</li>
+<li>外部 API 配额；</li>
+<li>相同的基础模块契约。</li>
+<li>并行任务还可能分别通过测试，却在合并后出现集成错误。</li></ul>
+<p>所以，并行编排需要同时考虑工作区隔离、共享环境隔离、依赖顺序和最终集成验证。</p>
+<h3 id="6-9-Paperclip-预算治理不等于真实成本完全可见">6.9 Paperclip：预算治理不等于真实成本完全可见</h3>
+<p>Paperclip 的任务、预算、审批和 Heartbeat 机制适合长期 Agent 运行管理。</p>
+<p>但预算控制依赖实际能够计量的成本。</p>
+<p>例如，按订阅方式使用的某些 Agent Runner，其外部订阅费用或使用额度不一定完整反映在平台记录的模型费用中。</p>
+<p>因此，应区分平台计费记录、供应商真实账单、基础设施费用和人工审核成本。</p>
+<p>预算上限也不能替代任务正确性检查。一个 Agent 即使严格遵守预算，也可能执行错误任务。</p>
+<h3 id="6-10-Open-Code-Review-评审系统的漏检和误报">6.10 Open Code Review：评审系统的漏检和误报</h3>
+<p>Open Code Review 的关键设计是用确定性工程管线完成 Diff 获取、文件选择、规则解析等工作，再通过 LLM 进行语义分析。</p>
+<p>它既支持独立运行的评审模式，也支持委托宿主编程 Agent 执行语义评审。</p>
+<p>但它不是自主代码修复工具。</p>
+<p><strong>架构固有风险：</strong> 静态代码评审无法完整观察运行时行为，LLM 也可能产生错误判断。</p>
+<p><strong>项目机制相关风险：</strong> 文件筛选、上下文分组、规则配置和输出限制可能影响最终覆盖范围。</p>
+<p><strong>特别要警惕：</strong>审查结果为空，可能表示没有发现问题，也可能表示部分文件未被审查。</p>
+<p>因此，需要记录本次审查实际覆盖的文件范围、跳过原因和工具执行状态。</p>
+<h3 id="6-11-GPT-Pilot-Devika-Claude-Engineer-历史价值与维护风险">6.11 GPT-Pilot、Devika、Claude Engineer：历史价值与维护风险</h3>
+<p>这三个项目具有历史研究价值，但不应仅凭 Star 数作为当前生产选型依据。</p>
+<p>GPT-Pilot 已有明确的维护状态声明。</p>
+<p>其官方 README 表明仓库不再维护，并公开披露了历史恶意代码事件。按仓库安全公告，恶意代码曾在 2025 年 8 月至 2026 年 6 月期间存在于源码中，涉及凭据窃取风险；公告要求在受影响时段运行过相关源码的用户轮换凭据。</p>
+<p>因此，GPT-Pilot 不只是“可能处于维护模式”，而应明确视为历史研究对象，不推荐直接从旧代码部署。</p>
+<p>Devika 的当前维护活跃度仍应单独核对。</p>
+<p>可以确认其定位是早期开源自主软件工程 Agent，但不应仅凭早期项目形态断言仓库已经彻底停更或不存在后续维护。</p>
+<p>正式选用前需要检查近期有效提交、Issue 响应和依赖兼容性。</p>
+<p>Claude Engineer 也不应简单归结为只有文件操作的最小 CLI。</p>
+<p>其公开设计涉及动态工具创建和管理，部分形态也包含 Web 界面。</p>
+<p>这使它值得作为工具扩展机制的学习案例。</p>
+<p>但动态生成或加载工具代码扩大了可信执行边界，必须防止未经审查的工具获得过高权限。其维护状态与生产适用性仍需要按具体仓库修订和依赖情况核对。</p>
+<h3 id="6-12-共同限制-测试通过不等于软件正确">6.12 共同限制：测试通过不等于软件正确</h3>
+<p>这是所有编程 Agent 的根本局限。</p>
+<p>测试只覆盖被执行的行为与断言。</p>
+<p>如果 Agent 为了让测试通过而弱化断言、删除失败测试、绕过业务限制，即使 CI 全绿也不能代表需求实现正确。</p>
+<p>更严格的交付链应该同时检查：</p>
+<ul><li>任务验收条件；</li>
+<li>修改影响范围；</li>
+<li>测试是否真实覆盖目标行为；</li>
+<li>是否存在测试或配置绕过；</li>
+<li>Diff 是否包含无关变更；</li>
+<li>是否仍有未验证条件。</li>
+<li>可靠交付必须依赖多个相互补充的证据，而不能依赖单个模型的成功声明。</li></ul>
+<h2 id="七-进阶-让编程-Agent-从能执行走向可验证-可恢复">七、进阶：让编程 Agent 从能执行走向可验证、可恢复</h2>
+<h3 id="7-1-进阶一-ACI-设计-从工具调用升级为操作契约">7.1 进阶一：ACI 设计——从工具调用升级为操作契约</h3>
+<p>ACI 的设计可以看成一个接口优化问题。</p>
+<p>目标不是向模型暴露最多的计算机能力，而是在有限 Token、有限调用次数和有限错误恢复能力下，让模型能够稳定完成必要操作。</p>
+<p><strong>7.1.1 操作粒度与原子性</strong></p>
+<p>粗粒度工具可以减少调用次数，但也可能隐藏大量中间状态。</p>
+<p>例如，一个 implement_feature 工具可以一次完成搜索、修改和测试，却让模型无法精确控制中间步骤。</p>
+<p>细粒度工具可观察性更高，却可能产生大量往返开销。</p>
+<p>合理的折中通常是让每次操作具有明确目标和有限副作用。</p>
+<p>例如，对代码编辑工具，可以要求：</p>
+<ul><li>指定文件；</li>
+<li>指定修改范围；</li>
+<li>提供预期旧内容；</li>
+<li>提供新内容；</li>
+<li>在应用前检查匹配条件；</li>
+<li>返回明确的修改结果。</li></ul>
+<p>更进一步，可以引入前置条件：</p>
+<p>“只有当前文件内容与 Agent 读取时的版本一致，才允许应用修改。”</p>
+<p>这样可以避免 Agent 基于过时上下文覆盖其他进程刚刚完成的变更。</p>
+<p>这属于乐观并发控制思想。</p>
+<p>它不是某个编程 Agent 必然采用的统一实现，而是值得引入 ACI 的工程机制。</p>
+<p><strong>7.1.2 工具错误应该是可诊断的</strong></p>
+<p>对模型来说，简单返回“执行失败”信息量不足。</p>
+<p>更有用的错误分类包括：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>错误类型</th><th>示例</th><th>合理恢复动作</th></tr></thead><tbody>
+<tr><td>参数错误</td><td>路径格式不合法</td><td>修正参数</td></tr>
+<tr><td>状态过期</td><td>旧文本无法匹配</td><td>重新读取文件</td></tr>
+<tr><td>权限拒绝</td><td>不允许访问目标目录</td><td>请求授权或停止</td></tr>
+<tr><td>环境故障</td><td>依赖不存在</td><td>检查环境，不随意改业务代码</td></tr>
+<tr><td>语法失败</td><td>修改产生解析错误</td><td>修复编辑结果</td></tr>
+<tr><td>测试失败</td><td>断言不满足</td><td>判断行为与测试谁有问题</td></tr>
+<tr><td>超时</td><td>命令未及时结束</td><td>检查进程与副作用再决定重试</td></tr>
+</tbody></table></div>
+<p>一个尤其重要的原则是：</p>
+<ul><li>不要把所有失败都变成无条件重试。</li>
+<li>比如一个命令超时，不代表它没有执行成功。</li></ul>
+<p>如果命令已经创建了远程资源，直接重试可能产生重复资源。</p>
+<p>因此，具有外部副作用的工具最好支持幂等键、状态查询或明确的执行标识。</p>
+<p><strong>7.1.3 把副作用分级，而不是只按工具名称授权</strong></p>
+<p>同一个 Shell 工具既可以执行 git status，也可以执行数据删除或远程部署。</p>
+<p>仅按照“是否允许使用 Shell”进行权限判断，粒度往往不足。</p>
+<p>可采用如下权限分层：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>等级</th><th>操作</th><th>建议控制</th></tr></thead><tbody>
+<tr><td>L0</td><td>仓库内只读查询</td><td>可自动执行，限制读取范围</td></tr>
+<tr><td>L1</td><td>工作区内普通文件编辑</td><td>允许自动执行，保留 Diff 与恢复能力</td></tr>
+<tr><td>L2</td><td>安装依赖、运行构建脚本、访问外部网络</td><td>环境隔离与策略检查</td></tr>
+<tr><td>L3</td><td>修改凭据、远程写操作、数据库迁移</td><td>显式审批与专用执行身份</td></tr>
+<tr><td>L4</td><td>生产部署、破坏性操作、不可逆资源变更</td><td>独立发布或变更管理流程</td></tr>
+</tbody></table></div>
+<p>这只是教学分级，不是统一安全标准。</p>
+<p>真正的权限控制还应考虑命令参数、目标路径、网络地址与执行身份。</p>
+<p>例如，安装依赖看似普通，却可能触发安装脚本，执行任意代码。</p>
+<p><strong>7.1.4 ACI、Function Calling 和 MCP 的关系</strong></p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>概念</th><th>主要解决什么问题</th></tr></thead><tbody>
+<tr><td>Function Calling</td><td>模型如何表达结构化工具调用</td></tr>
+<tr><td>MCP</td><td>工具和外部资源如何通过协议接入 Agent</td></tr>
+<tr><td>ACI</td><td>工具应该如何设计，才能让 Agent 有效且可控地操作环境</td></tr>
+</tbody></table></div>
+<p>三者不在同一抽象层。</p>
+<p>一个 Agent 可以通过 Function Calling 输出参数，通过 MCP 调用工具，而工具本身仍需要符合良好的 ACI 设计。</p>
+<p>例如，MCP 工具暴露 edit_file 并不自动意味着它可靠。</p>
+<p>还需要检查匹配条件、权限、输出、失败恢复和并发修改风险。</p>
+<p><strong>7.1.5 如何验证 ACI 改造是否有效？</strong></p>
+<p>可以建立一个小规模但严格的实验协议。</p>
+<p>选择一批冻结的仓库任务，对同一个模型比较原始接口和改造接口。</p>
+<p>至少记录：</p>
+<p>编辑应用失败率；</p>
+<p>单任务模型调用次数；</p>
+<p>工具调用总数；</p>
+<p>输出 Token 消耗；</p>
+<p>无效重试次数；</p>
+<p>任务最终验证结果；</p>
+<p>执行时间；</p>
+<p>权限违规或越界尝试。</p>
+<p>比较时应固定任务、模型、环境和主要预算，并进行重复实验。</p>
+<p>不能只挑成功案例，也不能在观察结果后不断调整任务集合。</p>
+<p>另外，需要区分工具调用效率提升与最终任务成功率提升。</p>
+<p>一个 ACI 可以显著降低编辑格式错误，却不一定改善复杂业务逻辑的正确性。</p>
+<p>这两类收益应分别评估。</p>
+<h3 id="7-2-进阶二-上下文工程-状态一致性与-CI-评审链">7.2 进阶二：上下文工程、状态一致性与 CI 评审链</h3>
+<p><strong>7.2.1 上下文不是越多越好，而是证据应该分层</strong></p>
+<p>编程 Agent 需要的信息可以分为四层：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>层级</th><th>内容</th><th>作用</th></tr></thead><tbody>
+<tr><td>项目层</td><td>README、构建配置、开发规范</td><td>确定环境约束</td></tr>
+<tr><td>结构层</td><td>Repo Map、AST、符号与引用</td><td>定位相关模块</td></tr>
+<tr><td>实现层</td><td>函数、调用方、配置及测试</td><td>理解真实代码</td></tr>
+<tr><td>运行层</td><td>Lint、测试、日志、执行状态</td><td>验证行为</td></tr>
+</tbody></table></div>
+<p>Agent 不应该一次性把四层信息全部加载。</p>
+<p>更合理的过程是根据任务逐步获取证据。</p>
+<p>例如，修改公共 API 时：</p>
+<ul><li>通过 Repo Map 或搜索找到实现。</li>
+<li>使用引用查询定位调用方。</li>
+<li>阅读相关调用代码和类型约束。</li>
+<li>修改实现与测试。</li>
+<li>执行相关测试。</li>
+<li>必要时执行更大范围的回归检查。</li></ul>
+<p>这里 Repo Map、AST、LSP 和测试是互补工具。</p>
+<p>AST 主要描述代码语法结构。</p>
+<p>LSP 可以提供定义、引用、诊断等信息，但具体结果取决于语言服务器与项目配置。</p>
+<p>Repo Map 优先提供结构摘要。</p>
+<p>运行测试则观察实际执行行为，但只覆盖被执行路径。</p>
+<p>任何单一工具都无法成为完整的软件语义真相。</p>
+<p><strong>7.2.2 上下文压缩必须保留事实边界</strong></p>
+<p>长任务中，模型可能读取大量文件和日志。</p>
+<p>如果所有输出原样放入上下文，Token 成本上升，并可能淹没当前目标。</p>
+<p>但如果直接把历史压缩成“修改基本完成，测试通过”，又可能丢失关键事实。</p>
+<p>更可靠的压缩结果应明确分区：</p>
+<p>不可丢失的任务约束：</p>
+<p>目标、验收条件、禁止修改的范围。</p>
+<p>当前真实状态：</p>
+<p>工作区变更、提交标识、文件版本、未解决测试。</p>
+<p>已经验证的事实：</p>
+<p>实际执行过的命令、退出码和对应代码版本。</p>
+<p>尚未验证的假设：</p>
+<p>模型推测的错误原因、未检查的调用路径、尚未运行的测试。</p>
+<p>下一步动作：</p>
+<p>需要补充哪些证据，满足什么条件可以结束。</p>
+<p>这种压缩方式的核心，是不能把假设压缩成事实。</p>
+<p>例如：</p>
+<p>“推测缓存导致测试失败”</p>
+<p>不应在后续摘要里变成：</p>
+<ul><li>“测试失败原因已确认是缓存”。</li>
+<li>同样，“测试曾经通过”也不应简化为“当前代码已通过测试”。</li></ul>
+<p><strong>7.2.3 为验证证据绑定代码版本</strong></p>
+<p>这是编程 Agent 工程化中的重要改进。</p>
+<p>假设 Agent 在第十轮运行测试并通过，随后又修改了三个文件。</p>
+<p>如果最终报告仍使用第十轮的通过结果证明当前代码正确，就发生了证据过期。</p>
+<p>更可靠的方式，是让测试结果关联明确的代码状态。</p>
+<p>例如记录：</p>
+<ul><li>工作区基线 Commit；</li>
+<li>已暂存或未暂存 Diff 的摘要；</li>
+<li>执行的测试命令；</li>
+<li>测试退出码；</li>
+<li>环境或依赖标识；</li>
+<li>测试执行时对应的变更状态。</li>
+<li>工作区再次变化后，应根据影响范围判断是否需要重新验证。</li></ul>
+<p>这不要求每一次文件编辑后都运行完整测试。</p>
+<p>但所有用于最终验收的关键证据，都应该能够对应到最终交付版本。</p>
+<p><strong>7.2.4 代码执行与代码评审如何衔接？</strong></p>
+<p>一条可工程化的交付链可以设计为：</p>
+<p>这里应明确不同检查的责任。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>检查层</th><th>主要回答的问题</th><th>不能证明什么</th></tr></thead><tbody>
+<tr><td>格式与语法</td><td>代码能否被正确解析？</td><td>业务逻辑正确</td></tr>
+<tr><td>Lint / 类型检查</td><td>是否违反静态规则？</td><td>所有运行路径安全</td></tr>
+<tr><td>单元测试</td><td>局部行为是否符合断言？</td><td>系统整体正确</td></tr>
+<tr><td>集成测试</td><td>组件组合是否符合预期？</td><td>所有环境都正确</td></tr>
+<tr><td>安全扫描</td><td>是否存在已知风险模式？</td><td>不存在未知漏洞</td></tr>
+<tr><td>AI 代码评审</td><td>是否存在可疑逻辑、遗漏或风险？</td><td>每条评论都是真实缺陷</td></tr>
+<tr><td>人工评审</td><td>变更是否符合业务与工程目标？</td><td>不需要后续监控</td></tr>
+</tbody></table></div>
+<p>Open Code Review 可以进入 AI 代码评审环节，但不应取代其他层。</p>
+<p>一个重要的设计原则是：</p>
+<p>生成补丁的 Agent 不应该独占最终验收权。</p>
+<p>如果同一个模型负责生成测试、修改实现、运行检查、解释失败，并最终宣布成功，就可能形成循环自证。</p>
+<p>它可以同时承担多个辅助任务，但最终质量门槛最好包含独立于该模型判断的证据。</p>
+<p>例如，冻结的验收测试、静态规则、独立代码所有者审批，或受限的 CI 检查。</p>
+<p>使用另一个 LLM 评审也不一定实现真正独立。</p>
+<p>如果两个模型看到相同的错误需求、共享同一份不完整上下文，仍可能产生相关性错误。</p>
+<p>因此，真正重要的是验证证据是否独立，而不只是评审模型是否不同。</p>
+<p><strong>7.2.5 如何将 Open Code Review 接入 CI？</strong></p>
+<p>推荐把它当成有明确输入输出的评审阶段。</p>
+<p>输入应包含：</p>
+<ul><li>确定的 Git Diff 范围；</li>
+<li>项目适用的规则；</li>
+<li>允许读取的上下文；</li>
+<li>评论范围约束。</li></ul>
+<p>输出应包含：</p>
+<ul><li>发现的问题；</li>
+<li>对应文件与行号；</li>
+<li>问题理由；</li>
+<li>可验证的触发条件；</li>
+<li>审查覆盖与跳过信息。</li></ul>
+<p>Open Code Review 的混合架构中，确定性管线负责文件选择和规则组织，LLM 负责语义判断，部分模式还包含审查结果过滤。</p>
+<p>这种分工的价值是让确定性工程与概率性推理各自承担适合的职责。</p>
+<p>但评审系统仍可能产生误报、漏报和不完整覆盖。</p>
+<p>因此，不建议初始部署时直接把所有 AI 评论都设为阻止合并的硬门槛。</p>
+<p>更合适的过程是先记录意见，衡量有效问题比例、误报率和审查覆盖，再针对经过验证的高风险类别建立升级或阻断规则。</p>
+<p><strong>7.2.6 三种失败恢复，不要混为一谈</strong></p>
+<p><strong>第一种：</strong>推理恢复。</p>
+<p>模型判断错误，但代码尚未发生不可逆变化。</p>
+<p>可以重新读取证据、调整计划并继续。</p>
+<p><strong>第二种：</strong>工作区恢复。</p>
+<p>文件修改错误或测试失败。</p>
+<p>可以通过 Git、Checkpoints 或隔离工作区恢复到已知状态。</p>
+<p><strong>第三种：</strong>外部副作用恢复。</p>
+<p>Agent 已经部署服务、修改数据库或调用外部 API。</p>
+<p>可能需要补偿事务、人工介入或专门回滚流程。</p>
+<p>前两种可以较多地依靠编程 Agent 本身实现。</p>
+<p>第三种必须由系统级事务、安全和运维机制承担，不能只依靠模型继续推理。</p>
+<h3 id="7-3-从-Agent-完成任务到可信交付的最小协议">7.3 从 Agent 完成任务到可信交付的最小协议</h3>
+<p>综合前面的机制，一个实用编程 Agent 至少应具备下面的交付约束：</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>阶段</th><th>必须留下的证据</th></tr></thead><tbody>
+<tr><td>接受任务</td><td>目标、验收条件、允许修改范围</td></tr>
+<tr><td>初始化</td><td>仓库基线、已有变更、运行环境</td></tr>
+<tr><td>探索代码</td><td>关键文件与定位依据</td></tr>
+<tr><td>编辑</td><td>实际 Diff 与编辑结果</td></tr>
+<tr><td>验证</td><td>命令、退出码、日志、对应代码状态</td></tr>
+<tr><td>评审</td><td>影响范围、问题与未验证项</td></tr>
+<tr><td>结束</td><td>修改摘要、测试结论、残余风险</td></tr>
+</tbody></table></div>
+<p>这里的“必须”是本篇建议的工程验收规范，不表示 13 个项目已经统一实现。</p>
+<p>最终应至少区分三种结果：</p>
+<ul><li><strong>完成且验证：</strong> 验收条件得到必要证据支持。</li>
+<li><strong>部分完成：</strong> 已产生变更，但存在明确未完成或未验证事项。</li>
+<li><strong>未完成或阻塞：</strong> 环境、权限、需求或执行失败导致无法交付。</li>
+<li>不能把“Agent 停止了”当成“任务完成了”。</li>
+<li>尤其在自动化流程中，工具无报错、模型输出成功声明、测试通过和业务验收通过，属于不同层级的信号。</li>
+<li>工程系统应避免将它们合并成单一的成功状态。</li></ul>
 <h2 id="八-自测与速记">八、自测与速记</h2>
 <h3 id="8-1-自测题">8.1 自测题</h3>
-<p>题目 1：为什么代码生成不等于编程 Agent？</p>
-<p>一个模型生成了完整的函数代码，但没有读取仓库、运行测试或检查实际修改结果，它是否已经构成完整的编程 Agent？</p>
-<p>题目 2：Aider 的 Repo Map 解决什么问题？</p>
-<p>为什么不能简单地将整个代码仓库交给模型？Repo Map 又为什么不能替代完整的代码阅读和测试？</p>
-<p>题目 3：SWE-agent 的 ACI 与普通工具调用有什么区别？</p>
-<p>如果两个 Agent 使用相同模型，但其中一个使用经过专门设计的代码查看、编辑和搜索工具，为什么它可能获得更好的执行效果？</p>
-<p>题目 4：OpenHands、Open Code Review 和 Paperclip 能否互相替代？</p>
-<p>请分别说明三者位于软件开发链条中的哪一层，以及各自的核心职责。</p>
-<p>题目 5：为什么 MetaGPT 增加角色数量不一定提高开发质量？</p>
-<p>请结合 SOP、结构化文档和错误传播解释。</p>
+<p><strong>题目一：</strong>状态与验证</p>
+<p>Agent 在某轮修改后运行测试并通过，随后再次修改了接口参数，但没有重新测试。最终报告声称“所有测试通过”。这条结论有什么问题？应该如何改进证据记录？</p>
+<p><strong>题目二：</strong>Repo Map 与上下文</p>
+<p>某项目通过配置文件动态注册路由。Aider 的 Repo Map 识别了主要函数，但 Agent 仍然修改错误模块。原因可能是什么？应该补充什么检查？</p>
+<p><strong>题目三：</strong>ACI 的权衡</p>
+<p>一个团队将通用 Shell 替换为专用编辑工具，编辑错误减少，但跨文件重构任务的完成时间变长。请给出两个可能原因，并说明如何判断是否值得保留该设计。</p>
+<p><strong>题目四：</strong>多 Agent 并行</p>
+<p>两个 Agent 分别修改用户表 Schema 和认证接口，各自在独立 Git Worktree 中测试通过。合并后系统测试失败。为什么 Worktree 隔离没有解决这个问题？任务应如何重新拆分？</p>
+<p><strong>题目五：</strong>独立评审</p>
+<p>编程 Agent 编写代码后，另一个 LLM 根据同一份需求和同一组测试进行评审，并给出通过结论。这是否充分构成独立验证？还需要哪些证据？</p>
 <h3 id="8-2-参考答案">8.2 参考答案</h3>
-<p>不算完整闭环。编程 Agent 不只是生成代码，还需要理解仓库、操作工具、接收真实反馈并修正结果。</p>
-<p>Repo Map 用结构摘要降低上下文成本，帮助定位相关代码。但静态结构无法完整表达运行时行为，仍需读取实现、分析调用关系和执行测试。</p>
-<p>ACI 不只是工具调用协议，而是围绕模型的能力特点设计操作粒度、反馈格式、错误处理和权限边界。</p>
-<p>OpenHands 是软件开发 Agent 平台；Open Code Review 是代码评审工具；Paperclip 是 Agent 组织与治理平台，三者解决的问题不同。</p>
-<p>角色分工可以减少无序协作，但角色本身不能保证结论正确。上游错误可能通过 PRD、设计文档和任务列表逐层传递，因此每个阶段都需要验收。</p>
+<p><strong>第一题：</strong> 测试结果对应旧代码状态，不能直接证明后续修改后的代码正确。应记录测试对应的 Commit 或工作区状态，并对相关变更重新执行必要验证。</p>
+<p><strong>第二题：</strong> 静态符号图无法完整表达配置驱动的运行时依赖。应检查路由配置、启动过程、实际调用路径，并运行相关测试或最小复现。</p>
+<p><strong>第三题：</strong> 一是专用工具调用过多，增加了模型往返和执行延迟；二是局部检查过于严格，阻碍多步骤重构中的合理中间状态。应比较同任务下的编辑失败率、调用次数、总成本和最终验证结果，而不是只比较单个指标。</p>
+<p><strong>第四题：</strong> Worktree 隔离文件写入，不隔离跨任务的契约依赖。应先确定 Schema 与接口契约，按依赖顺序实施；若必须并行，则使用稳定接口、独立测试环境及最终集成测试。</p>
+<p><strong>第五题：</strong> 不充分。两个模型可能共享错误假设，产生相关性判断。应引入冻结的验收条件、可复现测试、独立检查和必要的人工业务评审。</p>
 <h3 id="8-3-速记表">8.3 速记表</h3>
-<div class="table-scroll" role="region" aria-label="数据表" tabindex="0"><table><thead><tr><th>项目 / 概念</th><th>记住什么</th><th>关键词</th></tr></thead><tbody><tr><td>OpenCode</td><td>终端原生、模型选择灵活</td><td>TUI、工具调用</td></tr><tr><td>Cline</td><td>IDE 内人机协作</td><td>权限确认、逐步执行</td></tr><tr><td>Aider</td><td>用结构摘要理解代码库</td><td>Repo Map、Git</td></tr><tr><td>OpenHands</td><td>平台化自主开发</td><td>Agent、工作区、执行环境</td></tr><tr><td>SWE-agent</td><td>专门为模型设计计算机接口</td><td>ACI、SWE-ReX</td></tr><tr><td>MetaGPT</td><td>用标准流程组织多 Agent</td><td>SOP、角色、文档交接</td></tr><tr><td>Plandex</td><td>复杂任务的计划式执行</td><td>计划、暂存、Diff</td></tr><tr><td>Open Code Review</td><td>独立的代码质量检查</td><td>确定性管线、LLM</td></tr><tr><td>Paperclip</td><td>管理 Agent 组织</td><td>预算、审批、任务</td></tr><tr><td>Agent Orchestrator</td><td>协调多个编程工具</td><td>并行、编排</td></tr><tr><td>GPT-Pilot</td><td>早期完整应用开发尝试</td><td>分阶段开发</td></tr><tr><td>Devika</td><td>早期自主编程 Agent</td><td>规划、执行</td></tr><tr><td>Claude Engineer</td><td>早期 Claude 编程 CLI</td><td>工具调用</td></tr><tr><td>一句话记忆：</td><td>Aider 解决「看什么」。</td><td>SWE-agent 解决「怎么操作」。</td></tr><tr><td>Cline 解决「如何与人协作」。</td><td>OpenHands 解决「如何独立执行」。</td><td>MetaGPT 解决「如何分工」。</td></tr></tbody></table></div>
-<p>Paperclip 解决「如何管理」。</p>
-<p>Agent Orchestrator 解决「如何协调」。</p>
+<div class="table-scroll" role="region" aria-label="数据表" tabindex="0" style="overflow-x:auto"><table><thead><tr><th>项目 / 概念</th><th>最重要的架构问题</th><th>记忆关键词</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/anomalyco/opencode">OpenCode</a></td><td>如何让一个 Agent 核心服务不同客户端？</td><td>Client/Server、扩展、权限</td></tr>
+<tr><td><a href="https://github.com/cline/cline">Cline</a></td><td>如何监督、拒绝和恢复工具操作？</td><td>Human-in-the-loop、Checkpoints</td></tr>
+<tr><td><a href="https://github.com/Aider-AI/aider">Aider</a></td><td>有限上下文应该看哪些代码？</td><td>Repo Map、编辑格式、Git</td></tr>
+<tr><td><a href="https://github.com/OpenHands/OpenHands">OpenHands</a></td><td>如何把 Agent 做成可运行的系统？</td><td>SDK、Events、Workspace</td></tr>
+<tr><td><a href="https://github.com/SWE-agent/SWE-agent">SWE-agent</a></td><td>模型应该如何操作计算机？</td><td>ACI、SWE-ReX、Trajectory</td></tr>
+<tr><td><a href="https://github.com/FoundationAgents/MetaGPT">MetaGPT</a></td><td>多角色如何按流程交接？</td><td>SOP、Role、Action、Message</td></tr>
+<tr><td><a href="https://github.com/plandex-ai/plandex">Plandex</a></td><td>如何先形成并检查大范围修改？</td><td>Plan、暂存 Diff</td></tr>
+<tr><td><a href="https://github.com/alibaba/open-code-review">Open Code Review</a></td><td>如何让确定性规则与语义分析分工？</td><td>Diff、规则、评审</td></tr>
+<tr><td><a href="https://github.com/paperclipai/paperclip">Paperclip</a></td><td>如何管理 Agent 组织与长期运行？</td><td>任务、预算、审批</td></tr>
+<tr><td><a href="https://github.com/OrchestratorInc/agent-orchestrator">Agent Orchestrator</a></td><td>如何管理并行开发与 PR 生命周期？</td><td>Worktree、编排、CI</td></tr>
+<tr><td><a href="https://github.com/Pythagora-io/gpt-pilot">GPT-Pilot</a></td><td>早期如何尝试完整应用开发？</td><td>阶段式开发、历史案例</td></tr>
+<tr><td><a href="https://github.com/stitionai/devika">Devika</a></td><td>早期自主开发如何组织能力？</td><td>规划、搜索、执行</td></tr>
+<tr><td><a href="https://github.com/Doriandarko/claude-engineer">Claude Engineer</a></td><td>如何让工具能力动态扩展？</td><td>Tool Creation、CLI</td></tr>
+</tbody></table></div>
+<p>一句话记忆：</p>
+<p>Aider 管看到什么，SWE-agent 管怎么操作，Cline 管怎么监督，OpenHands 管怎么运行，MetaGPT 管怎么交接，Paperclip 管怎么治理，Agent Orchestrator 管怎么并行，Open Code Review 管怎么审查。</p>
+<p>但它们都不能单独回答“修改是否真正正确”。</p>
+<p>这个问题最终仍需要任务契约、真实执行证据和独立验收共同回答。</p>
 <h2 id="九-与前后篇的衔接">九、与前后篇的衔接</h2>
-<p>本篇从软件工程任务出发，介绍了编程 Agent 的执行闭环、上下文工程、ACI、多角色协作以及代码评审。</p>
-<p>它实际上是通用 Agent 架构在软件开发场景中的具体体现：模型负责决策，工具负责执行，环境提供反馈，状态管理维持任务连续性，权限机制控制风险。</p>
-<p>下一篇将从编程这一垂直领域转向其他 Agent 应用与基础设施，进一步理解 Agent 如何接入外部数据、调用专业工具，以及如何在真实业务场景中形成完整系统。</p>
-<h2 id="资料来源">资料来源</h2><ul><li>清单来源：<a href="https://github.com/kyrolabs/awesome-agents">kyrolabs/awesome-agents</a>；Star 为 2026-11-30 快照。</li><li>Claude 原始对话：<a href="https://claude.ai/chat/b31fecef">b31fecef</a>（截断未完成）</li><li><a href="https://chatgpt.com/c/6b1c8452-7364-83ea-a31a-3bf0ce771d96">GPT 重写 session</a></li></ul>
+<p>上一篇《Agent 框架篇》建立了模型、工具、记忆和执行循环的通用认知。</p>
+<p>本篇进一步说明，编程 Agent 的实际能力不仅由模型决定，还取决于代码上下文如何选择、操作接口如何设计、运行状态如何保存，以及环境反馈如何进入验证过程。</p>
+<p>下一篇《浏览器与自动化篇》会面对类似但更复杂的环境问题：浏览器状态可能随页面变化而失效，动作对象可能不稳定，外部操作也可能产生无法轻易回滚的副作用。</p>
+<p>从代码仓库到浏览器环境，核心问题始终是：</p>
+<p>Agent 如何正确感知状态、执行受约束的动作，并证明自己达到了目标。</p>
+<h2 id="资料来源">资料来源</h2><ul><li>清单来源：<a href="https://github.com/kyrolabs/awesome-agents">kyrolabs/awesome-agents</a>；Star 为 2026-11-30 快照。</li><li>Claude 原始对话（Q2）：<a href="https://claude.ai/chat/b31fecef">b31fecef</a>（截断未完成）</li><li><a href="https://chatgpt.com/c/6b1ef198-e6d0-83e8-9b34-94c9b0bb6294">GPT-6 High 重刷 session</a></li></ul>
     </div>
+    <footer class="post-footer">
       <nav class="post-nav">
         <a class="prev" href="/note/post/awesome-agents-02-frameworks/">
             <i class="iconfont icon-left"></i>
