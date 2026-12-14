@@ -6,8 +6,15 @@
     <description>Recent content in Algorithm on antgwy</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-us</language>
-    <lastBuildDate>Tue, 21 Sep 2021 00:03:18 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 23:56:00 +0800</lastBuildDate>
     <atom:link href="https://antgwy.top/note/categories/finance/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>量化做市系列再审：印钞机标题下的一套保守框架</title>
+      <link>https://antgwy.top/note/post/ky88nasdaq-market-making-review/</link>
+      <pubDate>Mon, 14 Dec 2026 23:56:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/ky88nasdaq-market-making-review/</guid>
+      <description>四篇《手把手带你实现堪比印钞机的量化做市实盘策略》全文取齐后送 GPT-6 Thinking High 再审：微观结构与库存约束框架质量不错，但全文只有假设算例、无真实交易数据，半年 100%+ 宣称未经核实。区分博主原意、GPT 判断与未核实清单，并给出可证伪条件与 30 天只读验证路线。</description>
+    </item>
     <item>
       <title>经典投资论文再审（一）：八篇经典与现代证据的阅读地图</title>
       <link>https://antgwy.top/note/post/investment-papers-01-roadmap/</link>

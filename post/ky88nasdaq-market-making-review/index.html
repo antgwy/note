@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>量化做市系列再审：印钞机标题下的一套保守框架 - antgwy</title>
+  <meta name="renderer" content="webkit" />
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+<meta name="theme-color" content="#f8f5ec" />
+<meta name="msapplication-navbutton-color" content="#f8f5ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
+
+
+<meta name="author" content="wtyang" /><meta name="description" content="四篇《手把手带你实现堪比印钞机的量化做市实盘策略》全文取齐后送 GPT-6 Thinking High 再审：微观结构与库存约束框架质量不错，但全文只有假设算例、无真实交易数据，半年 100%+ 宣称未经核实。区分博主原意、GPT 判断与未核实清单，并给出可证伪条件与 30 天只读验证路线。" /><meta name="keywords" content="Hugo, theme, even" />
+
+
+
+
+
+
+<meta name="generator" content="Hugo 0.120.4 with theme even" />
+
+
+<link rel="canonical" href="https://antgwy.top/note/post/ky88nasdaq-market-making-review/" />
+<link rel="apple-touch-icon" sizes="180x180" href="/note/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/note/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/note/favicon-16x16.png">
+<link rel="manifest" href="/note/manifest.json">
+<link rel="mask-icon" href="/note/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+<link href="/note/sass/main.min.69b2365006e8a111655b72c3677ad9aee165666e4a096638d1503cf094b45726.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.css" integrity="sha256-7TyXnr2YU040zfSP+rEcz29ggW4j56/ujTPwjMzyqFY=" crossorigin="anonymous">
+<link rel="stylesheet" href="/note/lib/fontawesome-free/all.min.css?v=ef0ae19" rel="stylesheet">
+
+
+
+
+<meta property="og:title" content="量化做市系列再审：印钞机标题下的一套保守框架" />
+<meta property="og:description" content="四篇《手把手带你实现堪比印钞机的量化做市实盘策略》全文取齐后送 GPT-6 Thinking High 再审：微观结构与库存约束框架质量不错，但全文只有假设算例、无真实交易数据，半年 100%+ 宣称未经核实。区分博主原意、GPT 判断与未核实清单，并给出可证伪条件与 30 天只读验证路线。" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://antgwy.top/note/post/ky88nasdaq-market-making-review/" /><meta property="article:section" content="post" />
+<meta property="article:published_time" content="2026-12-14T23:56:00+08:00" />
+<meta property="article:modified_time" content="2026-12-14T23:56:00+08:00" />
+
+<meta itemprop="name" content="量化做市系列再审：印钞机标题下的一套保守框架">
+<meta itemprop="description" content="四篇《手把手带你实现堪比印钞机的量化做市实盘策略》全文取齐后送 GPT-6 Thinking High 再审：微观结构与库存约束框架质量不错，但全文只有假设算例、无真实交易数据，半年 100%+ 宣称未经核实。区分博主原意、GPT 判断与未核实清单，并给出可证伪条件与 30 天只读验证路线。"><meta itemprop="datePublished" content="2026-12-14T23:56:00+08:00" />
+<meta itemprop="dateModified" content="2026-12-14T23:56:00+08:00" />
+<meta itemprop="wordCount" content="5190">
+<meta itemprop="keywords" content="market-making,finance" /><meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="量化做市系列再审：印钞机标题下的一套保守框架"/>
+<meta name="twitter:description" content="四篇《手把手带你实现堪比印钞机的量化做市实盘策略》全文取齐后送 GPT-6 Thinking High 再审：微观结构与库存约束框架质量不错，但全文只有假设算例、无真实交易数据，半年 100%+ 宣称未经核实。区分博主原意、GPT 判断与未核实清单，并给出可证伪条件与 30 天只读验证路线。"/>
+
+<!--[if lte IE 9]>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/classlist/1.1.20170427/classList.min.js"></script>
+<![endif]-->
+
+<!--[if lt IE 9]>
+  <script src="https://cdn.jsdelivr.net/npm/html5shiv@3.7.3/dist/html5shiv.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/respond.js@1.4.2/dest/respond.min.js"></script>
+<![endif]-->
+
+<!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261204c"><!--/agw:css--></head>
+<body><!--agw:top--><nav class="agw" aria-label="全站导航"><a class="agw-brand" href="/">antgwy.top</a><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/" aria-current="true">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:top-->
+  <div id="mobile-navbar" class="mobile-navbar">
+  <div class="mobile-header-logo">
+    <a href="/note/" class="logo">wtyang&#39;s note</a>
+  </div>
+  <div class="mobile-navbar-icon" role="button" tabindex="0" aria-label="打开菜单">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+<nav id="mobile-menu" class="mobile-menu slideout-menu">
+  <ul class="mobile-menu-list">
+    <a href="/note/">
+        <li class="mobile-menu-item"> 笔记</li>
+      </a><a href="/note/post/">
+        <li class="mobile-menu-item"> 归档</li>
+      </a><a href="/note/tags/">
+        <li class="mobile-menu-item"> 标签</li>
+      </a><a href="/note/categories/">
+        <li class="mobile-menu-item"> 分类</li>
+      </a><a href="https://antgwy.top/blog">
+        <li class="mobile-menu-item"> 博客</li>
+      </a>
+  </ul>
+</nav>
+  <div class="container" id="mobile-panel">
+    <header id="header" class="header">
+        <div class="logo-wrapper">
+  <a href="/note/" class="logo">wtyang&#39;s note</a>
+</div>
+
+<nav class="site-navbar">
+  <ul id="menu" class="menu">
+    <li class="menu-item">
+        <a class="menu-item-link" href="/note/"><i class='fa fa-book'></i> 笔记</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/post/"><i class='fa fa-archive'></i> 归档</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/tags/"><i class='fa fa-tags'></i> 标签</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/categories/"><i class='fa fa-folder-open'></i> 分类</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="https://antgwy.top/blog"><i class='fa fa-blog'></i> 博客</a>
+      </li>
+  </ul>
+</nav>
+    </header>
+
+    <main id="main" class="main">
+      <div class="content-wrapper">
+        <div id="content" class="content">
+          <article class="post">
+
+    <header class="post-header">
+      <h1 class="post-title">量化做市系列再审：印钞机标题下的一套保守框架</h1>
+
+      <div class="post-meta">
+        <span class="post-time"><i class="fa fa-calendar-alt" aria-hidden="true"></i> 2026-12-14 </span>
+
+
+      </div>
+    </header>
+
+    <div class="post-toc" id="post-toc">
+  <h2 class="post-toc-title">Contents</h2>
+  <div class="post-toc-content"><nav id="TableOfContents"><ul><li><a href="#结论先行">结论先行</a></li><li><a href="#每篇讲什么">每篇讲什么</a></li><li><a href="#核心方法论">核心方法论</a></li><li><a href="#证据审计">证据审计</a></li><li><a href="#不一致与硬伤">不一致与硬伤</a></li><li><a href="#可证伪条件">可证伪条件</a></li><li><a href="#可执行启示">可执行启示</a></li><li><a href="#未经核实">未经核实</a></li><li><a href="#资料来源">资料来源</a></li></ul></nav></div>
+</div>
+    <div class="post-content">
+<p>本文是对 X 博主 @KY88nasdaq（DearValue）《手把手带你实现堪比印钞机的量化做市实盘策略》四篇系列的再审总结：四篇全文已取齐，送 GPT Plus（实际档位 GPT-6 Thinking High，GPT-6.2 仍 Locked）分析后整理成文。下文严格区分三类内容：**<strong>是原系列自己的说法，</strong><strong>是 GPT 的审稿意见与推算，</strong>**是目前没有证据支持的宣称。不要把 GPT 的观点当事实，也不要把博主的宣称当已验证结论。</p>
+<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table><thead><tr><th>序</th><th>日期（北京时间）</th><th>主题</th><th>原帖</th></tr></thead><tbody><tr><td>（一）</td><td>2026-12-08</td><td>做市赚什么钱</td><td><a href="https://x.com/KY88nasdaq/status/2130204438568873998">X 原帖</a></td></tr><tr><td>（二）</td><td>2026-12-10</td><td>报价公式推导</td><td><a href="https://x.com/KY88nasdaq/status/2130899095447572508">X 原帖</a></td></tr><tr><td>（三）</td><td>2026-12-11</td><td>选市场</td><td><a href="https://x.com/KY88nasdaq/status/2131297814315712885">X 原帖</a></td></tr><tr><td>（完结篇）</td><td>2026-12-13</td><td>接 Binance 落地</td><td><a href="https://x.com/KY88nasdaq/status/2131998053221671068">X 原帖</a></td></tr></tbody></table></div>
+<h2 id="结论先行">结论先行</h2>
+<p>这是一套质量不错的做市微观结构＋库存约束＋交易系统工程入门教程，但不是被证明能赚钱的策略；值得照着搭研究框架，不值得照着部署实盘。</p>
+<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table><thead><tr><th>维度</th><th>GPT 主观审稿分（/100）</th></tr></thead><tbody><tr><td>微观结构</td><td>87</td></tr><tr><td>数学</td><td>82</td></tr><tr><td>研究方法 / 风险意识</td><td>88</td></tr><tr><td>工程</td><td>85</td></tr><tr><td>实证完整性</td><td>10</td></tr><tr><td>可复现性</td><td>20</td></tr><tr><td>盈利宣称可信度</td><td>5</td></tr><tr><td>散户直接实盘适用性</td><td>15</td></tr></tbody></table></div>
+<p>核心反差：标题极激进（印钞机、半年 100%+、小白友好），正文相当保守——反复讲手续费、逆向选择、排队、样本外，甚至明说筛完一个市场不剩就别下单。</p>
+<h2 id="每篇讲什么">每篇讲什么</h2>
+<ul><li><strong>（一）做市赚什么钱</strong>：价差是「等候的报酬」；算例 99,990 买 / 100,010 卖 0.001 BTC，毛利 0.02 USDT、双边 0.1% 手续费 0.20、净亏 0.18；逆向选择（最危险的顾客成交最快）；盘口不平衡作候选信号；库存须有上限。预告三篇：本篇讲钱、第二篇推导、完结篇接交易所。</li><li><strong>（二）报价公式</strong>：统一 bp 口径；盘口不平衡 <code>I=(B-A)/(B+A)</code>，预测 <code>α=clip(β0+β1·I)</code> 表示未来 H 秒收益；库存偏差 <code>x=(q-q*)/Q_cap</code>、二次惩罚 <code>κx²/2</code>；单边优势 <code>g_b=d_b+α-f-L-κ(x+z/2)</code>（L 为条件成交的逆向选择预算，与 α 分开扣）；成交强度 <code>ν(d)=A0·exp(-kd)</code> 求导得半宽 <code>h=1/k+f+L+κz/2</code>、报价中心 <code>r=m[1+(α-κx)/10000]</code>；算例 m=100,000、α=0.4bp、x=0.2、κ=1.5、h=2bp → 买 99,981 / 卖 100,021（明示仅验符号）；公式后四道门（可成交性、交易所规则、库存边界、不确定性 ε 门槛）；验证须按时间滚动、留 H 间隔防泄漏、三版本消融（固定对称 / 只加库存 / 再加盘口）、markout 诊断。</li><li><strong>（三）选市场（预告外新增）</strong>：先算价差够不够付自己账户的费率（8bp 价差减双边 6bp 等于 2bp 只是初筛）；24h 成交额不等于轮得到你（排队 5 BTC、0.05 BTC/s 消化要 100 秒，而预测只对 1 秒有效）；扣费后 markout（100 买、1 秒后中间价 99.96 即 -4bp，扣费 3bp 即 -7bp，且不能再加回价差）；按库存规模看退出成本（卖 0.010 BTC 逐档得 999.42、损 5.8bp）；分时段与波动状态、带延迟回放；筛选与验证分离；筛完不剩就继续记录、不放松假设。附候选市场记录卡表格。</li><li><strong>（完结篇）接 Binance</strong>：双 WebSocket（bookTicker 行情加 ws-api 交易与账户事件，<code>userDataStream.subscribe.signature</code>、HMAC 逐请求签名）；在线只做几次运算、拟合放线下；<code>LIMIT_MAKER</code> 下单示例（<code>order.place</code> JSON）；延迟四时间点 t0–t3、看 p95/p99；换单要有理由（撤单丢排队位置）、目标单与在场单对比、撤单确认终态再重算；部分成交立即改库存、成交去重、超时标未知查单不盲目补单、断线暂停对账；模块分工 main / market / pricing / risk / orders / exchange / journal；先只读行情、再 Spot Testnet。结尾：本系列已完结、完整代码将 GitHub 开源、后续期权做市。</li></ul>
+<h2 id="核心方法论">核心方法论</h2>
+<p>带短期方向预测的库存约束做市：α 决定报价中心往哪偏，库存把中心往减仓方向拉，h（费用＋逆向选择＋成交机会＋单笔风险）决定宽度。六个思想值得记住：</p>
+<ul><li>成交不等于盈利</li><li>预测不等于可交易 alpha</li><li>库存是风险负债</li><li>市场选择取决于自身执行条件（费率、排队位置、延迟）</li><li>执行系统也是策略的一部分</li><li>不交易是合法输出</li></ul>
+<h2 id="证据审计">证据审计</h2>
+<ul><li>全文所有数字都是假设算例，GPT 逐个核算无算术错误；但没有任何真实交易数据：无净值曲线、逐笔成交、回测与夏普与回撤、参数拟合与样本外结果、实测成交概率与 markout 与延迟、已验证交易对名单。算例正确只能证明解释成立，不能证明盈利。</li><li>引用的三篇文献真实且相关，作者引用基本准确、且主动声明边界：Avellaneda–Stoikov (2008) 只借库存进报价的思路（本文二次惩罚是自选近似，非 A-S 最优解复制，GPT 称 A-S-inspired 教学模型）；Gould &amp; Bonart 队列不平衡预测下一次中间价方向（Nasdaq 股票、逻辑回归），本文外推到固定 1 秒收益回归加加密市场，未验证；Cont–Kukanov–Stoikov (2014) OFI 与短时价格变化（50 只美股），作者没把静态买墙冒充 OFI，值得肯定，但同期关系不等于未来可预测、更不等于够付费用。</li><li>Binance 接口描述（bookTicker 字段、无事件时间 E、<code>LIMIT_MAKER</code>、commission 接口等）GPT 对照官方文档称基本正确；但接口正确不等于系统可靠，无实现与故障测试交付。</li></ul>
+<h2 id="不一致与硬伤">不一致与硬伤</h2>
+<ul><li><strong>结构</strong>：预告三篇变四篇，完结篇导语仍说「前两篇解决了报什么价格」、未回顾第三篇——编辑衔接不足，但不能据此推断作者没实盘经验。</li><li><strong>标题与证据等级严重不匹配</strong>：印钞机、半年翻倍、小白友好，对正文的保守与门槛。</li><li><strong>公式目标函数的结构问题</strong>：求导本身无错误，但最优点 <code>g*=1/k</code> 恒正——手续费再高都能靠拉远报价得到正单笔优势，只是成交强度趋零；只查 <code>g&gt;ε</code> 不够，还须查单位时间净收益与资本占用。成交强度目标 <code>ν·g</code> 只在 <code>νH≪1</code> 或连续补单解释下近似成立，有限窗口应为 <code>[1-exp(-νH)]·g</code>。L 实际随报价距离 d 变化（远单只在剧烈单边时成交、毒性更高），一旦 <code>L=L(d)</code> 闭式解即变。二次惩罚只罚偏离目标、不罚目标库存本身的方向风险（50% 持 BTC 且 x=0 时惩罚为零但风险不为零）。买卖两侧独立优化忽略成交后库存联动，本质是动态随机控制问题。</li><li><strong>时间尺度未闭合</strong>：预测窗口、评估频率、订单存活三个时间尺度未完全对齐；自身挂单会污染盘口不平衡特征（薄盘口时显著），全文未讨论扣除自身订单。</li><li><strong>半年翻倍的数量级（GPT 推算，非作者数据）</strong>：净优势 1bp/单边成交额需日换手约 38.6 倍净值，5,000 USDT 账户首日成交额约 19.3 万 USDT；单边费 10bp 时日手续费约净值 3.86%。不是不可能，但需要极强证据加收益归因（剔除 BTC 上涨贡献、对比静态持仓与无预测基线）。</li></ul>
+<h2 id="可证伪条件">可证伪条件</h2>
+<ul><li><strong>收益宣称</strong>：完整六个月净值、初始资金、充提流水、逐笔订单与成交与费用、持仓变化、回撤、参数版本、失败账户记录；归因分执行收益、库存涨跌、费用。对账不到 100% 即推翻；翻倍主要来自 BTC 上涨则不能归因于模型。</li><li><strong>盘口信号</strong>：分三层验——统计预测力（样本外 R²/IC/分组、HAC 或块 bootstrap、防重叠标签伪显著）→ 加入真实延迟后仍存活（10–500ms 敏感性）→ 用于做市后扣费优于基线。</li><li><strong>报价公式</strong>：B0 不交易、B1 固定对称、B2 加库存、B3 加盘口 α、B4 完整模型、B5 离散搜索，同资金同费用同保守成交模拟器消融；排队用乐观、中性、保守三模型敏感性，禁止「K 线触价即成交」；markout 多窗口（100ms–30s）扣费看。</li></ul>
+<h2 id="可执行启示">可执行启示</h2>
+<p>第一步不是写机器人，而是只读数据采集器加预注册协议；30 天初步路线（初筛 → 采集与预测研究 → 事件回放 → 冻结 paper），全程不接真实交易权限。门槛预注册：样本外净收益为正、双倍费用仍正、保守排队仍正、实测延迟下优势不消失、相对简单基线有增量、收益不依赖 BTC 上涨、多重试验全记录。</p>
+<p>直接放弃条件：费率吞噬优势、只有零延迟或乐观排队才盈利、收益主要来自持币、信号样本外失效、压力退出成本超预算、订单与库存状态不确定。</p>
+<p>GPT 建议定位为 LOB Market Making Feasibility Study（限价订单簿做市可行性研究）候选课题，不切换现有 quant-research 主线、不投入实盘资金。吸收优先级：P0 成本分析、markout、保守排队、库存硬约束、样本外消融、市场时段筛选；P1 订单状态机、二次惩罚、盘口 alpha（待验假设）；P2 指数成交强度（须实测校准）、闭式解（仅初始基线）；拒绝：半年翻倍宣称、散户直接实盘。</p>
+<h2 id="未经核实">未经核实</h2>
+<ul><li>作者身份与履历（简介自述 NYU 柯朗、前做市交易员、量化研究员，账号 2026-11-21 注册）</li><li>在 Binance 实盘跑过该策略</li><li>六个月 100%+ 收益及其归因</li><li>参数经真实市场校准</li><li>完整代码将 GitHub 开源（完结时仍未来时态、无仓库链接，不能据此说违背承诺）</li><li>系统断线恢复与延迟达标</li><li>散户可复现收益</li><li>后续期权做市</li></ul>
+<p>本次未取得作者账户记录、未实测代码。</p>
+<h2 id="资料来源">资料来源</h2>
+<ul><li>（一）<a href="https://x.com/KY88nasdaq/status/2130204438568873998">https://x.com/KY88nasdaq/status/2130204438568873998</a></li><li>（二）<a href="https://x.com/KY88nasdaq/status/2130899095447572508">https://x.com/KY88nasdaq/status/2130899095447572508</a></li><li>（三）<a href="https://x.com/KY88nasdaq/status/2131297814315712885">https://x.com/KY88nasdaq/status/2131297814315712885</a></li><li>（完结篇）<a href="https://x.com/KY88nasdaq/status/2131998053221671068">https://x.com/KY88nasdaq/status/2131998053221671068</a></li><li>GPT 分析对话（GPT-6 Thinking High，GPT-6.2 仍 Locked）：<a href="https://chatgpt.com/c/6b1fcc5c-cf94-83e8-aa89-7895814d58b4">https://chatgpt.com/c/6b1fcc5c-cf94-83e8-aa89-7895814d58b4</a></li></ul>
+    </div>
+    <footer class="post-footer">
+      <nav class="post-nav">
+        <a class="next" href="/note/post/investment-papers-01-roadmap/">
+            <span class="next-text nav-default">经典投资论文再审（一）：八篇经典与现代证据的阅读地图</span>
+            <span class="next-text nav-mobile">Next</span>
+            <i class="iconfont icon-right"></i>
+          </a>
+        </nav>
+    </footer>
+  </article>
+        </div>
+
+
+
+
+
+
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="social-links">
+      <a href="mailto:2inf.top@gmail.com" class="iconfont icon-email" title="email"></a>
+      <a href="https://twitter.com/wtyang5" class="iconfont icon-twitter" title="twitter"></a>
+      <a href="https://github.com/antgwy" class="iconfont icon-github" title="github"></a>
+  <a href="https://antgwy.top/note/index.xml" type="application/rss+xml" class="iconfont icon-rss" title="rss"></a>
+</div>
+
+<div class="copyright">
+  <span class="power-by">
+    Powered by <a class="hexo-link" href="https://gohugo.io">Hugo</a>
+  </span>
+  <span class="division">|</span>
+  <span class="theme-info">
+    Theme -
+    <a class="theme-link" href="https://github.com/olOwOlo/hugo-theme-even">Even</a>
+  </span>
+
+
+
+  <span class="copyright-year">
+    &copy;
+    2020 -
+    2023
+    <span class="heart">
+      <i class="iconfont icon-heart"></i>
+    </span>
+    <span class="author">wtyang</span>
+  </span>
+</div>
+    </footer>
+
+    <div class="back-to-top" id="back-to-top">
+      <i class="iconfont icon-up"></i>
+    </div>
+  </div>
+  <script src="/note/lib/clipboard/clipboard.min.js"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.2.1/dist/jquery.min.js" integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/slideout@1.0.1/dist/slideout.min.js" integrity="sha256-t+zJ/g8/KXIJMjSVQdnibt4dlaDxc9zXr/9oNPeWqdg=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.js" integrity="sha256-XVLffZaxoWfGUEbdzuLi7pwaUJv1cecsQJQqGLe7axY=" crossorigin="anonymous"></script>
+
+
+
+<script type="text/javascript" src="/note/js/main.min.0724a6440c262563f44c6197a93c255689489e40ee9242c342fd3f463e6e85d7.js"></script>
+  <script type="text/javascript">
+    window.MathJax = {
+      tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+      showProcessingMessages: false,
+      messageStyle: 'none'
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"  integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script>
+
+
+
+
+
+
+
+
+<!--agw:foot--><nav class="agw agw-foot" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:foot--></body>
+</html>
