@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>经典投资论文再审（三）：行为与仓位——前景理论、Kelly 与回撤纪律 - antgwy</title>
+  <meta name="renderer" content="webkit" />
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+<meta name="theme-color" content="#f8f5ec" />
+<meta name="msapplication-navbutton-color" content="#f8f5ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
+
+
+<meta name="author" content="wtyang" /><meta name="description" content="前景理论解释投资者为什么容易犯错，Kelly 则研究如何在给定优势下分配赌注。本篇从损失厌恶、处置效应到分数 Kelly，讨论行为纪律、参数估计与回撤风险之间的关系。" /><meta name="keywords" content="Hugo, theme, even" />
+
+
+
+
+
+
+<meta name="generator" content="Hugo 0.120.4 with theme even" />
+
+
+<link rel="canonical" href="https://antgwy.top/note/post/investment-papers-03-behavior-sizing/" />
+<link rel="apple-touch-icon" sizes="180x180" href="/note/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/note/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/note/favicon-16x16.png">
+<link rel="manifest" href="/note/manifest.json">
+<link rel="mask-icon" href="/note/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+<link href="/note/sass/main.min.69b2365006e8a111655b72c3677ad9aee165666e4a096638d1503cf094b45726.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.css" integrity="sha256-7TyXnr2YU040zfSP+rEcz29ggW4j56/ujTPwjMzyqFY=" crossorigin="anonymous">
+<link rel="stylesheet" href="/note/lib/fontawesome-free/all.min.css?v=ef0ae19" rel="stylesheet">
+
+
+
+
+<meta property="og:title" content="经典投资论文再审（三）：行为与仓位——前景理论、Kelly 与回撤纪律" />
+<meta property="og:description" content="前景理论解释投资者为什么容易犯错，Kelly 则研究如何在给定优势下分配赌注。本篇从损失厌恶、处置效应到分数 Kelly，讨论行为纪律、参数估计与回撤风险之间的关系。" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://antgwy.top/note/post/investment-papers-03-behavior-sizing/" /><meta property="article:section" content="post" />
+<meta property="article:published_time" content="2026-12-14T18:54:00+08:00" />
+<meta property="article:modified_time" content="2026-12-14T18:54:00+08:00" />
+
+<meta itemprop="name" content="经典投资论文再审（三）：行为与仓位——前景理论、Kelly 与回撤纪律">
+<meta itemprop="description" content="前景理论解释投资者为什么容易犯错，Kelly 则研究如何在给定优势下分配赌注。本篇从损失厌恶、处置效应到分数 Kelly，讨论行为纪律、参数估计与回撤风险之间的关系。"><meta itemprop="datePublished" content="2026-12-14T18:54:00+08:00" />
+<meta itemprop="dateModified" content="2026-12-14T18:54:00+08:00" />
+<meta itemprop="wordCount" content="3339">
+<meta itemprop="keywords" content="acwing," /><meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="经典投资论文再审（三）：行为与仓位——前景理论、Kelly 与回撤纪律"/>
+<meta name="twitter:description" content="前景理论解释投资者为什么容易犯错，Kelly 则研究如何在给定优势下分配赌注。本篇从损失厌恶、处置效应到分数 Kelly，讨论行为纪律、参数估计与回撤风险之间的关系。"/>
+
+<!--[if lte IE 9]>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/classlist/1.1.20170427/classList.min.js"></script>
+<![endif]-->
+
+<!--[if lt IE 9]>
+  <script src="https://cdn.jsdelivr.net/npm/html5shiv@3.7.3/dist/html5shiv.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/respond.js@1.4.2/dest/respond.min.js"></script>
+<![endif]-->
+
+<!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261204c"><!--/agw:css--></head>
+<body><!--agw:top--><nav class="agw" aria-label="全站导航"><a class="agw-brand" href="/">antgwy.top</a><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/" aria-current="true">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:top-->
+  <div id="mobile-navbar" class="mobile-navbar">
+  <div class="mobile-header-logo">
+    <a href="/note/" class="logo">wtyang&#39;s note</a>
+  </div>
+  <div class="mobile-navbar-icon" role="button" tabindex="0" aria-label="打开菜单">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+<nav id="mobile-menu" class="mobile-menu slideout-menu">
+  <ul class="mobile-menu-list">
+    <a href="/note/">
+        <li class="mobile-menu-item"> 笔记</li>
+      </a><a href="/note/post/">
+        <li class="mobile-menu-item"> 归档</li>
+      </a><a href="/note/tags/">
+        <li class="mobile-menu-item"> 标签</li>
+      </a><a href="/note/categories/">
+        <li class="mobile-menu-item"> 分类</li>
+      </a><a href="https://antgwy.top/blog">
+        <li class="mobile-menu-item"> 博客</li>
+      </a>
+  </ul>
+</nav>
+  <div class="container" id="mobile-panel">
+    <header id="header" class="header">
+        <div class="logo-wrapper">
+  <a href="/note/" class="logo">wtyang&#39;s note</a>
+</div>
+
+<nav class="site-navbar">
+  <ul id="menu" class="menu">
+    <li class="menu-item">
+        <a class="menu-item-link" href="/note/"><i class='fa fa-book'></i> 笔记</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/post/"><i class='fa fa-archive'></i> 归档</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/tags/"><i class='fa fa-tags'></i> 标签</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/categories/"><i class='fa fa-folder-open'></i> 分类</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="https://antgwy.top/blog"><i class='fa fa-blog'></i> 博客</a>
+      </li>
+  </ul>
+</nav>
+    </header>
+
+    <main id="main" class="main">
+      <div class="content-wrapper">
+        <div id="content" class="content">
+          <article class="post">
+
+    <header class="post-header">
+      <h1 class="post-title">经典投资论文再审（三）：行为与仓位——前景理论、Kelly 与回撤纪律</h1>
+
+      <div class="post-meta">
+        <span class="post-time"><i class="fa fa-calendar-alt" aria-hidden="true"></i> 2026-12-14 </span>
+
+
+      </div>
+    </header>
+
+    <div class="post-toc" id="post-toc">
+  <h2 class="post-toc-title">Contents</h2>
+  <div class="post-toc-content"><nav id="TableOfContents"><ul><li><a href="#开篇速记">开篇速记</a></li><li><a href="#1-投资者为什么会同时输给情绪和数学">1. 投资者为什么会同时输给情绪和数学</a></li><li><a href="#2-前景理论损失厌恶参照点与处置效应">2. 前景理论：损失厌恶、参照点与处置效应</a></li><li><a href="#3-把行为偏差改写成事前投资政策">3. 把行为偏差改写成事前投资政策</a></li><li><a href="#4-kelly增长最优与回撤风险的冲突">4. Kelly：增长最优与回撤风险的冲突</a></li><li><a href="#5-从理论到-ibkr仓位现金与压力测试">5. 从理论到 IBKR：仓位、现金与压力测试</a></li><li><a href="#6-双模型对照损失厌恶系数与-kelly-的实用边界">6. 双模型对照：损失厌恶系数与 Kelly 的实用边界</a></li><li><a href="#7-失败清单为什么不能拿动量回测均值直接套-kelly">7. 失败清单：为什么不能拿动量回测均值直接套 Kelly</a></li><li><a href="#自测与速记">自测与速记</a></li><li><a href="#与前后篇的衔接">与前后篇的衔接</a></li><li><a href="#资料来源">资料来源</a></li></ul></nav></div>
+</div>
+    <div class="post-content">
+<p><strong>本篇定位：</strong>前景理论解释人为什么容易做错，Kelly 解释在给定优势估计下应该下多少注。二者结合，才构成较完整的资金管理框架：一个管情绪，一个管数学。</p>
+<p><strong>专项警示：</strong>行为参数与 Kelly 比例具有模型和样本依赖性；回撤案例是条件性计算，不代表所有策略的概率分布。</p>
+<h2 id="开篇速记">开篇速记</h2>
+<ul><li>前景理论是描述模型不是交易策略；落地只能是防自己的错误。</li><li>损失厌恶 λ 不是常数：2.25、约 1.96、约 1.07 来自不同研究，不能当同一参数的三次更新。</li><li>Kelly 数学不衰减，成败全在输入估计；全 Kelly 回撤不可接受。</li><li>半 Kelly 保留约 75% 最大超额增长，相对现金曾亏一半的概率从 50% 降到 12.5%（条件性算例）。</li><li>切忌把 Kelly 套在动量回测均值上定仓——那是把估计误差放大成仓位。</li></ul>
+<h2 id="1-投资者为什么会同时输给情绪和数学">1. 投资者为什么会同时输给情绪和数学</h2>
+<p>两个常见错误：因亏损而拒绝止损、抱住输家卖掉赢家（处置效应）；因为高估自己的优势而下注过大（Kelly 输入误差）。前者是参照点问题，后者是估计问题。两篇论文相隔二十多年，解决的是同一件事的两面：仓位最终由人执行，而人既有系统性偏差，估计也必然有误差。</p>
+<h2 id="2-前景理论损失厌恶参照点与处置效应">2. 前景理论：损失厌恶、参照点与处置效应</h2>
+<p>Kahneman &amp; Tversky (1979) 三件套：参照点依赖（得失相对参照点而非绝对财富）、损失厌恶（亏损的痛感大于同额盈利的快感）、概率加权（高估小概率，偏好彩票型资产）。投资含义：参照点常被锚在买入价，处置效应随之而来——Odean (1998) 实证卖出盈利股的比例 PGR 14.8% 高于卖出亏损股的 PLR 9.8%，两边同引。</p>
+<p>λ 的数字必须分开看：经典值 2.25 出自 1992 年累积前景理论、非 1979 原文；2024 年 JEL 元分析均值约 1.96；GPT 另引 2025 年再分析，对称得失子样本 λ≈1.07、与 1 无统计差异。GPT 对 λ 普适性的怀疑比 Claude 更重。结论：行为模式持续存在，但 λ 不是可套用的常数。继任为 1992 年累积前景理论（修随机占优问题），两边一致。</p>
+<p>GPT 还专门评估了把前景理论做成交易信号的路线（Barberis-Mukherjee-Wang 2016，46 国证据），结论是未核实到 2025 年后净成本可实盘的零售记录，不宣称 alpha 可榨取。Claude 未展开这条线，只把前景理论定位为防错工具。</p>
+<h2 id="3-把行为偏差改写成事前投资政策">3. 把行为偏差改写成事前投资政策</h2>
+<ul><li>写死投资政策：目标配置、再平衡带宽、投机仓上限（Claude 建议 ≤5% 沙盒；GPT 投机总敞口 5–10%、单股 2–5%）事先定，不临场改。</li><li>参照点从买入价换成财务计划路径；整组合评判，不逐只股票算盈亏。</li><li>仓位按真能忍的回撤定，而不是按回测最优定。</li><li>税上反着处置效应做：收割亏损、赢家持满一年、注意 wash sale（含 IRA 与配偶账户）。</li><li>这些是约束机制，不是收益保证。</li></ul>
+<h2 id="4-kelly增长最优与回撤风险的冲突">4. Kelly：增长最优与回撤风险的冲突</h2>
+<p>Kelly (1956) 原文不是选股策略：噪声信道下按固定比例下注、最大化期望对数财富。组合公式 f=(μ−r)/σ² 是后人推广。数学本身不衰减、不被套利掉；没有「Kelly 收益」这个样本外序列，边际估计错了仓位就错。Claude 量化了估计误差：30 年数据、σ=16%，μ 标准误约 2.9 个百分点，约等于 f 的 ±1.1——输入的不确定性本身就比仓位还大。</p>
+<p>全 Kelly 不可用：相对现金曾亏一半的概率全 Kelly 约 50%、半 Kelly 约 12.5%；半 Kelly 保留约 75% 最大超额增长，双倍 Kelly 增长归零（均为条件性算例，附模型假设）。继任两边同推 Busseti, Ryu &amp; Boyd (2016) 回撤约束 Kelly：模拟中大于 30% 回撤的概率从无约束 39.7% 降到约束版 7.3%，代价是期望对数增长 0.062→0.043。</p>
+<h2 id="5-从理论到-ibkr仓位现金与压力测试">5. 从理论到 IBKR：仓位、现金与压力测试</h2>
+<ul><li>论文原版：固定比例、已知赔率、无税无成本——现实中赔率永远是估计的。</li><li>现代适配（两边一致）：宽基 ETF（VTI/VOO）+ 短债／SGOV，四分之一到半 Kelly，默认不加杠杆、设硬上限；低频再平衡（月检、漂移超目标约 10% 才动、先用新现金）；独立风险层拦截估计跳变。</li><li>Claude 的数值表（条件性结论）：r≈4%、σ=16% 时，溢价假设 3%/4%/5% 对应全 Kelly 约 1.17/1.56/1.95 倍、半 Kelly 约 0.59/0.78/0.98 倍；计入融资利差后全 Kelly 进一步下降。GPT 的算例更保守：全 Kelly 150% 需借款，ETF 跌 40% 即亏约 60% 本金。</li></ul>
+<h2 id="6-双模型对照损失厌恶系数与-kelly-的实用边界">6. 双模型对照：损失厌恶系数与 Kelly 的实用边界</h2>
+<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table><thead><tr><th>议题</th><th>两边的差异</th><th>编辑处理</th></tr></thead><tbody><tr><td>λ 是否稳健</td><td>GPT 怀疑更重（引 2025 年 λ≈1.07 再分析）；Claude 落点仍是均值约 2</td><td>并列，注明样本与方法不同</td></tr><tr><td>前景理论信号</td><td>GPT 评估后明确刹车；Claude 未展开</td><td>保留 GPT 的否定结论</td></tr><tr><td>Kelly 落地</td><td>共识：四分之一到半 Kelly、不加杠杆、回撤约束</td><td>正文主线</td></tr><tr><td>证据口径</td><td>批次 2 Claude 先行（2026-11-28）未读全文；GPT 补问读原文</td><td>资料来源标注</td></tr></tbody></table></div>
+<h2 id="7-失败清单为什么不能拿动量回测均值直接套-kelly">7. 失败清单：为什么不能拿动量回测均值直接套 Kelly</h2>
+<p>Kelly 不创造边际，只放大已有边际的估计误差。动量回测均值本身含发表后衰减、拥挤与崩盘尾部，把它当作已知赔率代入 Kelly，等于把最不确定的数字乘上最大的仓位。两边同义警告：核心仓用保守假设下不超过半 Kelly 定仓，信号类仓位只作能忍受多年跑输的小卫星。下一篇正好审动量本身还剩多少边际。</p>
+<h2 id="自测与速记">自测与速记</h2>
+<ul><li>问：λ=2.25 能直接用来定仓位吗？答：不能。它是特定实验估计，后续元分析与再分析给出约 1.96 与约 1.07，样本方法都不同。</li><li>问：半 Kelly 为什么受欢迎？答：保留约 75% 增长，回撤概率大幅下降，对估计误差更宽容。</li><li>问：处置效应在税务上怎么反着用？答：主动收割亏损、延迟实现盈利，注意 wash sale。</li><li>速记：参照点换成计划，政策事前写死，仓位不超过半 Kelly，估计误差先打折。</li></ul>
+<h2 id="与前后篇的衔接">与前后篇的衔接</h2>
+<p>上一篇定配置框架，本篇定执行纪律；下一篇审信号本身：因子与动量的溢价在发表后还剩多少。</p>
+<h2 id="资料来源">资料来源</h2>
+<ul><li>批次 2（前景理论部分）：Claude Sonnet 5.5 High（2026-11-28 先行，未取全文，凭记忆数字已标注）<a href="https://claude.ai/chat/002edff7-9d54-4c22-82b5-08ee022efc6c">对话</a>；GPT-6 Thinking High（2026-12-14 补问，自述读原文全文）<a href="https://chatgpt.com/c/6b1ee496-1824-83e9-96a1-8d9c1981c7d5">对话</a></li><li>批次 3（Kelly 部分）：GPT-6 Thinking High <a href="https://chatgpt.com/c/6b1f5d7f-1398-83ea-8316-bc3606b4f4b9">对话</a>；Claude Sonnet 5.5 High <a href="https://claude.ai/chat/920b040d-a6c8-4f44-87a0-0397700cb6d9">对话</a>（两边均自述读原文全文）</li><li>系列总览与全部对话索引见<a href="/note/post/investment-papers-01-roadmap/">第 1 篇</a>。</li></ul>
+    </div>
+    <footer class="post-footer">
+      <nav class="post-nav">
+        <a class="prev" href="/note/post/investment-papers-02-portfolio/">
+            <i class="iconfont icon-left"></i>
+            <span class="prev-text nav-default">经典投资论文再审（二）：组合构建——Markowitz、CAPM 与 Black-Litterman</span>
+            <span class="prev-text nav-mobile">Prev</span>
+          </a>
+        <a class="next" href="/note/post/investment-papers-04-factors-momentum/">
+            <span class="next-text nav-default">经典投资论文再审（四）：因子与动量——超额收益为何会衰减？</span>
+            <span class="next-text nav-mobile">Next</span>
+            <i class="iconfont icon-right"></i>
+          </a>
+        </nav>
+    </footer>
+  </article>
+        </div>
+
+
+
+
+
+
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="social-links">
+      <a href="mailto:2inf.top@gmail.com" class="iconfont icon-email" title="email"></a>
+      <a href="https://twitter.com/wtyang5" class="iconfont icon-twitter" title="twitter"></a>
+      <a href="https://github.com/antgwy" class="iconfont icon-github" title="github"></a>
+  <a href="https://antgwy.top/note/index.xml" type="application/rss+xml" class="iconfont icon-rss" title="rss"></a>
+</div>
+
+<div class="copyright">
+  <span class="power-by">
+    Powered by <a class="hexo-link" href="https://gohugo.io">Hugo</a>
+  </span>
+  <span class="division">|</span>
+  <span class="theme-info">
+    Theme -
+    <a class="theme-link" href="https://github.com/olOwOlo/hugo-theme-even">Even</a>
+  </span>
+
+
+
+  <span class="copyright-year">
+    &copy;
+    2020 -
+    2023
+    <span class="heart">
+      <i class="iconfont icon-heart"></i>
+    </span>
+    <span class="author">wtyang</span>
+  </span>
+</div>
+    </footer>
+
+    <div class="back-to-top" id="back-to-top">
+      <i class="iconfont icon-up"></i>
+    </div>
+  </div>
+  <script src="/note/lib/clipboard/clipboard.min.js"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.2.1/dist/jquery.min.js" integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/slideout@1.0.1/dist/slideout.min.js" integrity="sha256-t+zJ/g8/KXIJMjSVQdnibt4dlaDxc9zXr/9oNPeWqdg=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.js" integrity="sha256-XVLffZaxoWfGUEbdzuLi7pwaUJv1cecsQJQqGLe7axY=" crossorigin="anonymous"></script>
+
+
+
+<script type="text/javascript" src="/note/js/main.min.0724a6440c262563f44c6197a93c255689489e40ee9242c342fd3f463e6e85d7.js"></script>
+  <script type="text/javascript">
+    window.MathJax = {
+      tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+      showProcessingMessages: false,
+      messageStyle: 'none'
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"  integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script>
+
+
+
+
+
+
+
+
+<!--agw:foot--><nav class="agw agw-foot" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:foot--></body>
+</html>

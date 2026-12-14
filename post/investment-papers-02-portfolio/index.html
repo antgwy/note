@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>经典投资论文再审（二）：组合构建——Markowitz、CAPM 与 Black-Litterman - antgwy</title>
+  <meta name="renderer" content="webkit" />
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+<meta name="theme-color" content="#f8f5ec" />
+<meta name="msapplication-navbutton-color" content="#f8f5ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
+
+
+<meta name="author" content="wtyang" /><meta name="description" content="Markowitz、CAPM 和 Black-Litterman 分别能解决哪些投资组合问题？从分散化、β 到观点置信度，本文比较经典理论与现代实施方式，并重点讨论估计误差和复杂优化的局限。" /><meta name="keywords" content="Hugo, theme, even" />
+
+
+
+
+
+
+<meta name="generator" content="Hugo 0.120.4 with theme even" />
+
+
+<link rel="canonical" href="https://antgwy.top/note/post/investment-papers-02-portfolio/" />
+<link rel="apple-touch-icon" sizes="180x180" href="/note/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/note/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/note/favicon-16x16.png">
+<link rel="manifest" href="/note/manifest.json">
+<link rel="mask-icon" href="/note/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+<link href="/note/sass/main.min.69b2365006e8a111655b72c3677ad9aee165666e4a096638d1503cf094b45726.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.css" integrity="sha256-7TyXnr2YU040zfSP+rEcz29ggW4j56/ujTPwjMzyqFY=" crossorigin="anonymous">
+<link rel="stylesheet" href="/note/lib/fontawesome-free/all.min.css?v=ef0ae19" rel="stylesheet">
+
+
+
+
+<meta property="og:title" content="经典投资论文再审（二）：组合构建——Markowitz、CAPM 与 Black-Litterman" />
+<meta property="og:description" content="Markowitz、CAPM 和 Black-Litterman 分别能解决哪些投资组合问题？从分散化、β 到观点置信度，本文比较经典理论与现代实施方式，并重点讨论估计误差和复杂优化的局限。" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://antgwy.top/note/post/investment-papers-02-portfolio/" /><meta property="article:section" content="post" />
+<meta property="article:published_time" content="2026-12-14T18:55:00+08:00" />
+<meta property="article:modified_time" content="2026-12-14T18:55:00+08:00" />
+
+<meta itemprop="name" content="经典投资论文再审（二）：组合构建——Markowitz、CAPM 与 Black-Litterman">
+<meta itemprop="description" content="Markowitz、CAPM 和 Black-Litterman 分别能解决哪些投资组合问题？从分散化、β 到观点置信度，本文比较经典理论与现代实施方式，并重点讨论估计误差和复杂优化的局限。"><meta itemprop="datePublished" content="2026-12-14T18:55:00+08:00" />
+<meta itemprop="dateModified" content="2026-12-14T18:55:00+08:00" />
+<meta itemprop="wordCount" content="3283">
+<meta itemprop="keywords" content="acwing," /><meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="经典投资论文再审（二）：组合构建——Markowitz、CAPM 与 Black-Litterman"/>
+<meta name="twitter:description" content="Markowitz、CAPM 和 Black-Litterman 分别能解决哪些投资组合问题？从分散化、β 到观点置信度，本文比较经典理论与现代实施方式，并重点讨论估计误差和复杂优化的局限。"/>
+
+<!--[if lte IE 9]>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/classlist/1.1.20170427/classList.min.js"></script>
+<![endif]-->
+
+<!--[if lt IE 9]>
+  <script src="https://cdn.jsdelivr.net/npm/html5shiv@3.7.3/dist/html5shiv.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/respond.js@1.4.2/dest/respond.min.js"></script>
+<![endif]-->
+
+<!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261204c"><!--/agw:css--></head>
+<body><!--agw:top--><nav class="agw" aria-label="全站导航"><a class="agw-brand" href="/">antgwy.top</a><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/" aria-current="true">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:top-->
+  <div id="mobile-navbar" class="mobile-navbar">
+  <div class="mobile-header-logo">
+    <a href="/note/" class="logo">wtyang&#39;s note</a>
+  </div>
+  <div class="mobile-navbar-icon" role="button" tabindex="0" aria-label="打开菜单">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+<nav id="mobile-menu" class="mobile-menu slideout-menu">
+  <ul class="mobile-menu-list">
+    <a href="/note/">
+        <li class="mobile-menu-item"> 笔记</li>
+      </a><a href="/note/post/">
+        <li class="mobile-menu-item"> 归档</li>
+      </a><a href="/note/tags/">
+        <li class="mobile-menu-item"> 标签</li>
+      </a><a href="/note/categories/">
+        <li class="mobile-menu-item"> 分类</li>
+      </a><a href="https://antgwy.top/blog">
+        <li class="mobile-menu-item"> 博客</li>
+      </a>
+  </ul>
+</nav>
+  <div class="container" id="mobile-panel">
+    <header id="header" class="header">
+        <div class="logo-wrapper">
+  <a href="/note/" class="logo">wtyang&#39;s note</a>
+</div>
+
+<nav class="site-navbar">
+  <ul id="menu" class="menu">
+    <li class="menu-item">
+        <a class="menu-item-link" href="/note/"><i class='fa fa-book'></i> 笔记</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/post/"><i class='fa fa-archive'></i> 归档</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/tags/"><i class='fa fa-tags'></i> 标签</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/categories/"><i class='fa fa-folder-open'></i> 分类</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="https://antgwy.top/blog"><i class='fa fa-blog'></i> 博客</a>
+      </li>
+  </ul>
+</nav>
+    </header>
+
+    <main id="main" class="main">
+      <div class="content-wrapper">
+        <div id="content" class="content">
+          <article class="post">
+
+    <header class="post-header">
+      <h1 class="post-title">经典投资论文再审（二）：组合构建——Markowitz、CAPM 与 Black-Litterman</h1>
+
+      <div class="post-meta">
+        <span class="post-time"><i class="fa fa-calendar-alt" aria-hidden="true"></i> 2026-12-14 </span>
+
+
+      </div>
+    </header>
+
+    <div class="post-toc" id="post-toc">
+  <h2 class="post-toc-title">Contents</h2>
+  <div class="post-toc-content"><nav id="TableOfContents"><ul><li><a href="#开篇速记">开篇速记</a></li><li><a href="#1-三种理论各自解决什么问题">1. 三种理论各自解决什么问题</a></li><li><a href="#2-markowitz分散化有效但最优权重未必可靠">2. Markowitz：分散化有效，但最优权重未必可靠</a></li><li><a href="#3-capmβ-可以测风险不等于可以预测收益">3. CAPM：β 可以测风险，不等于可以预测收益</a></li><li><a href="#4-black-litterman观点置信度与组合权重">4. Black-Litterman：观点、置信度与组合权重</a></li><li><a href="#5-双模型共识与分歧复杂优化是否值得">5. 双模型共识与分歧：复杂优化是否值得</a></li><li><a href="#6-ibkr-应税账户中的实施框架">6. IBKR 应税账户中的实施框架</a></li><li><a href="#7-失败算例当观点置信度被误用">7. 失败算例：当观点置信度被误用</a></li><li><a href="#自测与速记">自测与速记</a></li><li><a href="#与前后篇的衔接">与前后篇的衔接</a></li><li><a href="#资料来源">资料来源</a></li></ul></nav></div>
+</div>
+    <div class="post-content">
+<p><strong>本篇定位：</strong>Markowitz 提供组合优化语言，CAPM 提供市场风险基准，Black-Litterman 提供融合均衡权重与投资观点的办法。三者构成「投资组合理论 → 风险基准 → 观点约束」的连续脉络，但都不是选股策略。</p>
+<p><strong>专项警示：</strong>最优化结果取决于预期收益、协方差和约束假设，回测组合权重不代表真实可获得的投资结果。</p>
+<h2 id="开篇速记">开篇速记</h2>
+<ul><li>分散化有效，但「最优权重」未必可靠：样本均值估计误差足以毁掉优化结果。</li><li>β 可以测风险敞口，不等于可以预测收益；CAPM 的横截面定价律已被证伪。</li><li>Black-Litterman 是观点表达纪律，不是 alpha 来源；无观点时它就等于市值权重。</li><li>复杂优化稳定跑赢简单基准（1/N、市值、最小方差），两边都裁决未证实。</li><li>落地形态高度一致：宽基 ETF 核心 + 收缩协方差 + 约束 + 低频再平衡。</li></ul>
+<h2 id="1-三种理论各自解决什么问题">1. 三种理论各自解决什么问题</h2>
+<p>先区分三件事：Markowitz (1952) 回答「给定预期收益与协方差，组合怎么配」；Sharpe (1964) CAPM 回答「均衡下每种资产的风险该如何定价」；Black &amp; Litterman (1992) 回答「我有主观观点时，如何不把组合推到极端」。把三者都写成选股策略，是最常见的误读。</p>
+<h2 id="2-markowitz分散化有效但最优权重未必可靠">2. Markowitz：分散化有效，但最优权重未必可靠</h2>
+<p>核心机制：组合风险不等于个股风险的加权平均，而取决于资产间协方差。两只波动率同为 20%、相关系数 0.5 的资产等权组合，组合波动率约 17.3% 而非 20%；但资产再多，方差也降不到平均协方差以下——分散化消除不了系统性风险。</p>
+<p>缺陷在输入：预期收益的样本均值噪声极大，优化器会把误差当信号、给出极端权重。DeMiguel, Garlappi &amp; Uppal (2009) 的经典挑战是：14 个优化模型在样本外无一稳定胜过简单的 1/N 等权。两边共识的现代适配是收缩协方差（Ledoit-Wolf 一类）、权重约束、低频再平衡，而不是更精细的优化器。</p>
+<h2 id="3-capmβ-可以测风险不等于可以预测收益">3. CAPM：β 可以测风险，不等于可以预测收益</h2>
+<p>CAPM 的主张：只有系统性市场风险被定价，预期超额收益与 β 成正比。实证裁决两边一致：作为横截面定价律它已被证伪——Black, Jensen &amp; Scholes (1972) 发现证券市场线太过平坦，Fama &amp; French (1992) 发现 β 在控制规模与账面市值比后解释力很弱，Roll (1977) 指出真实市场组合不可观测、理论原则上不可检验。</p>
+<p>活下来的部分是风险语言与被动投资地基：持有市值加权宽基、用现金／短债调节风险敞口。β 的正确用法是敞口度量，且须向 1 收缩（Blume 调整：调整后 β ≈ 0.67×原始 β + 0.33，条件性结论）。高 β 不保证高收益，低 β 异象（Frazzini &amp; Pedersen 2014）计入成本后亦大幅缩水（Novy-Marx &amp; Velikov 2022）。</p>
+<h2 id="4-black-litterman观点置信度与组合权重">4. Black-Litterman：观点、置信度与组合权重</h2>
+<p>机制：先反向优化出与市值权重一致的均衡收益作先验，再把投资者的观点（P/Q/Ω）以贝叶斯方式混合，最后优化。价值在「从市场权重出发小幅倾斜」，避免传统均值-方差的角落解与极端空头。全部增量来自观点质量——模型本身不产生 alpha。</p>
+<p>落地共识：VTI/VXUS/BND/BNDX 一类宽基 ETF，Ledoit-Wolf 收缩协方差，风险厌恶 δ≈2.5、τ≈0.025–0.05，Idzorek 置信度标定，long-only 加跟踪误差上限，低频再平衡、用新资金调仓，应税账户注意换手税与债券资产位置。继任无单篇取代，两边同推 Ledoit-Wolf (2004)、Idzorek、Meucci (2008)。</p>
+<h2 id="5-双模型共识与分歧复杂优化是否值得">5. 双模型共识与分歧：复杂优化是否值得</h2>
+<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table><thead><tr><th>议题</th><th>共识／分歧</th><th>编辑处理</th></tr></thead><tbody><tr><td>框架定位</td><td>共识：三者都是框架与纪律，不是 alpha 来源</td><td>正文主线</td></tr><tr><td>稳定跑赢简单基准</td><td>共识：未证实，同引 DeMiguel (2009)</td><td>明说不承诺</td></tr><tr><td>BL 正面证据</td><td>分歧：Claude 引 Bessler et al. (2017) 偏正面；GPT 引 Meyer-Bullerdiek (2021) 与 Ko &amp; Lee (2025) 机器学习 BL 并质疑增量归因，怀疑更重</td><td>并列保留，GPT 证据更新</td></tr><tr><td>证据口径</td><td>GPT 自述读原文全文；Claude 未取 BL/BS 原文全文，算例为自算</td><td>资料来源标注</td></tr></tbody></table></div>
+<h2 id="6-ibkr-应税账户中的实施框架">6. IBKR 应税账户中的实施框架</h2>
+<ul><li>论文原版：Markowitz 无再平衡规则、无成本无税；CAPM 假设可按无风险利率借贷；BL 原版不处理税。原版都不能直接执行。</li><li>现代适配（模型建议）：宽基核心（VT 或 VTI+VXUS）+ 短债／现金定风险档位；再平衡年检或 ±5 个百分点带宽，优先用新钱与股息；观点倾斜设跟踪误差上限；债券尽量放税务优惠账户，应税账户控制换手。</li><li>成本口径提醒：IBKR 费率两边引用档位不同（Lite 免佣／Pro Fixed／Pro Tiered），引用时须分清计划，费率以官网现行值为准（待核实项）。</li></ul>
+<h2 id="7-失败算例当观点置信度被误用">7. 失败算例：当观点置信度被误用</h2>
+<p>Claude 的算例（自算，条件性结论）：观点「VXUS 年胜 VTI 3%」在 25%／50%／100% 置信度下，把 VXUS 权重推到 57%／91%／161%（VTI 甚至为负）；观点若反向，年成本约 1.0%／2.1%／4.2%。He-Litterman 默认 Ω 相当于约 50% 置信度，已属过激。教训不是「不要用 BL」，而是置信度必须校准、约束必须先于观点。</p>
+<h2 id="自测与速记">自测与速记</h2>
+<ul><li>问：分散化为什么降不了全部风险？答：组合方差下限是平均协方差，系统性风险不可分散。</li><li>问：β 高的股票预期收益一定高吗？答：CAPM 如此主张，但横截面实证已证伪；β 只作敞口度量并向 1 收缩。</li><li>问：BL 无观点时等于什么？答：市值权重组合；增量全来自观点质量。</li><li>速记：框架管配置，观点要克制，优化不过度，简单基准很难打。</li></ul>
+<h2 id="与前后篇的衔接">与前后篇的衔接</h2>
+<p>配置框架定下之后，下一个问题是人能不能执行：下一篇讲前景理论与 Kelly——行为错误与仓位错误如何互相放大。</p>
+<h2 id="资料来源">资料来源</h2>
+<ul><li>批次 1（Markowitz+CAPM）：GPT Thinking High（2026-11-23，自述读 Markowitz 原文全文）<a href="https://chatgpt.com/c/6b041a8b-16e4-83e9-bb3e-38e87e6ce619">对话</a>；Claude Sonnet 5.5 High（明说未取全文，证据主要至约 2024 年）<a href="https://claude.ai/chat/64c552ba-2d7c-4c59-8cd9-e77f238dbd3f">对话</a></li><li>批次 4（Black-Litterman 部分）：GPT-6 Thinking High（2026-12-14，自述读原文全文）<a href="https://chatgpt.com/c/6b1f6423-467c-83e8-b350-f2c9e63eac77">对话</a>；Claude Sonnet 5.5 High（未取 1992 原文全文，读 1991 高盛姊妹报告）<a href="https://claude.ai/chat/504447f4-e8dd-4b15-ae3d-8e182dea166a">对话</a></li><li>系列总览与全部对话索引见<a href="/note/post/investment-papers-01-roadmap/">第 1 篇</a>。</li></ul>
+    </div>
+    <footer class="post-footer">
+      <nav class="post-nav">
+        <a class="prev" href="/note/post/investment-papers-01-roadmap/">
+            <i class="iconfont icon-left"></i>
+            <span class="prev-text nav-default">经典投资论文再审（一）：八篇经典与现代证据的阅读地图</span>
+            <span class="prev-text nav-mobile">Prev</span>
+          </a>
+        <a class="next" href="/note/post/investment-papers-03-behavior-sizing/">
+            <span class="next-text nav-default">经典投资论文再审（三）：行为与仓位——前景理论、Kelly 与回撤纪律</span>
+            <span class="next-text nav-mobile">Next</span>
+            <i class="iconfont icon-right"></i>
+          </a>
+        </nav>
+    </footer>
+  </article>
+        </div>
+
+
+
+
+
+
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="social-links">
+      <a href="mailto:2inf.top@gmail.com" class="iconfont icon-email" title="email"></a>
+      <a href="https://twitter.com/wtyang5" class="iconfont icon-twitter" title="twitter"></a>
+      <a href="https://github.com/antgwy" class="iconfont icon-github" title="github"></a>
+  <a href="https://antgwy.top/note/index.xml" type="application/rss+xml" class="iconfont icon-rss" title="rss"></a>
+</div>
+
+<div class="copyright">
+  <span class="power-by">
+    Powered by <a class="hexo-link" href="https://gohugo.io">Hugo</a>
+  </span>
+  <span class="division">|</span>
+  <span class="theme-info">
+    Theme -
+    <a class="theme-link" href="https://github.com/olOwOlo/hugo-theme-even">Even</a>
+  </span>
+
+
+
+  <span class="copyright-year">
+    &copy;
+    2020 -
+    2023
+    <span class="heart">
+      <i class="iconfont icon-heart"></i>
+    </span>
+    <span class="author">wtyang</span>
+  </span>
+</div>
+    </footer>
+
+    <div class="back-to-top" id="back-to-top">
+      <i class="iconfont icon-up"></i>
+    </div>
+  </div>
+  <script src="/note/lib/clipboard/clipboard.min.js"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.2.1/dist/jquery.min.js" integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/slideout@1.0.1/dist/slideout.min.js" integrity="sha256-t+zJ/g8/KXIJMjSVQdnibt4dlaDxc9zXr/9oNPeWqdg=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.js" integrity="sha256-XVLffZaxoWfGUEbdzuLi7pwaUJv1cecsQJQqGLe7axY=" crossorigin="anonymous"></script>
+
+
+
+<script type="text/javascript" src="/note/js/main.min.0724a6440c262563f44c6197a93c255689489e40ee9242c342fd3f463e6e85d7.js"></script>
+  <script type="text/javascript">
+    window.MathJax = {
+      tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+      showProcessingMessages: false,
+      messageStyle: 'none'
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"  integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script>
+
+
+
+
+
+
+
+
+<!--agw:foot--><nav class="agw agw-foot" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:foot--></body>
+</html>

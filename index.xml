@@ -6,8 +6,50 @@
     <description>Recent content on antgwy</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-us</language>
-    <lastBuildDate>Sun, 26 Jun 2022 02:12:19 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 18:56:00 +0800</lastBuildDate>
     <atom:link href="https://antgwy.top/note/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>经典投资论文再审（一）：八篇经典与现代证据的阅读地图</title>
+      <link>https://antgwy.top/note/post/investment-papers-01-roadmap/</link>
+      <pubDate>Mon, 14 Dec 2026 18:56:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/investment-papers-01-roadmap/</guid>
+      <description>八篇经典投资论文，究竟留下了哪些仍值得学习的思想？本文建立从组合构建、行为与仓位、因子信号到期权定价的阅读地图，并说明 GPT 与 Claude 双模型研究中的共识、分歧与证据边界。</description>
+    </item>
+    <item>
+      <title>经典投资论文再审（二）：组合构建——Markowitz、CAPM 与 Black-Litterman</title>
+      <link>https://antgwy.top/note/post/investment-papers-02-portfolio/</link>
+      <pubDate>Mon, 14 Dec 2026 18:55:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/investment-papers-02-portfolio/</guid>
+      <description>Markowitz、CAPM 和 Black-Litterman 分别能解决哪些投资组合问题？从分散化、β 到观点置信度，本文比较经典理论与现代实施方式，并重点讨论估计误差和复杂优化的局限。</description>
+    </item>
+    <item>
+      <title>经典投资论文再审（三）：行为与仓位——前景理论、Kelly 与回撤纪律</title>
+      <link>https://antgwy.top/note/post/investment-papers-03-behavior-sizing/</link>
+      <pubDate>Mon, 14 Dec 2026 18:54:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/investment-papers-03-behavior-sizing/</guid>
+      <description>前景理论解释投资者为什么容易犯错，Kelly 则研究如何在给定优势下分配赌注。本篇从损失厌恶、处置效应到分数 Kelly，讨论行为纪律、参数估计与回撤风险之间的关系。</description>
+    </item>
+    <item>
+      <title>经典投资论文再审（四）：因子与动量——超额收益为何会衰减？</title>
+      <link>https://antgwy.top/note/post/investment-papers-04-factors-momentum/</link>
+      <pubDate>Mon, 14 Dec 2026 18:53:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/investment-papers-04-factors-momentum/</guid>
+      <description>价值、小盘和动量溢价在论文发表后还有效吗？通过三因子与横截面动量的样本外证据，本文讨论收益衰减、因子拥挤、现代改进，以及因子 ETF 与原版策略的差距。</description>
+    </item>
+    <item>
+      <title>经典投资论文再审（五）：Black-Scholes——定价工具不是超额收益策略</title>
+      <link>https://antgwy.top/note/post/investment-papers-05-options-pricing/</link>
+      <pubDate>Mon, 14 Dec 2026 18:52:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/investment-papers-05-options-pricing/</guid>
+      <description>Black-Scholes 是现代期权定价的基础，但理论价格并不等于可交易的利润。本文梳理隐含波动率、Greeks、波动率风险溢价与模型缺陷，说明散户应如何区分风险测量工具和真实交易优势。</description>
+    </item>
+    <item>
+      <title>经典投资论文再审（六）：现代推荐轮——哪些研究仍值得关注？</title>
+      <link>https://antgwy.top/note/post/investment-papers-06-modern-research/</link>
+      <pubDate>Mon, 14 Dec 2026 18:51:00 +0800</pubDate>
+      <guid>https://antgwy.top/note/post/investment-papers-06-modern-research/</guid>
+      <description>经典之后，哪些投资研究仍值得进一步验证？本文汇总 GPT 与 Claude 共同推荐和分别推荐的八项研究方向，并比较其样本外证据、实施难度与风险，同时列出不宜直接复制的策略。</description>
+    </item>
     <item>
       <title>Qwen21 Pose Pipeline Kaggle Kernel v2 结果报告</title>
       <link>https://antgwy.top/note/post/qwen21-pose-kernel-v2-20261213/</link>

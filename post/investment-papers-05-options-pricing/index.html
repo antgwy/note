@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>经典投资论文再审（五）：Black-Scholes——定价工具不是超额收益策略 - antgwy</title>
+  <meta name="renderer" content="webkit" />
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+<meta name="theme-color" content="#f8f5ec" />
+<meta name="msapplication-navbutton-color" content="#f8f5ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
+
+
+<meta name="author" content="wtyang" /><meta name="description" content="Black-Scholes 是现代期权定价的基础，但理论价格并不等于可交易的利润。本文梳理隐含波动率、Greeks、波动率风险溢价与模型缺陷，说明散户应如何区分风险测量工具和真实交易优势。" /><meta name="keywords" content="Hugo, theme, even" />
+
+
+
+
+
+
+<meta name="generator" content="Hugo 0.120.4 with theme even" />
+
+
+<link rel="canonical" href="https://antgwy.top/note/post/investment-papers-05-options-pricing/" />
+<link rel="apple-touch-icon" sizes="180x180" href="/note/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/note/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/note/favicon-16x16.png">
+<link rel="manifest" href="/note/manifest.json">
+<link rel="mask-icon" href="/note/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+<link href="/note/sass/main.min.69b2365006e8a111655b72c3677ad9aee165666e4a096638d1503cf094b45726.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.css" integrity="sha256-7TyXnr2YU040zfSP+rEcz29ggW4j56/ujTPwjMzyqFY=" crossorigin="anonymous">
+<link rel="stylesheet" href="/note/lib/fontawesome-free/all.min.css?v=ef0ae19" rel="stylesheet">
+
+
+
+
+<meta property="og:title" content="经典投资论文再审（五）：Black-Scholes——定价工具不是超额收益策略" />
+<meta property="og:description" content="Black-Scholes 是现代期权定价的基础，但理论价格并不等于可交易的利润。本文梳理隐含波动率、Greeks、波动率风险溢价与模型缺陷，说明散户应如何区分风险测量工具和真实交易优势。" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://antgwy.top/note/post/investment-papers-05-options-pricing/" /><meta property="article:section" content="post" />
+<meta property="article:published_time" content="2026-12-14T18:52:00+08:00" />
+<meta property="article:modified_time" content="2026-12-14T18:52:00+08:00" />
+
+<meta itemprop="name" content="经典投资论文再审（五）：Black-Scholes——定价工具不是超额收益策略">
+<meta itemprop="description" content="Black-Scholes 是现代期权定价的基础，但理论价格并不等于可交易的利润。本文梳理隐含波动率、Greeks、波动率风险溢价与模型缺陷，说明散户应如何区分风险测量工具和真实交易优势。"><meta itemprop="datePublished" content="2026-12-14T18:52:00+08:00" />
+<meta itemprop="dateModified" content="2026-12-14T18:52:00+08:00" />
+<meta itemprop="wordCount" content="2561">
+<meta itemprop="keywords" content="acwing," /><meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="经典投资论文再审（五）：Black-Scholes——定价工具不是超额收益策略"/>
+<meta name="twitter:description" content="Black-Scholes 是现代期权定价的基础，但理论价格并不等于可交易的利润。本文梳理隐含波动率、Greeks、波动率风险溢价与模型缺陷，说明散户应如何区分风险测量工具和真实交易优势。"/>
+
+<!--[if lte IE 9]>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/classlist/1.1.20170427/classList.min.js"></script>
+<![endif]-->
+
+<!--[if lt IE 9]>
+  <script src="https://cdn.jsdelivr.net/npm/html5shiv@3.7.3/dist/html5shiv.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/respond.js@1.4.2/dest/respond.min.js"></script>
+<![endif]-->
+
+<!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261204c"><!--/agw:css--></head>
+<body><!--agw:top--><nav class="agw" aria-label="全站导航"><a class="agw-brand" href="/">antgwy.top</a><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/" aria-current="true">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:top-->
+  <div id="mobile-navbar" class="mobile-navbar">
+  <div class="mobile-header-logo">
+    <a href="/note/" class="logo">wtyang&#39;s note</a>
+  </div>
+  <div class="mobile-navbar-icon" role="button" tabindex="0" aria-label="打开菜单">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+<nav id="mobile-menu" class="mobile-menu slideout-menu">
+  <ul class="mobile-menu-list">
+    <a href="/note/">
+        <li class="mobile-menu-item"> 笔记</li>
+      </a><a href="/note/post/">
+        <li class="mobile-menu-item"> 归档</li>
+      </a><a href="/note/tags/">
+        <li class="mobile-menu-item"> 标签</li>
+      </a><a href="/note/categories/">
+        <li class="mobile-menu-item"> 分类</li>
+      </a><a href="https://antgwy.top/blog">
+        <li class="mobile-menu-item"> 博客</li>
+      </a>
+  </ul>
+</nav>
+  <div class="container" id="mobile-panel">
+    <header id="header" class="header">
+        <div class="logo-wrapper">
+  <a href="/note/" class="logo">wtyang&#39;s note</a>
+</div>
+
+<nav class="site-navbar">
+  <ul id="menu" class="menu">
+    <li class="menu-item">
+        <a class="menu-item-link" href="/note/"><i class='fa fa-book'></i> 笔记</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/post/"><i class='fa fa-archive'></i> 归档</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/tags/"><i class='fa fa-tags'></i> 标签</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/categories/"><i class='fa fa-folder-open'></i> 分类</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="https://antgwy.top/blog"><i class='fa fa-blog'></i> 博客</a>
+      </li>
+  </ul>
+</nav>
+    </header>
+
+    <main id="main" class="main">
+      <div class="content-wrapper">
+        <div id="content" class="content">
+          <article class="post">
+
+    <header class="post-header">
+      <h1 class="post-title">经典投资论文再审（五）：Black-Scholes——定价工具不是超额收益策略</h1>
+
+      <div class="post-meta">
+        <span class="post-time"><i class="fa fa-calendar-alt" aria-hidden="true"></i> 2026-12-14 </span>
+
+
+      </div>
+    </header>
+
+    <div class="post-toc" id="post-toc">
+  <h2 class="post-toc-title">Contents</h2>
+  <div class="post-toc-content"><nav id="TableOfContents"><ul><li><a href="#开篇速记">开篇速记</a></li><li><a href="#1-black-scholes-解决了什么又没有解决什么">1. Black-Scholes 解决了什么，又没有解决什么</a></li><li><a href="#2-模型假设输入参数与适用边界">2. 模型假设、输入参数与适用边界</a></li><li><a href="#3-从理论价格到隐含波动率与-greeks">3. 从理论价格到隐含波动率与 Greeks</a></li><li><a href="#4-波动率风险溢价有历史收益不等于散户有优势">4. 波动率风险溢价：有历史收益不等于散户有优势</a></li><li><a href="#5-ibkr-使用场景从风险检查到策略判断">5. IBKR 使用场景：从风险检查到策略判断</a></li><li><a href="#6-现代定价模型解决了哪些缺陷">6. 现代定价模型解决了哪些缺陷</a></li><li><a href="#7-双模型分歧税务边界与常见误解">7. 双模型分歧、税务边界与常见误解</a></li><li><a href="#自测与速记">自测与速记</a></li><li><a href="#与前后篇的衔接">与前后篇的衔接</a></li><li><a href="#资料来源">资料来源</a></li></ul></nav></div>
+</div>
+    <div class="post-content">
+<p><strong>本篇定位：</strong>定价模型可以帮助理解期权的风险和价格结构，但模型公式本身不是一套赚钱策略。Black-Scholes (1973) 是测量工具，不是超额收益策略。</p>
+<p><strong>专项警示：</strong>期权定价模型依赖假设；杠杆、非线性损失、流动性和具体税务规则可能使实际结果显著偏离模型。</p>
+<h2 id="开篇速记">开篇速记</h2>
+<ul><li>公式本身不产生 alpha；「偏离理论价」不等于错误定价。</li><li>散户用途排序两边一致：IV sanity check &gt; Greeks 与压力测试 &gt; 波动率交易。</li><li>波动率溢价历史真实，但系统性卖期权不是稳定可收割的散户优势。</li><li>单一 σ 刻画不了 1987 年后的波动率偏斜；用市场 IV 曲面而非模型假设定价。</li><li>SPY 期权税务表述存在含糊，引用前须另核（见第 7 节）。</li></ul>
+<h2 id="1-black-scholes-解决了什么又没有解决什么">1. Black-Scholes 解决了什么，又没有解决什么</h2>
+<p>它解决的是：在给定标的价格、行权价、到期时间、无风险利率与波动率时，欧式期权的无套利价格与对冲比率。它没有解决：波动率未来是多少、市场价格是否「错了」、以及你是否有信息优势。把模型输出当交易信号，是把测量尺当成了地图。</p>
+<h2 id="2-模型假设输入参数与适用边界">2. 模型假设、输入参数与适用边界</h2>
+<p>假设偏离两边逐项一致：1987 年后指数期权持续 skew、单一 σ 无法刻画；价格跳跃、离散对冲、交易成本、美式行权、股息都会使实际结果偏离模型。改进方向一致：按市场 IV 曲面定价、二叉树处理美式行权、delta 带宽对冲、价差结构封顶尾部。完整推导不在本篇重做，重点是假设与使用限制。</p>
+<h2 id="3-从理论价格到隐含波动率与-greeks">3. 从理论价格到隐含波动率与 Greeks</h2>
+<p>实用顺序：先用 IV 换算做报价 sanity check（跨行权价、跨到期比较贵贱）；再用 Greeks 加情景压力测试做风险管理——小幅移动之外，要测跳空加 IV 翻倍的组合冲击。Greeks 是局部近似，尾部情形必须用情景重定价，不能线性外推。</p>
+<h2 id="4-波动率风险溢价有历史收益不等于散户有优势">4. 波动率风险溢价：有历史收益不等于散户有优势</h2>
+<p>历史溢价真实存在（Coval-Shumway 2001、Bakshi-Kapadia 2003、Carr-Wu 2009 一线文献），但两边同引 Dew-Becker &amp; Giglio (2025)：指数期权 alpha 近 15 年与零无异。Claude 补 Cboe PutWrite 近 10 年年化约 7.2%（同期标普高得多）与散户期权实证亏损；GPT 区分「溢价存在」与「因子 alpha 显著」是两个命题。裁决一致：系统性卖期权不是稳定可收割的散户优势。</p>
+<h2 id="5-ibkr-使用场景从风险检查到策略判断">5. IBKR 使用场景：从风险检查到策略判断</h2>
+<ul><li>第一用途：IV 检查与 Greeks 风险管理，不下单也用得上。</li><li>第二用途：情景压力测试（跳空、IV 翻倍、流动性枯竭）决定仓位上限。</li><li>第三用途（可选高风险项）：波动率交易仅 defined-risk、按最大损失定仓。Claude 给了具体数字（单周期最大损失 1–2%、全部在仓 5% 上限）并明说未回测——是建议不是证据；GPT 只给定性框架。成本上价差与对冲成本主导，费率引用须分清档位。</li></ul>
+<h2 id="6-现代定价模型解决了哪些缺陷">6. 现代定价模型解决了哪些缺陷</h2>
+<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table><thead><tr><th>继任模型</th><th>解决什么</th></tr></thead><tbody><tr><td>Merton (1976) 跳跃扩散</td><td>价格跳空</td></tr><tr><td>Cox-Ross-Rubinstein (1979) 二叉树</td><td>美式行权、离散处理</td></tr><tr><td>Heston (1993) 随机波动率</td><td>波动率本身随机、偏斜结构</td></tr><tr><td>Dupire (1994) 局部波动率</td><td>拟合整个 IV 曲面</td></tr><tr><td>Bates (1996)</td><td>跳跃 + 随机波动组合</td></tr></tbody></table></div>
+<p>两边都说：散户香草期权用二叉树 + 市场 IV 曲面 + 跳跃压力测试通常足够，不必自建奇异衍生品引擎。Bakshi/Cao/Chen (1997)：定价上随机波动加跳跃最好，对冲上随机波动单独最好。</p>
+<h2 id="7-双模型分歧税务边界与常见误解">7. 双模型分歧、税务边界与常见误解</h2>
+<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table><thead><tr><th>议题</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>SPX/XSP 宽基指数期权 Section 1256（60/40、年末盯市）</td><td>两边一致</td><td>个股期权不适用；straddle／wash-sale 可递延亏损</td></tr><tr><td>SPY 期权是否属 1256</td><td>待核实</td><td>Claude 原句含糊，可读作「SPY 与指数期权同待遇」；SPY 一般不属 Section 1256。不要按原句执行，引用前另核</td></tr><tr><td>卖波动率仓位数字</td><td>条件性结论</td><td>Claude 数字未回测；GPT 不给具体比例</td></tr></tbody></table></div>
+<p>常见误解：IV 高等于期权「贵得能卖」——IV 高通常对应真实风险高；模型价与市价的差多半是假设差，不是免费午餐。</p>
+<h2 id="自测与速记">自测与速记</h2>
+<ul><li>问：知道 Black-Scholes 公式能赚钱吗？答：不能。公式给测量，不给优势。</li><li>问：为什么单一 σ 不够？答：1987 年后指数期权持续偏斜，不同行权价 IV 不同。</li><li>问：卖期权历史有溢价，为什么不推荐系统性做？答：近 15 年 alpha 与零无异，且尾部损失非线性、成本与税进一步侵蚀。</li><li>速记：先测风险，再谈交易；defined-risk，按最大损失定仓。</li></ul>
+<h2 id="与前后篇的衔接">与前后篇的衔接</h2>
+<p>上一篇审信号，本篇审工具；最后一篇把视角拉回现代证据：经典之后，哪些研究仍值得进一步验证。</p>
+<h2 id="资料来源">资料来源</h2>
+<ul><li>批次 4（Black-Scholes 部分）：GPT-6 Thinking High（2026-12-14，自述读原文全文）<a href="https://chatgpt.com/c/6b1f6423-467c-83e8-b350-f2c9e63eac77">对话</a>；Claude Sonnet 5.5 High（未取原文全文，靠摘要与二手知识，算例自算）<a href="https://claude.ai/chat/504447f4-e8dd-4b15-ae3d-8e182dea166a">对话</a></li><li>系列总览与全部对话索引见<a href="/note/post/investment-papers-01-roadmap/">第 1 篇</a>。</li></ul>
+    </div>
+    <footer class="post-footer">
+      <nav class="post-nav">
+        <a class="prev" href="/note/post/investment-papers-04-factors-momentum/">
+            <i class="iconfont icon-left"></i>
+            <span class="prev-text nav-default">经典投资论文再审（四）：因子与动量——超额收益为何会衰减？</span>
+            <span class="prev-text nav-mobile">Prev</span>
+          </a>
+        <a class="next" href="/note/post/investment-papers-06-modern-research/">
+            <span class="next-text nav-default">经典投资论文再审（六）：现代推荐轮——哪些研究仍值得关注？</span>
+            <span class="next-text nav-mobile">Next</span>
+            <i class="iconfont icon-right"></i>
+          </a>
+        </nav>
+    </footer>
+  </article>
+        </div>
+
+
+
+
+
+
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="social-links">
+      <a href="mailto:2inf.top@gmail.com" class="iconfont icon-email" title="email"></a>
+      <a href="https://twitter.com/wtyang5" class="iconfont icon-twitter" title="twitter"></a>
+      <a href="https://github.com/antgwy" class="iconfont icon-github" title="github"></a>
+  <a href="https://antgwy.top/note/index.xml" type="application/rss+xml" class="iconfont icon-rss" title="rss"></a>
+</div>
+
+<div class="copyright">
+  <span class="power-by">
+    Powered by <a class="hexo-link" href="https://gohugo.io">Hugo</a>
+  </span>
+  <span class="division">|</span>
+  <span class="theme-info">
+    Theme -
+    <a class="theme-link" href="https://github.com/olOwOlo/hugo-theme-even">Even</a>
+  </span>
+
+
+
+  <span class="copyright-year">
+    &copy;
+    2020 -
+    2023
+    <span class="heart">
+      <i class="iconfont icon-heart"></i>
+    </span>
+    <span class="author">wtyang</span>
+  </span>
+</div>
+    </footer>
+
+    <div class="back-to-top" id="back-to-top">
+      <i class="iconfont icon-up"></i>
+    </div>
+  </div>
+  <script src="/note/lib/clipboard/clipboard.min.js"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.2.1/dist/jquery.min.js" integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/slideout@1.0.1/dist/slideout.min.js" integrity="sha256-t+zJ/g8/KXIJMjSVQdnibt4dlaDxc9zXr/9oNPeWqdg=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.js" integrity="sha256-XVLffZaxoWfGUEbdzuLi7pwaUJv1cecsQJQqGLe7axY=" crossorigin="anonymous"></script>
+
+
+
+<script type="text/javascript" src="/note/js/main.min.0724a6440c262563f44c6197a93c255689489e40ee9242c342fd3f463e6e85d7.js"></script>
+  <script type="text/javascript">
+    window.MathJax = {
+      tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+      showProcessingMessages: false,
+      messageStyle: 'none'
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"  integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script>
+
+
+
+
+
+
+
+
+<!--agw:foot--><nav class="agw agw-foot" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:foot--></body>
+</html>

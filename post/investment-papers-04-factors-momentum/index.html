@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>经典投资论文再审（四）：因子与动量——超额收益为何会衰减？ - antgwy</title>
+  <meta name="renderer" content="webkit" />
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+<meta name="theme-color" content="#f8f5ec" />
+<meta name="msapplication-navbutton-color" content="#f8f5ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
+
+
+<meta name="author" content="wtyang" /><meta name="description" content="价值、小盘和动量溢价在论文发表后还有效吗？通过三因子与横截面动量的样本外证据，本文讨论收益衰减、因子拥挤、现代改进，以及因子 ETF 与原版策略的差距。" /><meta name="keywords" content="Hugo, theme, even" />
+
+
+
+
+
+
+<meta name="generator" content="Hugo 0.120.4 with theme even" />
+
+
+<link rel="canonical" href="https://antgwy.top/note/post/investment-papers-04-factors-momentum/" />
+<link rel="apple-touch-icon" sizes="180x180" href="/note/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/note/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/note/favicon-16x16.png">
+<link rel="manifest" href="/note/manifest.json">
+<link rel="mask-icon" href="/note/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+<link href="/note/sass/main.min.69b2365006e8a111655b72c3677ad9aee165666e4a096638d1503cf094b45726.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.css" integrity="sha256-7TyXnr2YU040zfSP+rEcz29ggW4j56/ujTPwjMzyqFY=" crossorigin="anonymous">
+<link rel="stylesheet" href="/note/lib/fontawesome-free/all.min.css?v=ef0ae19" rel="stylesheet">
+
+
+
+
+<meta property="og:title" content="经典投资论文再审（四）：因子与动量——超额收益为何会衰减？" />
+<meta property="og:description" content="价值、小盘和动量溢价在论文发表后还有效吗？通过三因子与横截面动量的样本外证据，本文讨论收益衰减、因子拥挤、现代改进，以及因子 ETF 与原版策略的差距。" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://antgwy.top/note/post/investment-papers-04-factors-momentum/" /><meta property="article:section" content="post" />
+<meta property="article:published_time" content="2026-12-14T18:53:00+08:00" />
+<meta property="article:modified_time" content="2026-12-14T18:53:00+08:00" />
+
+<meta itemprop="name" content="经典投资论文再审（四）：因子与动量——超额收益为何会衰减？">
+<meta itemprop="description" content="价值、小盘和动量溢价在论文发表后还有效吗？通过三因子与横截面动量的样本外证据，本文讨论收益衰减、因子拥挤、现代改进，以及因子 ETF 与原版策略的差距。"><meta itemprop="datePublished" content="2026-12-14T18:53:00+08:00" />
+<meta itemprop="dateModified" content="2026-12-14T18:53:00+08:00" />
+<meta itemprop="wordCount" content="3333">
+<meta itemprop="keywords" content="acwing," /><meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="经典投资论文再审（四）：因子与动量——超额收益为何会衰减？"/>
+<meta name="twitter:description" content="价值、小盘和动量溢价在论文发表后还有效吗？通过三因子与横截面动量的样本外证据，本文讨论收益衰减、因子拥挤、现代改进，以及因子 ETF 与原版策略的差距。"/>
+
+<!--[if lte IE 9]>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/classlist/1.1.20170427/classList.min.js"></script>
+<![endif]-->
+
+<!--[if lt IE 9]>
+  <script src="https://cdn.jsdelivr.net/npm/html5shiv@3.7.3/dist/html5shiv.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/respond.js@1.4.2/dest/respond.min.js"></script>
+<![endif]-->
+
+<!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261204c"><!--/agw:css--></head>
+<body><!--agw:top--><nav class="agw" aria-label="全站导航"><a class="agw-brand" href="/">antgwy.top</a><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/" aria-current="true">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:top-->
+  <div id="mobile-navbar" class="mobile-navbar">
+  <div class="mobile-header-logo">
+    <a href="/note/" class="logo">wtyang&#39;s note</a>
+  </div>
+  <div class="mobile-navbar-icon" role="button" tabindex="0" aria-label="打开菜单">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+<nav id="mobile-menu" class="mobile-menu slideout-menu">
+  <ul class="mobile-menu-list">
+    <a href="/note/">
+        <li class="mobile-menu-item"> 笔记</li>
+      </a><a href="/note/post/">
+        <li class="mobile-menu-item"> 归档</li>
+      </a><a href="/note/tags/">
+        <li class="mobile-menu-item"> 标签</li>
+      </a><a href="/note/categories/">
+        <li class="mobile-menu-item"> 分类</li>
+      </a><a href="https://antgwy.top/blog">
+        <li class="mobile-menu-item"> 博客</li>
+      </a>
+  </ul>
+</nav>
+  <div class="container" id="mobile-panel">
+    <header id="header" class="header">
+        <div class="logo-wrapper">
+  <a href="/note/" class="logo">wtyang&#39;s note</a>
+</div>
+
+<nav class="site-navbar">
+  <ul id="menu" class="menu">
+    <li class="menu-item">
+        <a class="menu-item-link" href="/note/"><i class='fa fa-book'></i> 笔记</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/post/"><i class='fa fa-archive'></i> 归档</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/tags/"><i class='fa fa-tags'></i> 标签</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="/note/categories/"><i class='fa fa-folder-open'></i> 分类</a>
+      </li><li class="menu-item">
+        <a class="menu-item-link" href="https://antgwy.top/blog"><i class='fa fa-blog'></i> 博客</a>
+      </li>
+  </ul>
+</nav>
+    </header>
+
+    <main id="main" class="main">
+      <div class="content-wrapper">
+        <div id="content" class="content">
+          <article class="post">
+
+    <header class="post-header">
+      <h1 class="post-title">经典投资论文再审（四）：因子与动量——超额收益为何会衰减？</h1>
+
+      <div class="post-meta">
+        <span class="post-time"><i class="fa fa-calendar-alt" aria-hidden="true"></i> 2026-12-14 </span>
+
+
+      </div>
+    </header>
+
+    <div class="post-toc" id="post-toc">
+  <h2 class="post-toc-title">Contents</h2>
+  <div class="post-toc-content"><nav id="TableOfContents"><ul><li><a href="#开篇速记">开篇速记</a></li><li><a href="#1-因子究竟是风险解释工具还是交易信号">1. 因子究竟是风险解释工具还是交易信号</a></li><li><a href="#2-fama-french-三因子市场规模与价值">2. Fama-French 三因子：市场、规模与价值</a></li><li><a href="#3-价值因子的样本外争议">3. 价值因子的样本外争议</a></li><li><a href="#4-横截面动量从赢家延续到动量崩盘">4. 横截面动量：从赢家延续到动量崩盘</a></li><li><a href="#5-现代继任盈利质量与波动率控制">5. 现代继任：盈利质量与波动率控制</a></li><li><a href="#6-ibkr-应税账户因子-etf-能复制多少原始研究">6. IBKR 应税账户：因子 ETF 能复制多少原始研究</a></li><li><a href="#7-双模型分歧与数字核验">7. 双模型分歧与数字核验</a></li><li><a href="#自测与速记">自测与速记</a></li><li><a href="#与前后篇的衔接">与前后篇的衔接</a></li><li><a href="#资料来源">资料来源</a></li></ul></nav></div>
+</div>
+    <div class="post-content">
+<p><strong>本篇定位：</strong>一个因子能解释历史收益，与普通投资者今天能够获得可持续的超额收益，是两回事。本篇以三因子与横截面动量为核心，区分风险因子、可交易策略与发表后样本外表现。</p>
+<p><strong>专项警示：</strong>因子历史表现、ETF 历史收益与未来预期收益必须区分；未核实或相互矛盾的数字不得用于策略选择。</p>
+<h2 id="开篇速记">开篇速记</h2>
+<ul><li>三因子是敞口测量尺，不是可直接复制的交易策略；原版多空组合散户复制不了。</li><li>价值溢价发表后变小且噪声大：近一年强势与二十年疲弱可以同时为真。</li><li>动量仍可观测但大幅衰减，原始约 1%/月不可再期，且有崩盘尾部。</li><li>落地一致：总市场核心 + 带盈利筛选的小盘价值卫星；动量只用多头 ETF 作小卫星。</li><li>SPMO 2026 年内收益两边数字冲突，存在冲突、不可直接引用。</li></ul>
+<h2 id="1-因子究竟是风险解释工具还是交易信号">1. 因子究竟是风险解释工具还是交易信号</h2>
+<p>三层区分：统计关系（回归里显著）、经济机制（为什么该有溢价）、可交易策略（扣成本税后散户拿得到）。三因子主要活在第一层并提供敞口归因；动量原版是第二、三层之间的信号，但实现方式决定结果。把因子载荷直接当策略权重，是本篇要拆的第一个误读。</p>
+<h2 id="2-fama-french-三因子市场规模与价值">2. Fama-French 三因子：市场、规模与价值</h2>
+<p>Fama &amp; French (1993) 在市场因子外加入规模（SMB）与价值（HML）。缺陷两边一致：账面价值漏无形资产、size 溢价混入垃圾股（Asness et al. 2018 控制质量后 size 才稳）、漏动量与盈利。继任一致：2015 五因子加入盈利（RMW）与投资（CMA）后，HML 在其样本内被吸收——盈利筛选比原始账面市值比更重要。Carhart (1997) 四因子、Hou-Xue-Zhang q 因子、2018 年 Choosing Factors 两边都列。</p>
+<h2 id="3-价值因子的样本外争议">3. 价值因子的样本外争议</h2>
+<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table><thead><tr><th>议题</th><th>两边的差异</th><th>编辑处理</th></tr></thead><tbody><tr><td>价值现在是否有效</td><td>Claude（2026-11-28，数据至约 2026 年中）裁决「证据混杂、统计上 inconclusive」，引大盘价值溢价 0.36%/月→0.05%/月但统计上分不开</td><td>保留原裁决与时点</td></tr><tr><td>更新数据</td><td>GPT（2026-12-14，查 French 库至 2026-10）：HML 近 12 个月 +20.09%、SMB −0.35%，但 2006–2026 年化 HML 约 −1.8%</td><td>近一年与长区间分开写，不混为一谈</td></tr><tr><td>长期判断</td><td>两边接近：溢价变小、噪声大，不能按 1963–1991 数字规划</td><td>共识作正文</td></tr></tbody></table></div>
+<p>McLean &amp; Pontiff (2016) 发表后衰减约 58% 两边都引，并都注明这是跨异象平均、非 SMB/HML 专属数字。</p>
+<h2 id="4-横截面动量从赢家延续到动量崩盘">4. 横截面动量：从赢家延续到动量崩盘</h2>
+<p>Jegadeesh &amp; Titman (1993) 原版：NYSE/AMEX 1965–1989，等权十分位、重叠组合，6/6 版约 +0.95%/月，机制是信息反应不足；收益部分反转，1 月显著为负。仍存在但大幅衰减：GPT 用 French MOM 序列算 2006-06–2026-05 月均 0.143%、年化 Sharpe 0.11、复利年化约 0.4%（全样本月均 0.623%、Sharpe 0.46）；Claude 引另一计算与「2000 年后溢价近乎消失」研究，表述更悲观。主因窗口与构造不同，非事实冲突。</p>
+<p>2025–26 是过山车：French MOM 2026-09 +6.70%、10 月 −6.16%；两边都引 J.P. Morgan 的拥挤与崩盘风险警告。改进／继任高度重合：Daniel &amp; Moskowitz (2016) 动量崩盘、Barroso &amp; Santa-Clara (2015) 波动率缩放、Asness et al. (2013) 价值与动量配对。</p>
+<h2 id="5-现代继任盈利质量与波动率控制">5. 现代继任：盈利质量与波动率控制</h2>
+<p>三因子一侧的继任是盈利与质量（五因子、Novy-Marx 2013 毛利盈利）；动量一侧的继任是波动率缩放与崩盘管理。完整比较留到第 6 篇；本篇只记一条：继任研究共同指向「原始信号 + 质量／风险控制」，而不是把原始溢价放大。</p>
+<h2 id="6-ibkr-应税账户因子-etf-能复制多少原始研究">6. IBKR 应税账户：因子 ETF 能复制多少原始研究</h2>
+<ul><li>三因子落地（共识）：总市场核心 + 小盘价值卫星（AVUV、VBR；GPT 示例 80% VTI / 20% AVUV，Claude 卫星 20–30%），年检或 5/25 再平衡带，用新钱再平衡，因子载荷可用 French 库数据回归自查。AVUV 费率两边一致 0.25%。</li><li>动量落地（共识）：应税账户别复制原版多空（借券费、召回、换手、短期税），用多头动量 ETF（SPMO/MTUM，GPT 另加 QMOM）作小卫星仓；自建则 12-1 信号、缓冲带降换手、行业上限、不做空。Claude 的 DIY 参数明说未回测，是建议不是证据。</li><li>成本量级：GPT 算例 100% 年换手、单边成本 20bp 拖累约 0.40%/年，加运营费共约 0.55%，毛溢价若只有 1% 已去一半以上（未计税）；Claude 强调税是主成本，短期收益税后大幅缩水。</li></ul>
+<h2 id="7-双模型分歧与数字核验">7. 双模型分歧与数字核验</h2>
+<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table><thead><tr><th>数字</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>HML 近一年 +20.09%（至 2026-10）</td><td>条件性结论</td><td>GPT 查 French 库口径；与长区间年化约 −1.8% 并存</td></tr><tr><td>SPMO 2026 年内 +27.67% vs +3.74%</td><td>存在冲突</td><td>GPT 引 Invesco 基金页（截至 12-11）；Claude 引另一源同日仅 +3.74%。至少一边口径有误，引用前须另行核实，不参与最终判断</td></tr><tr><td>动量衰减程度</td><td>口径差异</td><td>GPT「可观测但不稳定」，Claude「更弱且不可靠」，窗口与构造不同</td></tr></tbody></table></div>
+<p>方向性共识不受冲突数字影响：Q3 后动量急剧反转，实现方式决定结果。</p>
+<h2 id="自测与速记">自测与速记</h2>
+<ul><li>问：因子回归显著等于能赚钱吗？答：不等于。还要过样本外衰减、实现方式、成本与税三关。</li><li>问：HML 近一年 +20% 是否证明价值溢价回归？答：不证明。单年强势与二十年年化约 −1.8% 可以同时为真。</li><li>问：为什么应税账户不用多空动量原版？答：借券、换手与短期税会吃掉本已衰减的溢价。</li><li>速记：因子作测量尺，卫星仓要小，溢价按「小而吵、可能十年跑输」规划。</li></ul>
+<h2 id="与前后篇的衔接">与前后篇的衔接</h2>
+<p>上一篇管仓位与行为，本篇审信号；下一篇换工具视角：期权定价模型如何测风险，以及为什么测得准不等于赚得到。</p>
+<h2 id="资料来源">资料来源</h2>
+<ul><li>批次 2（三因子部分）：Claude Sonnet 5.5 High（2026-11-28 先行，未取全文）<a href="https://claude.ai/chat/002edff7-9d54-4c22-82b5-08ee022efc6c">对话</a>；GPT-6 Thinking High（2026-12-14 补问，自述读原文并查 French 库至 2026-10）<a href="https://chatgpt.com/c/6b1ee496-1824-83e9-96a1-8d9c1981c7d5">对话</a></li><li>批次 3（动量部分）：GPT-6 Thinking High <a href="https://chatgpt.com/c/6b1f5d7f-1398-83ea-8316-bc3606b4f4b9">对话</a>；Claude Sonnet 5.5 High <a href="https://claude.ai/chat/920b040d-a6c8-4f44-87a0-0397700cb6d9">对话</a>（两边均自述读原文全文）</li><li>系列总览与全部对话索引见<a href="/note/post/investment-papers-01-roadmap/">第 1 篇</a>。</li></ul>
+    </div>
+    <footer class="post-footer">
+      <nav class="post-nav">
+        <a class="prev" href="/note/post/investment-papers-03-behavior-sizing/">
+            <i class="iconfont icon-left"></i>
+            <span class="prev-text nav-default">经典投资论文再审（三）：行为与仓位——前景理论、Kelly 与回撤纪律</span>
+            <span class="prev-text nav-mobile">Prev</span>
+          </a>
+        <a class="next" href="/note/post/investment-papers-05-options-pricing/">
+            <span class="next-text nav-default">经典投资论文再审（五）：Black-Scholes——定价工具不是超额收益策略</span>
+            <span class="next-text nav-mobile">Next</span>
+            <i class="iconfont icon-right"></i>
+          </a>
+        </nav>
+    </footer>
+  </article>
+        </div>
+
+
+
+
+
+
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="social-links">
+      <a href="mailto:2inf.top@gmail.com" class="iconfont icon-email" title="email"></a>
+      <a href="https://twitter.com/wtyang5" class="iconfont icon-twitter" title="twitter"></a>
+      <a href="https://github.com/antgwy" class="iconfont icon-github" title="github"></a>
+  <a href="https://antgwy.top/note/index.xml" type="application/rss+xml" class="iconfont icon-rss" title="rss"></a>
+</div>
+
+<div class="copyright">
+  <span class="power-by">
+    Powered by <a class="hexo-link" href="https://gohugo.io">Hugo</a>
+  </span>
+  <span class="division">|</span>
+  <span class="theme-info">
+    Theme -
+    <a class="theme-link" href="https://github.com/olOwOlo/hugo-theme-even">Even</a>
+  </span>
+
+
+
+  <span class="copyright-year">
+    &copy;
+    2020 -
+    2023
+    <span class="heart">
+      <i class="iconfont icon-heart"></i>
+    </span>
+    <span class="author">wtyang</span>
+  </span>
+</div>
+    </footer>
+
+    <div class="back-to-top" id="back-to-top">
+      <i class="iconfont icon-up"></i>
+    </div>
+  </div>
+  <script src="/note/lib/clipboard/clipboard.min.js"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.2.1/dist/jquery.min.js" integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/slideout@1.0.1/dist/slideout.min.js" integrity="sha256-t+zJ/g8/KXIJMjSVQdnibt4dlaDxc9zXr/9oNPeWqdg=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.1.20/dist/jquery.fancybox.min.js" integrity="sha256-XVLffZaxoWfGUEbdzuLi7pwaUJv1cecsQJQqGLe7axY=" crossorigin="anonymous"></script>
+
+
+
+<script type="text/javascript" src="/note/js/main.min.0724a6440c262563f44c6197a93c255689489e40ee9242c342fd3f463e6e85d7.js"></script>
+  <script type="text/javascript">
+    window.MathJax = {
+      tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+      showProcessingMessages: false,
+      messageStyle: 'none'
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"  integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script>
+
+
+
+
+
+
+
+
+<!--agw:foot--><nav class="agw agw-foot" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:foot--></body>
+</html>
